@@ -6,6 +6,10 @@
 @section('page_subtitle', 'Laporan kinerja keuangan entitas mikro kecil dan menengah (SAK EMKM) OMYU Fresh Juice.')
 
 @section('header_actions')
+    <a href="{{ route('panel.admin.keuangan.gaji', ['bulan' => $bulan, 'tahun' => $tahun]) }}" class="btn-press inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-400 hover:bg-brand-500 text-brand-950 font-bold text-xs transition-colors">
+        <i class="fa-solid fa-hand-holding-dollar text-xs"></i>
+        <span>Input Gaji</span>
+    </a>
     <a href="{{ route('panel.admin.keuangan.buku_kas') }}" class="btn-press inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
         <i class="fa-solid fa-book-bookmark"></i>
         <span>Buku Mutasi Kas</span>
@@ -92,6 +96,9 @@
             <div class="flex items-center gap-1.5 mt-1 text-[11px]">
                 <span class="font-bold {{ $labaBersih >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200' }} px-2 py-0.2 rounded-full border">
                     Net Margin: {{ $marginLabaBersih }}%
+                </span>
+                <span class="font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.2 rounded-full">
+                    Gaji: Rp {{ number_format($totalGaji, 0, ',', '.') }}
                 </span>
             </div>
         </div>
@@ -188,13 +195,24 @@
                         </tr>
                     @endforelse
 
+                    @foreach($daftarGaji as $gaji)
+                        <tr>
+                            <td class="py-2.5 px-8 text-slate-700">
+                                • {{ $gaji->keterangan }} <span class="text-[11px] text-slate-400">(gaji karyawan)</span>
+                            </td>
+                            <td class="py-2.5 px-4 text-right font-semibold text-rose-600">
+                                (Rp {{ number_format($gaji->jumlah, 0, ',', '.') }})
+                            </td>
+                        </tr>
+                    @endforeach
+
                     <!-- Subtotal Beban -->
                     <tr class="bg-rose-50/50 border-t border-rose-200">
                         <td class="py-3 px-4 font-bold text-rose-900">
-                            TOTAL BEBAN OPERASIONAL
+                            TOTAL BEBAN (OPERASIONAL + GAJI)
                         </td>
                         <td class="py-3 px-4 text-right font-black text-rose-600">
-                            (Rp {{ number_format($totalBebanOperasional, 0, ',', '.') }})
+                            (Rp {{ number_format($totalBebanUsaha, 0, ',', '.') }})
                         </td>
                     </tr>
 

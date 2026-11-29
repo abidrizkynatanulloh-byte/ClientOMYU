@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OMYU - Healthy Drink, Happy Life</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_omyu.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700;800;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -545,13 +546,12 @@
         .promo-slider {
             position: relative;
             overflow: hidden;
-            border-radius: 24px;
+            border-radius: 26px;
             margin-bottom: 4px;
-            /* BACKGROUND BANNER - putih semi transparan. Ubah 0.45 sesuai selera:
-               0 = transparan penuh, 1 = putih solid. */
-            background: rgba(255, 255, 255, 0.59);
+            background: transparent;
             border: none;
             box-shadow: none;
+            padding: 0;
         }
         .promo-track {
             display: flex;
@@ -560,6 +560,8 @@
         }
         .promo-slide {
             min-width: 100%;
+            width: 100%;
+            flex-shrink: 0;
             display: grid;
             grid-template-columns: 1.15fr 0.85fr;
             align-items: center;
@@ -1405,43 +1407,30 @@
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/pelanggan-anim.css') }}?v={{ filemtime(public_path('css/pelanggan-anim.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pelanggan-web3d.css') }}?v={{ filemtime(public_path('css/pelanggan-web3d.css')) }}">
 </head>
 <body>
 
-    <!-- Pelindung Celah Atas -->
-    <div class="top-scroll-shield"></div>
+    @include('pelanggan._web3d-shell')
 
     <!-- Floating Capsule Topbar -->
     <div class="topbar-wrapper">
-        <header class="fixed-topbar">
-            <!-- Logo OMYU -->
-            <a href="/" class="brand-container">
+        <header id="mainNav" class="fixed-topbar">
+            <a href="/" class="brand-container" data-menu-aktif="beranda">
                 <img src="{{ asset('images/logo_omyu.png') }}" alt="OMYU" class="brand-logo-img">
                 <span class="brand-text">MYU</span>
+                <span class="brand-dot" aria-hidden="true"></span>
             </a>
 
-            <!-- Center Nav Links (Desktop Topbar) -->
-            <nav class="nav-center">
-                <a href="/" class="nav-item active" data-menu-aktif="beranda">
-                    Beranda
-                </a>
-                <a href="{{ route('pelanggan.katalog') }}" class="nav-item">
-                    Menu
-                </a>
-                <a href="#tentang-kami" class="nav-item" data-menu-aktif="tentang-kami">
-                    Tentang Kami
-                </a>
-                <a href="https://wa.me/6285807106570?text=Halo%20OMYU,%20saya%20ingin%20tanya%20menu" target="_blank" class="nav-item">
-                    Kontak
-                </a>
-                <a href="{{ route('pelanggan.lacak') }}" class="nav-item {{ request()->routeIs('pelanggan.lacak') ? 'active' : '' }}">
-                    Lacak Pesanan
-                </a>
+            <nav class="nav-center" aria-label="Navigasi utama">
+                <a href="/" class="nav-item active" data-menu-aktif="beranda">Beranda</a>
+                <a href="{{ route('pelanggan.katalog') }}" class="nav-item">Menu</a>
+                <a href="#tentang-kami" class="nav-item" data-menu-aktif="tentang-kami">Tentang Kami</a>
+                <a href="#kontak" class="nav-item">Kontak</a>
+                <a href="{{ route('pelanggan.lacak') }}" class="nav-item {{ request()->routeIs('pelanggan.lacak') ? 'active' : '' }}">Lacak Pesanan</a>
             </nav>
 
-            <!-- Right Action Items -->
             <div class="nav-right">
-                <!-- Search Input -->
                 <form method="GET" action="{{ route('pelanggan.katalog') }}" class="search-pill">
                     <input type="text" name="cari" placeholder="Cari menu favorit...">
                     <button type="submit" class="search-icon" aria-label="Cari">
@@ -1452,7 +1441,6 @@
                     </button>
                 </form>
 
-                <!-- Cart Icon with Badge -->
                 <a href="{{ route('pelanggan.keranjang') }}" class="icon-circle-btn" title="Keranjang Belanja">
                     <svg class="web-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="9" cy="21" r="1"></circle>
@@ -1465,141 +1453,140 @@
         </header>
     </div>
 
-    <!-- Main Content Area: Pas 1 Layar Penuh -->
-    <main class="main-wrapper">
+    <main class="wd-main">
 
+        <!-- ===== 1. CINEMATIC HERO SCROLLYTELLING ===== -->
+        <section class="hero-scroll-container" id="hero" data-soft-refresh-skip>
+            <div class="hero-sticky-stage">
+                <div class="hero-stage-bg" aria-hidden="true"></div>
+                <canvas id="heroCanvas" class="hero-canvas" data-frame-base="{{ asset('images/web3d/sequence') }}" aria-hidden="true"></canvas>
+                <div class="hero-vignette" aria-hidden="true"></div>
 
-
-        <!-- Hero Section -->
-        <section class="hero-grid">
-            <div class="hero-left">
-                <!-- 100% Buah Murni Pill with Leaf -->
-                <div class="pure-fruit-pill">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="#183d12">
-                        <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
-                    </svg>
-                    <span>100% BUAH MURNI</span>
+                <div id="overlayOpening" class="story-overlay overlay-opening" style="opacity:1;transform:none;">
+                    <div class="story-content">
+                        <span class="eyebrow"><span class="dot"></span>100% Buah Murni</span>
+                        <h1 class="hero-heading">Segar<br><span class="accent accent-stroke">Setiap Saat.</span></h1>
+                        <p class="hero-subline">Perasan buah asli pilihan tanpa pemanis buatan. Pesan online, ambil di outlet OMYU tanpa antre.</p>
+                        <div class="hero-actions">
+                            <a href="#menu-favorit" class="btn-primary-wd magnetic-btn" style="padding:13px 26px;text-decoration:none;">Jelajahi Menu &darr;</a>
+                            <a href="{{ route('pelanggan.katalog') }}" class="btn-ghost-wd magnetic-btn">Lihat Katalog</a>
+                        </div>
+                        <div class="scroll-cue"><span>Scroll untuk menikmati</span><span>&darr;</span></div>
+                    </div>
                 </div>
-                
-                <!-- Headline with exact color split and splash doodle -->
-                <h1 class="hero-headline">
-                    <span class="hl-line hl-dark">Sensasi Segar</span>
-                    <span class="hl-line hl-light"> Rendah Gula,
-                        <span class="splash-rays">
-                            <svg width="32" height="26" viewBox="0 0 32 26" fill="none">
-                                <path d="M4 22C6 16 9 10 13 4" stroke="#183d12" stroke-width="3.5" stroke-linecap="round"/>
-                                <path d="M17 23C18 16 20 10 23 5" stroke="#415d3d" stroke-width="3.5" stroke-linecap="round"/>
-                                <path d="M27 24C28 19 29 15 31 11" stroke="#183d12" stroke-width="3" stroke-linecap="round"/>
-                            </svg>
-                        </span>
-                    </span>
-                    <span class="hl-line hl-dark">Manis Alami.</span>
-                </h1>
 
-                <!-- Subtitle with exact 3-line wrap and green brush underline -->
-                <p class="hero-subtitle">
-                    Perasan buah asli pilihan tanpa pemanis buatan<br>
-                    untuk gaya hidup sehat Anda. Pesan online tanpa<br>
-                    antre dan ambil di <span class="brush-swoosh-wrap">outlet OMYU!
-                        <svg class="brush-swoosh-svg" viewBox="0 0 100 8" fill="none">
-                            <path d="M2 5C30 2 70 3 98 5" stroke="#3b7d1e" stroke-width="2.5" stroke-linecap="round"/>
-                        </svg>
-                    </span>
-                </p>
+                <div id="overlayStory" class="story-overlay overlay-story">
+                    <div class="glass-panel story-panel">
+                        <span class="eyebrow"><span class="dot"></span>01 / Cerita Kami</span>
+                        <h2 class="story-panel-title">Buah Baik,<br>Suana Baik.</h2>
+                        <p class="hero-subline">Kami percaya momen terbaik itu sederhana: buah segar, warna cerah, dan rasa alami yang membuat hari terasa lebih hidup.</p>
+                        <div class="story-pills">
+                            <span>0% Sirup Buatan</span>
+                            <span>100% Buah Utuh</span>
+                            <span>Dibuat Saat Dipesan</span>
+                        </div>
+                    </div>
+                </div>
 
-                
-            </div>
+                <div id="overlayExperience" class="story-overlay overlay-experience">
+                    <div class="glass-panel story-panel">
+                        <span class="eyebrow"><span class="dot"></span>02 / Spektrum Rasa</span>
+                        <h2 class="story-panel-title">Seteguk<br>Warna Tropis.</h2>
+                        <p class="hero-subline">Pilih manismu, tentukan porsinya, dan biarkan kesegaran buah bicara.</p>
+                        <div class="flavor-dots" aria-hidden="true">
+                            <span style="--flavor:var(--wd-kiwi)">Kiwi</span>
+                            <span style="--flavor:var(--wd-strawberry)">Stroberi</span>
+                            <span style="--flavor:var(--wd-mango)">Mango</span>
+                        </div>
+                    </div>
+                </div>
 
-            <div class="hero-right">
-                <img src="{{ asset('images/es.png') }}" alt="OMYU Jus Buah Segar" class="es-img">
-                <div class="doodle-tag">
-                    Segar<br>Setiap Saat!
-                </div>
-            </div>
-        </section>
-
-        <section class="features-capsule">
-            <div class="feat-item">
-                <div class="feat-circle bg-red-pill">
-                    <svg class="web-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"></path>
-                        <path d="M10 2c1 .5 2 2 2 5"></path>
-                    </svg>
-                </div>
-                <div class="feat-text">
-                    <h4>100% Buah Segar</h4>
-                    <p>Tanpa esens sintetis</p>
-                </div>
-            </div>
-
-            <div class="feat-item">
-                <div class="feat-circle bg-orange-pill">
-                    <svg class="web-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 6l-2 14H8L6 6h12z"></path>
-                        <line x1="4" y1="6" x2="20" y2="6"></line>
-                        <line x1="10" y1="2" x2="14" y2="6"></line>
-                    </svg>
-                </div>
-                <div class="feat-text">
-                    <h4>Atur Manismu</h4>
-                    <p>0%, 25%, 50%, Normal</p>
-                </div>
-            </div>
-
-            <div class="feat-item">
-                <div class="feat-circle bg-yellow-pill">
-                    <svg class="web-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ca8a04" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                    </svg>
-                </div>
-                <div class="feat-text">
-                    <h4>Ambil Kilat</h4>
-                    <p>Tanpa antre & ribet</p>
+                <div id="overlayReveal" class="story-overlay overlay-reveal">
+                    <div class="story-content">
+                        <span class="eyebrow"><span class="dot"></span>Pengalaman Lengkap</span>
+                        <h2 class="hero-heading" style="font-size:clamp(2.8rem,7vw,6rem);">Rasakan<br><span class="accent accent-white">OMYU.</span></h2>
+                        <p class="hero-subline" style="margin-left:auto;margin-right:auto;">Temukan favoritmu dari pilihan menu yang dibuat segar setiap hari.</p>
+                        <div class="hero-actions" style="justify-content:center;">
+                            <a href="#menu-favorit" class="btn-primary-wd magnetic-btn" style="padding:14px 28px;text-decoration:none;">Lihat Rekomendasi &darr;</a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
+        <!-- ===== 2. TICKER MARQUEE ===== -->
+        <section class="ticker-section" aria-hidden="true">
+            <div class="marquee-track">
+                <span>100% Buah Asli</span><span class="star">&#9733;</span>
+                <span>Tanpa Pemanis Buatan</span><span class="star">&#9733;</span>
+                <span>Dibuat Saat Dipesan</span><span class="star">&#9733;</span>
+                <span>Ambil Tanpa Antre</span><span class="star">&#9733;</span>
+                <span>Kesegaran Tropis</span><span class="star">&#9733;</span>
+                <span>100% Buah Asli</span><span class="star">&#9733;</span>
+                <span>Tanpa Pemanis Buatan</span><span class="star">&#9733;</span>
+                <span>Dibuat Saat Dipesan</span><span class="star">&#9733;</span>
+                <span>Ambil Tanpa Antre</span><span class="star">&#9733;</span>
+                <span>Kesegaran Tropis</span><span class="star">&#9733;</span>
+            </div>
+        </section>
 
-                <!-- GANTI GAMBAR BANNER (SISI KANAN) DI SINI:
-             1. Taruh file gambar di: public/images/banner/
-                Contoh: banner-1.png, banner-2.png, banner-3.png
-             2. Ganti hanya src pada <img class="promo-image"> di tiap slide.
-             3. Teks kiri tetap, gambar yang diganti hanya sisi kanan. -->
-        <section class="promo-slider" id="promoSlider" aria-label="Promo OMYU">
-            <div class="promo-track" id="promoTrack">
-                <div class="promo-slide">
-                    <div class="promo-content">
-                        <span class="promo-badge">🍊 PROMO SEGAR</span>
-                        <h2 class="promo-title">Segar Setiap Hari, 100% Buah Asli</h2>
-                        <p class="promo-desc">Pilih menu favoritmu dan rasakan jus segar tanpa pemanis buatan. Dibuat saat dipesan, langsung fresh!</p>
-                        <a href="{{ route('pelanggan.katalog') }}" class="promo-cta">Lihat Menu <span>→</span></a>
-                    </div>
-                    <div class="promo-visual">
-                        <img class="promo-image" src="{{ asset('images/banner/banner1.png') }}" alt="Banner Promo 1">
+        <!-- ===== 3. CERITA OMYU — WORD REVEAL ===== -->
+        <section class="story-section" id="tentang-kami">
+            <div class="ambient-blob" style="width:420px;height:420px;background:rgba(36,91,61,.5);top:12%;left:-180px;"></div>
+            <div class="ambient-blob" style="width:380px;height:380px;background:rgba(169,217,91,.22);bottom:8%;right:-150px;"></div>
+            <div class="section-inner story-grid">
+                <div class="wd-reveal">
+                    <span class="eyebrow"><span class="dot"></span>Tentang OMYU</span>
+                    <h2 class="section-title" style="margin:22px 0 26px;">Good Fruit.<br><span class="gradient-text gradient-text-stroke">Good Mood.</span></h2>
+                    <p id="textRevealContainer" class="reveal-text" data-reveal-text="Kami percaya momen terbaik sering kali paling sederhana. Buah segar, warna cerah, dan perpaduan rasa alami membuat setiap hari terasa lebih segar. Selamat menikmati OMYU.">
+                        Kami percaya momen terbaik sering kali paling sederhana. Buah segar, warna cerah, dan perpaduan rasa alami membuat setiap hari terasa lebih segar. Selamat menikmati OMYU.
+                    </p>
+                    <div class="trust-grid">
+                        <div><strong>Dibuat Segar</strong><span>Dipers setiap hari dari buah pilihan.</span></div>
+                        <div><strong>Manis Alami</strong><span>Tanpa sirup pemanis buatan.</span></div>
+                        <div><strong>Higienis</strong><span>Buah dibersihkan &amp; peralatan steril.</span></div>
                     </div>
                 </div>
-
-                <div class="promo-slide">
-                    <div class="promo-content">
-                        <span class="promo-badge">🔥 FAVORIT PELANGGAN</span>
-                        <h2 class="promo-title">Pesan Langsung, Lebih Cepat!</h2>
-                        <p class="promo-desc">Klik menu, lihat detailnya, lalu pilih <strong>Tambah Keranjang</strong> atau <strong>Pesan Langsung</strong>.</p>
-                        <a href="{{ route('pelanggan.katalog') }}" class="promo-cta">Pesan Sekarang <span>→</span></a>
-                    </div>
-                    <div class="promo-visual">
-                        <img class="promo-image" src="{{ asset('images/banner/banner2.png') }}" alt="Banner Promo 2">
+                <div class="story-visual wd-reveal">
+                    <img src="{{ asset('images/es.png') }}" alt="Kesegaran buah OMYU" loading="lazy">
+                    <div class="story-visual-caption">
+                        <strong>Raw Tropical Energy</strong>
+                        <p>Kesegaran alami yang dibuat khusus untuk hari-harimu.</p>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <div class="promo-slide">
-                    <div class="promo-content">
-                        <span class="promo-badge">💚 SEHAT & PRAKTIS</span>
-                        <h2 class="promo-title">Ambil di Outlet, Tanpa Ribet</h2>
-                        <p class="promo-desc">Pesan online, bayar, lalu ambil pesananmu di outlet OMYU. Cocok buat yang aktif dan butuh minuman sehat.</p>
-                        <a href="{{ route('pelanggan.lacak') }}" class="promo-cta">Lacak Pesanan <span>→</span></a>
+        <!-- ===== 4. PROMO HIGHLIGHT ===== -->
+        <section class="wd-promo" aria-label="Promo OMYU">
+            <div class="promo-slider" id="promoSlider">
+                <div class="promo-track" id="promoTrack">
+                    <div class="promo-slide">
+                        <div class="promo-content">
+                            <span class="promo-badge">&#127856; PROMO SEGAR</span>
+                            <h2 class="promo-title">Segar Setiap Hari, 100% Buah Asli</h2>
+                            <p class="promo-desc">Pilih menu favoritmu dan rasakan jus segar tanpa pemanis buatan. Dibuat saat dipesan, langsung fresh!</p>
+                            <a href="{{ route('pelanggan.katalog') }}" class="promo-cta magnetic-btn">Lihat Menu <span>&rarr;</span></a>
+                        </div>
+                        <div class="promo-visual"><img class="promo-image" src="{{ asset('images/banner/banner1.png') }}" alt="Banner Promo 1"></div>
                     </div>
-                    <div class="promo-visual">
-                        <img class="promo-image" src="{{ asset('images/banner/banner3.png') }}" alt="Banner Promo 3">
+                    <div class="promo-slide">
+                        <div class="promo-content">
+                            <span class="promo-badge">&#128293; FAVORIT PELANGGAN</span>
+                            <h2 class="promo-title">Pesan Langsung, Lebih Cepat!</h2>
+                            <p class="promo-desc">Klik menu, lihat detailnya, lalu pilih <strong>Tambah Keranjang</strong> atau <strong>Pesan Langsung</strong>.</p>
+                            <a href="{{ route('pelanggan.katalog') }}" class="promo-cta magnetic-btn">Pesan Sekarang <span>&rarr;</span></a>
+                        </div>
+                        <div class="promo-visual"><img class="promo-image" src="{{ asset('images/banner/banner2.png') }}" alt="Banner Promo 2"></div>
+                    </div>
+                    <div class="promo-slide">
+                        <div class="promo-content">
+                            <span class="promo-badge">&#128154; SEHAT &amp; PRAKTIS</span>
+                            <h2 class="promo-title">Ambil di Outlet, Tanpa Ribet</h2>
+                            <p class="promo-desc">Pesan online, bayar, lalu ambil pesananmu di outlet OMYU. Cocok buat yang aktif dan butuh minuman sehat.</p>
+                            <a href="{{ route('pelanggan.lacak') }}" class="promo-cta magnetic-btn">Lacak Pesanan <span>&rarr;</span></a>
+                        </div>
+                        <div class="promo-visual"><img class="promo-image" src="{{ asset('images/banner/banner3.png') }}" alt="Banner Promo 3"></div>
                     </div>
                 </div>
             </div>
@@ -1610,221 +1597,212 @@
             </div>
         </section>
 
-        <!-- Menu Favorit: diurutkan dari jumlah cup pesanan selesai terbanyak -->
-        <section class="favorit-section" id="menu-favorit">
-            <div class="favorit-header">
-                <div>
-                    <span class="favorit-badge">🔥 PALING BANYAK DIPESAN</span>
-                    <h2 class="favorit-title">Menu Favorit Pelanggan</h2>
-                    <p class="favorit-subtitle">Pilihan terlaris dari pesanan yang sudah selesai. Langsung pesan favoritmu!</p>
+        <!-- ===== 5. REKOMENDASI — 6 MENU, GRID, FADE-UP ===== -->
+        <section class="collection-section" id="menu-favorit">
+            <div class="ambient-blob" style="width:360px;height:360px;background:rgba(255,163,77,.14);top:-120px;right:-80px;"></div>
+            <div class="section-inner">
+                <div class="section-head wd-reveal">
+                    <div>
+                        <span class="eyebrow"><span class="dot"></span>Paling Banyak Dipesan</span>
+                        <h2 class="section-title" style="margin-top:18px;">Pilihan <span class="gradient-text gradient-text-stroke">Favoritmu.</span></h2>
+                    </div>
+                    <div>
+                        <p class="section-intro">Enam menu terlaris dari pesanan yang sudah selesai. Langsung pesan favoritmu!</p>
+                        <a href="{{ route('pelanggan.katalog') }}" class="btn-ghost-wd magnetic-btn" style="margin-top:14px;">Lihat semua menu &rarr;</a>
+                    </div>
                 </div>
-                <a href="{{ route('pelanggan.katalog') }}" class="favorit-lihat">Lihat semua menu &rarr;</a>
-            </div>
 
-            <div class="favorit-grid">
-                @forelse($menuFavorit as $menu)
-                    @php
-                        $gambarUrl = $menu->gambarUrl(600);
-                        $terjual = (int) ($menu->jumlah_terjual ?? 0);
-                        $pilihanPotongan = [2000, 3000, 4000, 5000];
-                        $potongan = $pilihanPotongan[$menu->id % count($pilihanPotongan)];
-                        if ($menu->harga <= 12000 && $potongan > 3000) {
-                            $potongan = 2000;
-                        }
-                        $strikethroughPrice = $menu->harga + $potongan;
-                        $hematRibuan = round($potongan / 1000);
+                <div class="rekomendasi-grid">
+                    @forelse($menuFavorit as $menu)
+                        @php
+                            $gambarUrl = $menu->gambarUrl(600);
+                            $terjual = (int) ($menu->jumlah_terjual ?? 0);
+                            $pilihanPotongan = [2000, 3000, 4000, 5000];
+                            $potongan = $pilihanPotongan[$menu->id % count($pilihanPotongan)];
+                            if ($menu->harga <= 12000 && $potongan > 3000) {
+                                $potongan = 2000;
+                            }
+                            $strikethroughPrice = $menu->harga + $potongan;
+                            $hematRibuan = round($potongan / 1000);
 
-                        $ratingScore = $menu->bintangRataRata();
-                        $bintangPenuh = (int) round($ratingScore);
-                        $bintangTampil = str_repeat('★', $bintangPenuh).str_repeat('☆', 5 - $bintangPenuh);
-                    @endphp
-                    <div class="favorit-card">
-                        @if($loop->first && $terjual > 0)
-                            <span class="favorit-rank">#1 TERLARIS</span>
-                        @endif
-                        <div class="favorit-img-box">
-                            <img src="{{ $gambarUrl }}" alt="{{ $menu->nama }}" loading="lazy">
-                            @if($menu->stok > 0)
-                                <div class="product-img-overlay-btn" onclick="event.stopPropagation();">
-                                    <button type="button" class="btn-add-cart-enhanced btn-img-add-cart" onclick="window.tambahKeranjangAnimasi(this, event)">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                            <circle cx="9" cy="21" r="1"></circle>
-                                            <circle cx="20" cy="21" r="1"></circle>
-                                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                                        </svg>
-                                        <span>+ Keranjang</span>
-                                    </button>
-                                </div>
+                            $ratingScore = $menu->bintangRataRata();
+                            $bintangPenuh = (int) round($ratingScore);
+                            $bintangTampil = str_repeat('★', $bintangPenuh).str_repeat('☆', 5 - $bintangPenuh);
+                        @endphp
+                        <article class="favorit-card">
+                            @if($loop->first && $terjual > 0)
+                                <span class="favorit-rank">#1 Terlaris</span>
                             @endif
-                        </div>
-                        <div class="favorit-nama">{{ $menu->nama }}</div>
-                        <div class="product-price-row" style="margin-bottom:4px;">
-                            <span class="product-price-main">Rp {{ number_format($menu->harga, 0, ',', '.') }}</span>
-                            <span class="product-price-strike">Rp {{ number_format($strikethroughPrice, 0, ',', '.') }}</span>
-                            <span class="product-discount-tag">Hemat {{ $hematRibuan }}rb</span>
-                        </div>
-                        <div class="favorit-rating">{{ $bintangTampil }} {{ number_format($ratingScore, 1, ',', '.') }} ({{ $menu->jumlahUlasan() }} ulasan)</div>
-                        <div class="favorit-meta">
-                            <span>{{ $terjual > 0 ? $terjual.'x dipesan' : 'Menu pilihan' }}</span>
-                            <span class="favorit-stok">Stok: {{ $menu->stok }} cup</span>
-                        </div>
-                        @if($menu->stok > 0)
-                            <form method="POST" action="{{ route('pelanggan.keranjang.tambah') }}" class="favorit-order-form">
-                                @csrf
-                                <input type="hidden" name="produk_id" value="{{ $menu->id }}">
-                                <input type="hidden" name="langsung" value="1">
-                                <label class="qty-control">
-                                    <span>Jumlah</span>
-                                    <input type="number" name="qty" value="1" min="1" max="{{ $menu->stok }}" inputmode="numeric" aria-label="Jumlah {{ $menu->nama }}">
-                                </label>
-                                <button type="submit" class="favorit-pesan">Pesan Langsung</button>
-                            </form>
-                        @else
-                            <div class="favorit-habis">Stok Habis</div>
-                        @endif
-                    </div>
-                @empty
-                    <div class="favorit-kosong">Belum ada menu favorit untuk ditampilkan.</div>
-                @endforelse
+                            <div class="favorit-img-box">
+                                <img src="{{ $gambarUrl }}" alt="{{ $menu->nama }}" loading="lazy">
+                                @if($menu->stok > 0)
+                                    <div class="product-img-overlay-btn" onclick="event.stopPropagation();">
+                                        <button type="button" class="btn-add-cart-enhanced btn-img-add-cart" onclick="window.tambahKeranjangAnimasi(this, event)">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="9" cy="21" r="1"></circle>
+                                                <circle cx="20" cy="21" r="1"></circle>
+                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                            </svg>
+                                            <span>+ Keranjang</span>
+                                        </button>
+                                    </div>
+                                @endif
+                            </div>
+                            <h3 class="favorit-nama">{{ $menu->nama }}</h3>
+                            <div class="product-price-row" style="margin-bottom:4px;">
+                                <span class="product-price-main">Rp {{ number_format($menu->harga, 0, ',', '.') }}</span>
+                                <span class="product-price-strike">Rp {{ number_format($strikethroughPrice, 0, ',', '.') }}</span>
+                                <span class="product-discount-tag">Hemat {{ $hematRibuan }}rb</span>
+                            </div>
+                            <div class="favorit-rating">{{ $bintangTampil }} {{ number_format($ratingScore, 1, ',', '.') }} ({{ $menu->jumlahUlasan() }} ulasan)</div>
+                            <div class="favorit-meta">
+                                <span>{{ $terjual > 0 ? $terjual.'x dipesan' : 'Menu pilihan' }}</span>
+                                <span class="favorit-stok">Stok: {{ $menu->stok }} cup</span>
+                            </div>
+                            @if($menu->stok > 0)
+                                <form method="POST" action="{{ route('pelanggan.keranjang.tambah') }}" class="favorit-order-form">
+                                    @csrf
+                                    <input type="hidden" name="produk_id" value="{{ $menu->id }}">
+                                    <input type="hidden" name="langsung" value="1">
+                                    <label class="qty-control">
+                                        <span>Jumlah</span>
+                                        <input type="number" name="qty" value="1" min="1" max="{{ $menu->stok }}" inputmode="numeric" aria-label="Jumlah {{ $menu->nama }}">
+                                    </label>
+                                    <button type="submit" class="favorit-pesan magnetic-btn">Pesan Langsung</button>
+                                </form>
+                            @else
+                                <div class="favorit-habis">Stok Habis</div>
+                            @endif
+                        </article>
+                    @empty
+                        <div class="favorit-kosong">Belum ada menu favorit untuk ditampilkan.</div>
+                    @endforelse
+                </div>
             </div>
         </section>
 
-        <!-- Features Bar (3 Pills) -->
-        
-        
-
-        <!-- Bottom 2-Cards Grid -->
-        <section class="bottom-cards-grid">
-            <!-- Card 1: Layanan Booth & Informasi -->
-            <div class="booth-card" id="kontak">
-                <div class="booth-photo-side">
-                    <img src="https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=300&auto=format&fit=crop&q=80" alt="Booth OMYU">
-                    <div class="booth-chalk-text">
-                        Layanan Booth<br>& Informasi
-                    </div>
-                </div>
-                <div class="booth-info-side">
-                    <h3>Hubungi & Kunjungi Booth OMYU</h3>
-                    <p>
-                        Temukan segelas kesegaran alami 100% buah murni di booth kami atau hubungi tim barista kami untuk pesanan katering, acara spesial, dan lainnya.
-                    </p>
-                    <a href="https://wa.me/6285807106570?text=Halo%20OMYU,%20saya%20ingin%20tanya%20menu" target="_blank" class="btn-hubungi-wa">
-                        <svg class="web-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                        </svg>
-                        Hubungi Kami &rarr;
-                    </a>
-                </div>
+        <!-- ===== 6. STATISTIK ===== -->
+        <section class="stats-section" id="statsSection">
+            <div class="section-inner stats-grid">
+                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="100" data-soft-refresh-skip>100</span><small>%</small></div><p>Buah Asli</p><span>Tanpa konsentrat buatan.</span></div>
+                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="3" data-soft-refresh-skip>3</span></div><p>Tingkat Manis</p><span>Atur sesuai seleramu.</span></div>
+                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="6" data-soft-refresh-skip>6</span></div><p>Menu Rekomendasi</p><span>Pilihan terlaris pelanggan.</span></div>
+                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="15" data-soft-refresh-skip>15</span><small>menit</small></div><p>Ambil Kilat</p><span>Pesan, bayar, lalu ambil.</span></div>
             </div>
+        </section>
 
-            <!-- Card 2: Standar Mutu OMYU -->
-            <div class="mutu-card-box" id="tentang-kami">
-                <div class="mutu-content">
-                    <div class="mutu-header-title">
-                        <svg class="web-icon" viewBox="0 0 24 24" width="15" height="15" fill="#f59e0b">
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                        </svg>
-                        STANDAR MUTU OMYU
+        <!-- ===== 7. PENGALAMAN — TESTIMONIAL ===== -->
+        <section class="experience-section">
+            <div class="section-inner">
+                <div class="section-head wd-reveal">
+                    <div>
+                        <span class="eyebrow"><span class="dot"></span>Our Experience</span>
+                        <h2 class="section-title" style="margin-top:18px;">Kata <span class="gradient-text gradient-text-stroke">Mereka.</span></h2>
                     </div>
-                    <div class="mutu-list">
-                        <div class="mutu-item-row">
-                            <span class="mutu-check">
-                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            </span>
-                            <div>
-                                <strong>Tanpa Sirup Pemanis Buatan:</strong> Rasa manis alami asli dari kematangan buah atau opsi madu alami.
-                            </div>
+                    <p class="section-intro">Cerita singkat dari pelanggan yang sudah merasakan kesegaran OMYU.</p>
+                </div>
+                <div class="testimonial-viewport wd-reveal">
+                    <div class="testimonial-track" id="testimonialTrack">
+                        <div class="testimonial-slide">
+                            <p class="testimonial-quote">"Rasanya benar-benar segar, manisnya pas banget. Pesan online lalu ambil di booth, nggak perlu antre."</p>
+                            <p class="testimonial-author"><strong>Pelanggan OMYU</strong> &middot; Pemesan reguler</p>
                         </div>
-                        <div class="mutu-item-row">
-                            <span class="mutu-check">
-                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            </span>
-                            <div>
-                                <strong>Higienis Booth Terjaga:</strong> Seluruh buah dicuci bersih dengan ozone water dan peralatan steril.
-                            </div>
+                        <div class="testimonial-slide">
+                            <p class="testimonial-quote">"Pilihan menu favoritnya banyak, semua enak. Anak-anak suka banget sama yang warna-warni."</p>
                         </div>
-                        <div class="mutu-item-row">
-                            <span class="mutu-check">
-                                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            </span>
-                            <div>
-                                <strong>Kesegaran Terjamin:</strong> Disajikan langsung dengan bahan berkualitas terbaik.
-                            </div>
+                        <div class="testimonial-slide">
+                            <p class="testimonial-quote">"Proses pesan sampai ambil cepat. Jusnya dibuat saat dipesan, jadi rasanya tetap fresh."</p>
+                            <p class="testimonial-author"><strong>Pelanggan OMYU</strong> &middot; Pemesan harian</p>
                         </div>
-                    </div>
-
-                    <!-- SOSIAL MEDIA - GANTI href DAN @handle DI BAWAH INI SESUAI AKUN OMYU -->
-                    <div class="mutu-sosmed">
-                        <span class="mutu-sosmed-label">IKUTI KAMI:</span>
-                        <a href="https://www.instagram.com/omyu.official/" target="_blank" rel="noopener noreferrer" class="sosmed-link">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#d9466a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="#d9466a" stroke="none"></circle></svg>
-                            &#64;omyu.official
-                        </a>
-                        <a href="https://www.facebook.com/omyu.official/" target="_blank" rel="noopener noreferrer" class="sosmed-link">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="#1877f2"><path d="M13 22v-9h3l.5-3.5H13V7.2c0-1 .3-1.7 1.8-1.7H17V2.3c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5V9.5H7V13h3v9z"></path></svg>
-                            OMYU Official
-                        </a>
-                        <a href="https://www.tiktok.com/@omyu.official" target="_blank" rel="noopener noreferrer" class="sosmed-link">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="#111827"><path d="M16.5 2c.3 2.2 1.6 3.6 3.8 3.9v3c-1.5.1-2.9-.4-4.1-1.2v6.6c0 4.2-3.4 7.6-7.6 7.6S1 18.5 1 14.3s3.4-7.6 7.6-7.6c.5 0 1 0 1.5.1v3.1c-.5-.2-1-.3-1.5-.3-2.6 0-4.6 2.1-4.6 4.7s2 4.7 4.6 4.7 4.6-2.1 4.6-4.7V2h3.8z"></path></svg>
-                            &#64;omyu.official
-                        </a>
                     </div>
                 </div>
-
-                <!-- 100% Natural Seal Badge -->
-                <div class="seal-badge-box">
-                    <div class="seal-circle-svg">
-                        <span class="seal-100">100%</span>
-                        <span class="seal-sub">NATURAL</span>
-                        <span style="font-size: 7px; letter-spacing: 0.5px; opacity: 0.8;">OMYU JUICE</span>
+                <div class="slider-controls">
+                    <div class="slider-dots" id="testimonialDots"></div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <span id="testCounterDisplay" style="font-size:11px;letter-spacing:.18em;color:var(--wd-kiwi);font-weight:800;">01</span>
+                        <div class="slider-arrows">
+                            <button type="button" id="testPrevBtn" class="slider-arrow" aria-label="Sebelumnya">&larr;</button>
+                            <button type="button" id="testNextBtn" class="slider-arrow" aria-label="Berikutnya">&rarr;</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- ===== 8. KONTAK & MUTU ===== -->
+        <section class="contact-section" id="kontak">
+            <div class="section-inner">
+                <div class="section-head wd-reveal">
+                    <div>
+                        <span class="eyebrow"><span class="dot"></span>Hubungi Kami</span>
+                        <h2 class="section-title" style="margin-top:18px;">Kunjungi <span class="gradient-text" style="background:linear-gradient(90deg,#FFFFFF 0%,#E6F3CF 50%,#FFFFFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;">OMYU.</span></h2>
+                    </div>
+                    <p class="section-intro">Temukan segelas kesegaran alami di booth kami, atau hubungi tim untuk pesanan katering dan acara spesial.</p>
+                </div>
+
+                <div class="contact-grid">
+                    <div class="contact-card">
+                        <h3>Booth &amp; Informasi</h3>
+                        <p>Pesan online, bayar, lalu ambil pesananmu di outlet OMYU. Kami siap membantu kebutuhan acaramu.</p>
+                        <div class="trust-grid" style="margin-top:20px;padding-top:18px;">
+                            <div><strong>Pemesanan</strong><span>Langsung dari aplikasi.</span></div>
+                            <div><strong>Katering</strong><span>Hubungi tim OMYU.</span></div>
+                            <div><strong>Lacak</strong><span>Pantau pesananmu.</span></div>
+                        </div>
+                        <a href="https://wa.me/6285807106570?text=Halo%20OMYU,%20saya%20ingin%20tanya%20menu" target="_blank" rel="noopener noreferrer" class="btn-ghost-wd magnetic-btn" style="margin-top:22px;">Hubungi via WhatsApp &rarr;</a>
+                    </div>
+
+                    <div class="contact-card">
+                        <h3>Standar Mutu OMYU</h3>
+                        <div class="mutu-list">
+                            <div class="mutu-item-row"><span class="mutu-check">&#10003;</span><div><strong>Tanpa Sirup Pemanis Buatan:</strong> Rasa manis alami dari kematangan buah atau madu alami.</div></div>
+                            <div class="mutu-item-row"><span class="mutu-check">&#10003;</span><div><strong>Higienis Booth Terjaga:</strong> Buah dicuci bersih dengan ozone water dan peralatan steril.</div></div>
+                            <div class="mutu-item-row"><span class="mutu-check">&#10003;</span><div><strong>Kesegaran Terjamin:</strong> Disajikan langsung dengan bahan berkualitas terbaik.</div></div>
+                        </div>
+                        <div class="mutu-sosmed" style="margin-top:20px;">
+                            <span class="mutu-sosmed-label">IKUTI KAMI:</span>
+                            <a href="https://www.instagram.com/omyu.official/" target="_blank" rel="noopener noreferrer" class="sosmed-link"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm7.846-10.405a1.441 1.441 0 01-2.882 0 1.441 1.441 0 012.882 0z"/></svg>&#64;omyu.official</a>
+                            <a href="https://www.tiktok.com/@omyu.official" target="_blank" rel="noopener noreferrer" class="sosmed-link"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.07-12.07z"/></svg>&#64;omyu.official</a>
+                            <a href="https://www.facebook.com/omyu.official/" target="_blank" rel="noopener noreferrer" class="sosmed-link"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>OMYU Official</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div><strong><img src="{{ asset('images/logo_icon.png') }}" alt="O" class="footer-brand-o">MYU</strong><span>Good Fruit. Good Mood.</span></div>
+                <div><span>100% buah murni &middot; dibuat segar setiap hari.</span></div>
+                <div><a href="{{ route('pelanggan.katalog') }}">Menu</a> &middot; <a href="{{ route('pelanggan.lacak') }}">Lacak Pesanan</a></div>
+            </div>
+        </footer>
     </main>
 
     <!-- Floating Bottom Navigation (Mobile Only) -->
-    <nav class="mobile-bottom-nav">
+    <nav class="mobile-bottom-nav" aria-label="Navigasi mobile">
         <a href="/" class="mobile-nav-item active" data-menu-aktif="beranda">
-            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-            </svg>
+            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
             <span class="mobile-nav-label">Beranda</span>
         </a>
         <a href="{{ route('pelanggan.katalog') }}" class="mobile-nav-item">
-            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 6l-2 14H8L6 6h12z"></path>
-                <line x1="4" y1="6" x2="20" y2="6"></line>
-                <line x1="10" y1="2" x2="14" y2="6"></line>
-            </svg>
+            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-2 14H8L6 6h12z"></path><line x1="4" y1="6" x2="20" y2="6"></line><line x1="10" y1="2" x2="14" y2="6"></line></svg>
             <span class="mobile-nav-label">Menu</span>
         </a>
         <a href="#tentang-kami" class="mobile-nav-item" data-menu-aktif="tentang-kami">
-            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
+            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
             <span class="mobile-nav-label">Tentang Kami</span>
         </a>
         <a href="{{ route('pelanggan.lacak') }}" class="mobile-nav-item {{ request()->routeIs('pelanggan.lacak') ? 'active' : '' }}">
-            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="7"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                <path d="M8 11h6"></path>
-            </svg>
+            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><path d="M8 11h6"></path></svg>
             <span class="mobile-nav-label">Lacak</span>
         </a>
-        <a href="https://wa.me/6285807106570?text=Halo%20OMYU,%20saya%20ingin%20tanya%20menu" target="_blank" class="mobile-nav-item">
-            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-            </svg>
+        <a href="#kontak" class="mobile-nav-item">
+            <svg class="mobile-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
             <span class="mobile-nav-label">Kontak</span>
         </a>
     </nav>
-
+    <script src="{{ asset('js/pelanggan-web3d.js') }}?v={{ filemtime(public_path('js/pelanggan-web3d.js')) }}"></script>
     <script src="{{ asset('js/pelanggan-anim.js') }}?v={{ filemtime(public_path('js/pelanggan-anim.js')) }}"></script>
     <script src="{{ asset('js/soft-refresh.js') }}?v={{ filemtime(public_path('js/soft-refresh.js')) }}"></script>
     <script>
@@ -1832,7 +1810,7 @@
             const track = document.getElementById('promoTrack');
             const slider = document.getElementById('promoSlider');
             if (!track || !slider) return;
-            const slides = Array.from(track.children);
+            const slides = Array.from(track.children).filter((child) => child.classList.contains('promo-slide'));
             const dots = Array.from(document.querySelectorAll('.promo-dot'));
             let index = 0;
             let timer = null;

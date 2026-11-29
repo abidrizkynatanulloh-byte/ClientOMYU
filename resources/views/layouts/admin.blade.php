@@ -202,6 +202,14 @@
                             <span>Buku Mutasi Kas</span>
                         </a>
 
+                        <a href="{{ route('panel.admin.keuangan.gaji') }}"
+                           class="admin-sidebar-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('panel.admin.keuangan.gaji*') ? 'active-pill bg-brand-400 text-brand-950 shadow-md font-bold' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center {{ request()->routeIs('panel.admin.keuangan.gaji*') ? 'bg-brand-950/20 text-brand-950' : 'bg-white/5 text-brand-300' }}">
+                                <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
+                            </div>
+                            <span>Gaji Karyawan</span>
+                        </a>
+
                         <a href="{{ route('panel.admin.karyawan.index') }}"
                            class="admin-sidebar-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all {{ request()->routeIs('panel.admin.karyawan.*') ? 'active-pill bg-brand-400 text-brand-950 shadow-md font-bold' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
                             <div class="w-8 h-8 rounded-lg flex items-center justify-center {{ request()->routeIs('panel.admin.karyawan.*') ? 'bg-brand-950/20 text-brand-950' : 'bg-white/5 text-brand-300' }}">
@@ -500,6 +508,22 @@
                     <i class="fa-solid fa-chevron-right text-xs {{ request()->routeIs('panel.admin.bahan.*') ? 'text-brand-950' : 'text-white/40' }}"></i>
                 </a>
 
+                <!-- Gaji Karyawan -->
+                <a href="{{ route('panel.admin.keuangan.gaji') }}"
+                   class="flex items-center gap-3.5 p-3 rounded-2xl transition-all {{ request()->routeIs('panel.admin.keuangan.gaji*') ? 'bg-brand-400 text-brand-950 font-bold shadow-md' : 'bg-brand-950/60 hover:bg-brand-950 text-white border border-brand-800/80' }}">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ request()->routeIs('panel.admin.keuangan.gaji*') ? 'bg-brand-950/20 text-brand-950' : 'bg-white/10 text-brand-300' }}">
+                        <i class="fa-solid fa-hand-holding-dollar text-lg"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold">Gaji Karyawan</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md font-bold {{ request()->routeIs('panel.admin.keuangan.gaji*') ? 'bg-brand-950/20 text-brand-950' : 'bg-white/10 text-brand-300' }}">O-05</span>
+                        </div>
+                        <p class="text-xs {{ request()->routeIs('panel.admin.keuangan.gaji*') ? 'text-brand-950/80' : 'text-slate-400' }} truncate">Catatan gaji bulanan & beban usaha</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs {{ request()->routeIs('panel.admin.keuangan.gaji*') ? 'text-brand-950' : 'text-white/40' }}"></i>
+                </a>
+
                 <!-- Manajemen Karyawan -->
                 <a href="{{ route('panel.admin.karyawan.index') }}"
                    class="flex items-center gap-3.5 p-3 rounded-2xl transition-all {{ request()->routeIs('panel.admin.karyawan.*') ? 'bg-brand-400 text-brand-950 font-bold shadow-md' : 'bg-brand-950/60 hover:bg-brand-950 text-white border border-brand-800/80' }}">
@@ -580,6 +604,10 @@
     <!-- OMYU Admin V35 Interactive Scripts -->
     <script src="{{ asset('js/admin.js') }}?v={{ filemtime(public_path('js/admin.js')) }}"></script>
     @stack('scripts')
+    {{-- Panel admin tidak memakai pembaruan otomatis: morph DOM tiap 3 detik terasa seperti refresh kedua. --}}
+    <script>
+        window.OMYU_SOFT_REFRESH = false;
+    </script>
     <script src="{{ asset('js/soft-refresh.js') }}?v={{ filemtime(public_path('js/soft-refresh.js')) }}"></script>
 </body>
 </html>

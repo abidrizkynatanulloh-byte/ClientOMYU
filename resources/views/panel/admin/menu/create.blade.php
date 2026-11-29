@@ -3,7 +3,7 @@
 @section('title', 'Tambah Menu Baru')
 @section('page_title', 'Tambah Menu Baru')
 @section('badge', 'O-03A')
-@section('page_subtitle', 'Daftarkan menu jualan baru dengan varian dan harga berbeda (misalnya Hot/Ice). Gambar otomatis dikompres menjadi WebP maksimal 100 KB.')
+@section('page_subtitle', 'Daftarkan menu jualan baru dengan varian dan harga berbeda (misalnya Hot/Ice). Gambar otomatis dikompres menjadi WebP maksimal 200 KB.')
 
 @section('header_actions')
     <a href="{{ route('panel.admin.menu.index') }}" class="btn-press inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
@@ -175,7 +175,7 @@
                 <input type="file" name="gambar" accept="image/jpeg,image/png,image/webp" id="preview-gambar"
                        class="w-full text-xs text-slate-600 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-brand-400 file:text-brand-950 file:font-bold file:text-xs hover:file:bg-brand-500">
                 <p class="text-[11px] text-brand-800 mt-2 leading-relaxed">
-                    Format JPG/PNG/WebP, maksimal upload 10 MB. Sistem akan mengecilkan ukuran dan mengompres otomatis menjadi <strong>WebP maksimal 100 KB</strong> sebelum disimpan.
+                    Format JPG/PNG/WebP, maksimal upload 10 MB. Sistem akan mengecilkan ukuran dan mengompres otomatis menjadi <strong>WebP maksimal 200 KB</strong> sebelum disimpan.
                 </p>
                 <img id="gambar-preview" src="#" alt="Pratinjau gambar" class="hidden mt-3 w-32 h-32 object-cover rounded-xl border border-brand-200">
                 @error('gambar') <p class="text-xs text-rose-600 mt-1 font-semibold">{{ $message }}</p> @enderror

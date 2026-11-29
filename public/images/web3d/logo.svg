@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" fill="none">
+  <!-- OMYU Brand Wordmark -->
+  <text x="0" y="44" font-family="'Outfit', sans-serif" font-size="46" font-weight="800" letter-spacing="-0.04em" fill="#F3F0DF">OMYU</text>
+  <!-- Botanical Spark Element -->
+  <circle cx="168" cy="22" r="4" fill="#C7F36B" />
+  <path d="M190 28C198 28 204 22 204 14C196 14 190 20 190 28Z" fill="#A9D95B"/>
+  <path d="M204 14C204 22 210 28 218 28C218 20 212 14 204 14Z" fill="#C7F36B"/>
+  <text x="180" y="44" font-family="'Outfit', sans-serif" font-size="10" font-weight="600" letter-spacing="0.25em" fill="#A9D95B">BOTANICALS</text>
+</svg>

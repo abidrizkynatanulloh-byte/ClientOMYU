@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bahan;
+use App\Models\GajiKaryawan;
 use App\Models\ItemPesanan;
 use App\Models\KasTransaksi;
 use App\Models\Pembayaran;
@@ -19,8 +20,8 @@ class KeuanganController extends Controller
     public function labaRugi(Request $request)
     {
         // 1. Tentukan Bulan & Tahun Periode (default: bulan berjalan)
-        $bulan = $request->input('bulan', Carbon::now()->month);
-        $tahun = $request->input('tahun', Carbon::now()->year);
+        $bulan = (int) $request->input('bulan', Carbon::now()->month);
+        $tahun = (int) $request->input('tahun', Carbon::now()->year);
 
         $tanggalAwal = Carbon::createFromDate($tahun, $bulan, 1)->startOfMonth();
         $tanggalAkhir = Carbon::createFromDate($tahun, $bulan, 1)->endOfMonth();
@@ -48,8 +49,15 @@ class KeuanganController extends Controller
 
         $totalBebanOperasional = $daftarBeban->sum('jumlah');
 
+        // Gaji dicatat terpisah per bulan oleh admin, supaya bisa diedit/dihapus.
+        $daftarGaji = GajiKaryawan::where('bulan', $bulan)
+            ->where('tahun', $tahun)
+            ->get();
+        $totalGaji = $daftarGaji->sum('jumlah');
+        $totalBebanUsaha = $totalBebanOperasional + $totalGaji;
+
         // 6. Laba Bersih Usaha
-        $labaBersih = $labaKotor - $totalBebanOperasional;
+        $labaBersih = $labaKotor - $totalBebanUsaha;
         $marginLabaBersih = $penjualan > 0 ? round(($labaBersih / $penjualan) * 100, 1) : 0;
 
         return view('panel.admin.keuangan.laba_rugi', compact(
@@ -62,6 +70,9 @@ class KeuanganController extends Controller
             'marginLabaKotor',
             'daftarBeban',
             'totalBebanOperasional',
+            'daftarGaji',
+            'totalGaji',
+            'totalBebanUsaha',
             'labaBersih',
             'marginLabaBersih'
         ));
@@ -172,6 +183,25 @@ class KeuanganController extends Controller
                     : 'Untuk: '.$mutasi->keterangan;
             });
 
+        // Gaji karyawan yang dicatat admin per bulan juga merupakan kas keluar.
+        // Gaji disimpan di tabel tersendiri (bukan kas_transaksi) karena shift kas
+        // bersifat harian dan tidak selalu tersedia saat gaji diinput.
+        $kasGaji = GajiKaryawan::where('bulan', $bulan)
+            ->where('tahun', $tahun)
+            ->with('pencatat')
+            ->get()
+            ->map(function (GajiKaryawan $gaji): KasTransaksi {
+                $mutasi = new KasTransaksi;
+                $mutasi->jenis = 'keluar';
+                $mutasi->jumlah = $gaji->jumlah;
+                $mutasi->keterangan = 'Gaji karyawan '.Carbon::create($gaji->tahun, $gaji->bulan, 1)->translatedFormat('F Y');
+                $mutasi->created_at = Carbon::create($gaji->tahun, $gaji->bulan, 1)->endOfMonth();
+                $mutasi->sumber = 'Untuk: gaji karyawan';
+                $mutasi->setRelation('pencatat', $gaji->pencatat);
+
+                return $mutasi;
+            });
+
         // Sisa modal persediaan yang belum punya catatan pasokan per transaksi,
         // supaya total kas keluar tetap sama dengan Total Nilai Persediaan.
         $totalNilaiPersediaan = (int) round(Bahan::totalNilaiPersediaan());
@@ -195,7 +225,7 @@ class KeuanganController extends Controller
             $kasModalPersediaan = collect([$mutasi]);
         }
 
-        $semuaMutasi = $kasMasuk->concat($kasTercatat)->concat($kasPasokan)->concat($kasModalPersediaan)
+        $semuaMutasi = $kasMasuk->concat($kasTercatat)->concat($kasPasokan)->concat($kasGaji)->concat($kasModalPersediaan)
             ->sortByDesc(fn (KasTransaksi $mutasi) => $mutasi->created_at)
             ->values();
 
@@ -213,6 +243,7 @@ class KeuanganController extends Controller
 
         $totalKasKeluar = $kasTercatat->where('jenis', 'keluar')->sum('jumlah')
             + $kasPasokan->sum('jumlah')
+            + $kasGaji->sum('jumlah')
             + $kasModalPersediaan->sum('jumlah');
 
         $saldoKasBersih = $totalKasMasuk - $totalKasKeluar;

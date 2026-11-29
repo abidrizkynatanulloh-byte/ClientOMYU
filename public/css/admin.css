@@ -307,7 +307,7 @@
 
 .admin-table tbody tr:hover {
   background-color: rgba(244, 251, 240, 0.65);
-  transform: scale-[1.002];
+  transform: scale(1.002);
 }
 
 /* Smooth number count transition container */

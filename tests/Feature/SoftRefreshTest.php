@@ -25,7 +25,7 @@ class SoftRefreshTest extends TestCase
     }
 
     #[Test]
-    public function panel_admin_memuat_pembaruan_otomatis(): void
+    public function panel_admin_mematikan_pembaruan_otomatis(): void
     {
         $admin = Pengguna::create([
             'nama' => 'Admin Refresh '.Str::upper(Str::random(5)),
@@ -38,7 +38,7 @@ class SoftRefreshTest extends TestCase
         $this->actingAs($admin)
             ->get(route('panel.admin.beranda'))
             ->assertOk()
-            ->assertSee('js/soft-refresh.js', false);
+            ->assertSee('window.OMYU_SOFT_REFRESH = false', false);
     }
 
     #[Test]

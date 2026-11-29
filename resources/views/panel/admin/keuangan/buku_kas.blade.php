@@ -3,9 +3,13 @@
 @section('title', 'Buku Mutasi Kas Harian')
 @section('page_title', 'Buku Mutasi Kas')
 @section('badge', 'Kas Harian')
-@section('page_subtitle', 'Kas masuk dari pembayaran lunas dan kas keluar dari pasokan bahan yang dicatat staf — jelas pihak, nominal, dan keperluannya.')
+@section('page_subtitle', 'Kas masuk dari pembayaran lunas dan kas keluar dari pasokan bahan serta gaji karyawan — jelas pihak, nominal, dan keperluannya.')
 
 @section('header_actions')
+    <a href="{{ route('panel.admin.keuangan.gaji') }}" class="btn-press inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-400 hover:bg-brand-500 text-brand-950 font-bold text-xs transition-colors">
+        <i class="fa-solid fa-hand-holding-dollar"></i>
+        <span>Input Gaji</span>
+    </a>
     <a href="{{ route('panel.admin.keuangan.laba_rugi') }}" class="btn-press inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
         <i class="fa-solid fa-file-invoice-dollar"></i>
         <span>Laporan Laba Rugi</span>

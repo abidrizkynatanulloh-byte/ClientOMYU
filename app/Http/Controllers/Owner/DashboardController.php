@@ -7,12 +7,32 @@ use App\Models\Bahan;
 use App\Models\ItemPesanan;
 use App\Models\Pesanan;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index()
+    private const FORMAT_PERIODE_SQL = [
+        'harian' => '%Y-%m-%d',
+        'mingguan' => '%x-%v',
+        'bulanan' => '%Y-%m',
+        'tahunan' => '%Y',
+    ];
+
+    public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'periode' => ['sometimes', 'in:harian,mingguan,bulanan,tahunan'],
+            'bulan' => ['sometimes', 'integer', 'min:1', 'max:12'],
+            'tahun' => ['sometimes', 'integer', 'min:2020', 'max:'.(now()->year + 1)],
+        ]);
+        $periode = $validated['periode'] ?? 'harian';
+        $bulan = (int) ($validated['bulan'] ?? now()->month);
+        $tahun = (int) ($validated['tahun'] ?? now()->year);
+        $grafikPenjualan = $this->grafikPenjualan($periode, $bulan, $tahun);
+
         $hariIni = Carbon::today();
         $awalBulan = Carbon::now()->startOfMonth();
 
@@ -87,7 +107,102 @@ class DashboardController extends Controller
             'marginLabaKotor',
             'bahanKritis',
             'menuTerlaris',
-            'pesananTerbaru'
+            'pesananTerbaru',
+            'periode',
+            'bulan',
+            'tahun',
+            'grafikPenjualan'
         ));
+    }
+
+    private function grafikPenjualan(string $periode, int $bulan, int $tahun): Collection
+    {
+        [$awal, $akhir] = $this->rentangPeriode($periode, $bulan, $tahun);
+
+        $penjualanPerPeriode = Pesanan::query()
+            ->where('status_pesanan', 'selesai')
+            ->whereBetween('created_at', [$awal, $akhir])
+            ->selectRaw("DATE_FORMAT(created_at, '".self::FORMAT_PERIODE_SQL[$periode]."') as kunci")
+            ->selectRaw('SUM(total) as total')
+            ->groupBy('kunci')
+            ->pluck('total', 'kunci');
+
+        return $this->daftarPeriode($periode, $awal, $akhir)->map(function (Carbon $tanggal) use ($periode, $penjualanPerPeriode): array {
+            $kunci = $this->kunciPeriode($tanggal, $periode);
+
+            return [
+                'kunci' => $kunci,
+                'label' => $this->labelPeriode($tanggal, $periode),
+                'detail' => $this->detailPeriode($tanggal, $periode),
+                'total' => (int) $penjualanPerPeriode->get($kunci, 0),
+            ];
+        });
+    }
+
+    /** @return array{Carbon, Carbon} */
+    private function rentangPeriode(string $periode, int $bulan, int $tahun): array
+    {
+        $awal = match ($periode) {
+            'harian' => Carbon::create($tahun, $bulan, 1)->startOfDay(),
+            'mingguan' => Carbon::create($tahun, $bulan, 1)->startOfWeek(Carbon::MONDAY),
+            'bulanan' => Carbon::create($tahun, 1, 1)->startOfYear(),
+            'tahunan' => Carbon::create($tahun - 4, 1, 1)->startOfYear(),
+        };
+
+        $akhir = match ($periode) {
+            'harian', 'mingguan' => Carbon::create($tahun, $bulan, 1)->endOfMonth(),
+            'bulanan' => Carbon::create($tahun, 12, 1)->endOfMonth(),
+            'tahunan' => Carbon::create($tahun, 12, 1)->endOfYear(),
+        };
+
+        return [$awal, $akhir];
+    }
+
+    private function daftarPeriode(string $periode, Carbon $awal, Carbon $akhir): Collection
+    {
+        $daftar = collect();
+        $titik = $awal->copy();
+
+        while ($titik->lte($akhir)) {
+            $daftar->push($titik->copy());
+
+            $titik = match ($periode) {
+                'harian' => $titik->addDay(),
+                'mingguan' => $titik->addWeek(),
+                'bulanan' => $titik->addMonth(),
+                'tahunan' => $titik->addYear(),
+            };
+        }
+
+        return $daftar;
+    }
+
+    private function kunciPeriode(Carbon $tanggal, string $periode): string
+    {
+        return match ($periode) {
+            'harian' => $tanggal->format('Y-m-d'),
+            'mingguan' => $tanggal->isoWeekYear().'-'.str_pad((string) $tanggal->isoWeek(), 2, '0', STR_PAD_LEFT),
+            'bulanan' => $tanggal->format('Y-m'),
+            'tahunan' => $tanggal->format('Y'),
+        };
+    }
+
+    private function labelPeriode(Carbon $tanggal, string $periode): string
+    {
+        return match ($periode) {
+            'harian', 'mingguan' => $tanggal->translatedFormat('d M'),
+            'bulanan' => $tanggal->translatedFormat('M Y'),
+            'tahunan' => $tanggal->format('Y'),
+        };
+    }
+
+    private function detailPeriode(Carbon $tanggal, string $periode): string
+    {
+        return match ($periode) {
+            'harian' => $tanggal->translatedFormat('l, d F Y'),
+            'mingguan' => 'Minggu '.$tanggal->isoWeek().' · '.$tanggal->translatedFormat('d M').' - '.$tanggal->copy()->endOfWeek(Carbon::MONDAY)->translatedFormat('d M Y'),
+            'bulanan' => $tanggal->translatedFormat('F Y'),
+            'tahunan' => $tanggal->format('Y'),
+        };
     }
 }

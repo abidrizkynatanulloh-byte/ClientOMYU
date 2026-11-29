@@ -11,6 +11,7 @@ function initPelangganReveal() {
     '.catalog-banner',
     '.category-scroll',
     '.product-card',
+    '.favorit-card',
     '.section-card',
     '.summary-card',
     '.empty-box',

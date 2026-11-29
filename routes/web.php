@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Owner\BahanController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
+use App\Http\Controllers\Owner\GajiController;
 use App\Http\Controllers\Owner\KaryawanController;
 use App\Http\Controllers\Owner\KeuanganController;
 use App\Http\Controllers\Owner\PenjualanController;
@@ -33,7 +34,7 @@ Route::get('/', function () {
             });
         }], 'jumlah')
         ->orderByDesc('jumlah_terjual')
-        ->take(4)
+        ->take(6)
         ->get();
 
     return view('beranda', compact('menuFavorit'));
@@ -140,6 +141,9 @@ Route::middleware(['auth', 'peran:admin,karyawan'])
                 // O-05: Modul Keuangan & Laporan Laba Rugi
                 Route::get('/keuangan/laba-rugi', [KeuanganController::class, 'labaRugi'])->name('keuangan.laba_rugi');
                 Route::get('/keuangan/buku-kas', [KeuanganController::class, 'bukuKas'])->name('keuangan.buku_kas');
+                Route::get('/keuangan/gaji', [GajiController::class, 'index'])->name('keuangan.gaji');
+                Route::post('/keuangan/gaji', [GajiController::class, 'store'])->name('keuangan.gaji.store');
+                Route::delete('/keuangan/gaji/{gaji_karyawan}', [GajiController::class, 'destroy'])->name('keuangan.gaji.destroy');
                 // O-09: Modul Manajemen Karyawan
                 Route::get('/karyawan', [KaryawanController::class, 'index'])->name('karyawan.index');
                 Route::get('/karyawan/tambah', [KaryawanController::class, 'create'])->name('karyawan.create');

@@ -204,6 +204,64 @@
         </div>
     @endif
 
+    <!-- Grafik Tren Penjualan -->
+    @php
+        $daftarPeriodeGrafik = [
+            'harian' => 'Harian',
+            'mingguan' => 'Mingguan',
+            'bulanan' => 'Bulanan',
+            'tahunan' => 'Tahunan',
+        ];
+    @endphp
+    <div class="anim-fade-up delay-6 glass-card rounded-2xl p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Tren Penjualan</h3>
+                <p class="text-[10px] text-slate-500">Total penjualan pesanan selesai · arahkan kursor ke titik grafik untuk melihat rincian</p>
+            </div>
+            <div class="inline-flex items-center gap-0.5 p-1 rounded-xl bg-slate-100/80 border border-slate-200/60 w-fit">
+                @foreach($daftarPeriodeGrafik as $kunciPeriode => $namaPeriode)
+                    <a href="{{ route('panel.admin.beranda', ['periode' => $kunciPeriode, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
+                       class="btn-press px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all {{ $periode === $kunciPeriode ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-800' }}">
+                        {{ $namaPeriode }}
+                    </a>
+                @endforeach
+            </div>
+        </div>
+        <form method="GET" action="{{ route('panel.admin.beranda') }}" class="flex flex-wrap items-end gap-2 mb-3">
+            <input type="hidden" name="periode" value="{{ $periode }}">
+            <div>
+                <label for="grafikBulan" class="block text-[10px] font-bold text-slate-500 mb-1">Bulan</label>
+                <select id="grafikBulan" name="bulan" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400">
+                    @for($m = 1; $m <= 12; $m++)
+                        <option value="{{ $m }}" {{ $bulan === $m ? 'selected' : '' }}>{{ Carbon\Carbon::create($tahun, $m, 1)->translatedFormat('F') }}</option>
+                    @endfor
+                </select>
+            </div>
+            <div>
+                <label for="grafikTahun" class="block text-[10px] font-bold text-slate-500 mb-1">Tahun</label>
+                <select id="grafikTahun" name="tahun" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400">
+                    @for($y = now()->year + 1; $y >= 2020; $y--)
+                        <option value="{{ $y }}" {{ $tahun === $y ? 'selected' : '' }}>{{ $y }}</option>
+                    @endfor
+                </select>
+            </div>
+            <button type="submit" class="btn-press px-3 py-1.5 rounded-xl bg-brand-400 hover:bg-brand-500 text-brand-950 font-extrabold text-xs shadow-xs">
+                Terapkan
+            </button>
+            <a href="{{ route('panel.admin.beranda', ['periode' => $periode]) }}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">
+                Reset
+            </a>
+        </form>
+        <div class="flex items-baseline gap-1.5 mb-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Periode Ini</span>
+            <span class="text-sm font-extrabold text-brand-800">Rp {{ number_format($grafikPenjualan->sum('total'), 0, ',', '.') }}</span>
+        </div>
+        <div class="h-[240px] sm:h-[280px]">
+            <canvas id="grafikPenjualan" role="img" aria-label="Grafik garis tren penjualan"></canvas>
+        </div>
+    </div>
+
     <!-- 2 Column Section: Top Products & Recent Orders -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
 
@@ -354,4 +412,63 @@
     </div>
 
 </div>
+
+@push('scripts')
+<script>
+    (function () {
+        const titikPenjualan = {{ \Illuminate\Support\Js::from($grafikPenjualan) }};
+        const kanvas = document.getElementById('grafikPenjualan');
+
+        if (!kanvas || typeof Chart === 'undefined') {
+            return;
+        }
+
+        const formatRupiah = (nilai) => 'Rp ' + new Intl.NumberFormat('id-ID').format(nilai);
+
+        new Chart(kanvas, {
+            type: 'line',
+            data: {
+                labels: titikPenjualan.map((titik) => titik.label),
+                datasets: [{
+                    label: 'Total Penjualan',
+                    data: titikPenjualan.map((titik) => titik.total),
+                    borderColor: '#5A9431',
+                    backgroundColor: 'rgba(114, 181, 64, 0.12)',
+                    pointBackgroundColor: '#5A9431',
+                    pointRadius: 2,
+                    pointHoverRadius: 5,
+                    borderWidth: 2,
+                    tension: 0.35,
+                    fill: true,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        displayColors: false,
+                        callbacks: {
+                            title: (items) => titikPenjualan[items[0].dataIndex].detail,
+                            label: (item) => 'Total penjualan: ' + formatRupiah(item.parsed.y),
+                        },
+                    },
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 },
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: (nilai) => formatRupiah(nilai) },
+                    },
+                },
+            },
+        });
+    })();
+</script>
+@endpush
 @endsection

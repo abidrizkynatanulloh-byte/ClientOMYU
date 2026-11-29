@@ -21,11 +21,11 @@ use Illuminate\View\View;
 
 class ProdukController extends Controller
 {
-    private const UKURAN_GAMBAR_MAKSIMAL = 100 * 1024;
+    private const UKURAN_GAMBAR_MAKSIMAL = 200 * 1024;
 
     private const DAFTAR_LEBAR = [1200, 1000, 800, 640, 512, 400, 320];
 
-    private const DAFTAR_KUALITAS = [82, 72, 62, 52];
+    private const DAFTAR_KUALITAS = [90, 82, 72, 62, 52];
 
     public function __construct(private KapasitasMenu $kapasitasMenu) {}
 
