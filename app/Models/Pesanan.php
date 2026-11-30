@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ResepItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
@@ -130,41 +131,33 @@ class Pesanan extends Model
                     continue;
                 }
 
-                $resep = $item->resep_id
-                    ? Resep::with('bahanList')->find($item->resep_id)
-                    : ($item->varian_id
-                        ? Resep::with('bahanList')->where('varian_id', $item->varian_id)->where('aktif', 1)->first()
-                        : null);
+                $hitunganResep = (new ResepItem)->hitung(
+                    $item->resep_id ? (int) $item->resep_id : null,
+                    $item->varian_id ? (int) $item->varian_id : null,
+                    is_array($item->detail_mix) ? $item->detail_mix : null,
+                );
 
-                if (! $resep || $resep->bahanList->isEmpty()) {
+                if ($hitunganResep['kebutuhan'] === []) {
                     continue;
                 }
 
-                $hppBahan = 0;
-                $hppKemasan = 0;
                 $biayaDibutuhkan = [];
 
-                foreach ($resep->bahanList as $bahanResep) {
-                    $bahan = Bahan::whereKey($bahanResep->id)->lockForUpdate()->first();
+                foreach ($hitunganResep['kebutuhan'] as $bahanId => $takaranPerCup) {
+                    $kebutuhan = $takaranPerCup * $item->jumlah;
+
+                    if ($kebutuhan <= 0) {
+                        continue;
+                    }
+
+                    $bahan = Bahan::whereKey($bahanId)->lockForUpdate()->first();
 
                     if (! $bahan) {
                         continue;
                     }
 
-                    $takaran = (float) $bahanResep->pivot->takaran;
-                    $kebutuhan = $takaran * $item->jumlah;
                     $biayaSatuan = (float) $bahan->biaya_rata_rata;
                     $biaya = $kebutuhan * $biayaSatuan;
-
-                    if ($bahan->jenis === 'kemasan') {
-                        $hppKemasan += $takaran * $biayaSatuan;
-                    } else {
-                        $hppBahan += $takaran * $biayaSatuan;
-                    }
-
-                    if ($kebutuhan <= 0) {
-                        continue;
-                    }
 
                     if ($bahan->stok_tersedia < $kebutuhan) {
                         throw new RuntimeException("Stok bahan {$bahan->nama} tidak mencukupi untuk pesanan {$this->kode_pesanan}.");
@@ -192,9 +185,9 @@ class Pesanan extends Model
                 }
 
                 $item->update([
-                    'resep_id' => $resep->id,
-                    'hpp_bahan' => round($hppBahan, 2),
-                    'hpp_kemasan' => round($hppKemasan, 2),
+                    'resep_id' => $hitunganResep['resep_id'],
+                    'hpp_bahan' => round($hitunganResep['hpp_bahan'], 2),
+                    'hpp_kemasan' => round($hitunganResep['hpp_kemasan'], 2),
                 ]);
             }
 

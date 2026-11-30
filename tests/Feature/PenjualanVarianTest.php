@@ -97,6 +97,46 @@ class PenjualanVarianTest extends TestCase
         $this->assertSame(13000, (int) $item->harga);
     }
 
+    #[Test]
+    public function catatan_pilihan_buah_pada_item_ikut_tersimpan_di_pesanan(): void
+    {
+        $pelanggan = $this->pelanggan();
+        $bahan = $this->bahan();
+        [$produk, , $ice] = $this->menuDenganVarian($bahan);
+
+        $this->actingAs($pelanggan, 'pelanggan')
+            ->post(route('pelanggan.keranjang.tambah'), [
+                'produk_id' => $produk->id,
+                'varian_id' => $ice->id,
+                'qty' => 1,
+                'catatan' => 'timun + nanas',
+            ])
+            ->assertRedirect();
+
+        $this->post(route('pelanggan.checkout.proses'), [
+            'tanggal_ambil' => now()->toDateString(),
+            'jam_ambil' => '12:00',
+            'metode_bayar' => 'bayar_ditempat',
+            'catatan' => '-',
+        ])->assertRedirect();
+
+        $pesanan = Pesanan::where('pelanggan_id', $pelanggan->id)->firstOrFail();
+
+        $this->assertStringContainsString('timun + nanas', $pesanan->catatan);
+    }
+
+    #[Test]
+    public function katalog_menampilkan_kolom_catatan_untuk_kombinasi_mix(): void
+    {
+        $bahan = $this->bahan();
+        $this->menuDenganVarian($bahan);
+
+        $this->get(route('pelanggan.katalog'))
+            ->assertOk()
+            ->assertSee('name="catatan"', false)
+            ->assertSee('id="modalCatatan"', false);
+    }
+
     /**
      * @return array{Produk, VarianProduk, VarianProduk, VarianProduk}
      */

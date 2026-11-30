@@ -139,7 +139,12 @@
                                     @endif
                                     <div>
                                         <span class="font-extrabold text-slate-900 block">{{ $p->nama }}</span>
-                                        <span class="text-[10px] text-slate-400">{{ $p->deskripsi ? \Illuminate\Support\Str::limit($p->deskripsi, 48) : 'Tanpa deskripsi' }}</span>
+                                        @if($p->mix_dinamis)
+                                            <span class="inline-flex items-center px-1.5 py-0.5 mt-1 rounded-md text-[9px] font-extrabold bg-violet-50 text-violet-700 border border-violet-200">Mix dinamis</span>
+                                        @elseif($p->bisa_dicampur)
+                                            <span class="inline-flex items-center px-1.5 py-0.5 mt-1 rounded-md text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">Buah mix</span>
+                                        @endif
+                                        <span class="text-[10px] text-slate-400 block">{{ $p->deskripsi ? \Illuminate\Support\Str::limit($p->deskripsi, 48) : 'Tanpa deskripsi' }}</span>
                                     </div>
                                 </div>
                             </td>

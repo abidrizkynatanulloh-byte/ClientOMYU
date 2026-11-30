@@ -116,6 +116,56 @@ function replayPelangganReveal(el) {
  * ==========================================================================
  */
 
+function formatHargaRupiah(nilai) {
+  return 'Rp ' + Number(nilai || 0).toLocaleString('id-ID');
+}
+
+window.terapkanModePemilihBuah = function(picker, mode, hargaFormat) {
+  if (!picker) return;
+
+  const modeTunggal = mode === 'tunggal';
+  const modeBerubah = picker.dataset.mode && picker.dataset.mode !== mode;
+  const biayaMix = Number(picker.dataset.biayaMix || 0);
+  const biayaAktif = modeTunggal ? 0 : biayaMix;
+
+  picker.dataset.mode = mode;
+  picker.dataset.minBuah = modeTunggal ? '1' : '2';
+  picker.dataset.maxBuah = modeTunggal ? '1' : '3';
+  picker.dataset.biayaAktif = String(biayaAktif);
+
+  const judul = picker.querySelector('.mix-buah-title');
+  const aturanHarga = picker.querySelector('.mix-buah-aturan-harga');
+  const aturanPorsi = picker.querySelector('.mix-buah-aturan-porsi');
+
+  if (judul) judul.textContent = modeTunggal ? 'Pilih buah (1)' : 'Pilih buah (2–3)';
+  if (aturanHarga) {
+    aturanHarga.textContent = modeTunggal
+      ? 'Harga = buah terpilih'
+      : 'Harga = buah termahal + ' + formatHargaRupiah(biayaMix);
+  }
+  if (aturanPorsi) {
+    aturanPorsi.textContent = modeTunggal
+      ? 'Takaran buah utuh (1 cup penuh)'
+      : 'Porsi buah dibagi rata (2 buah = ½ + ½ dari 1 cup, 3 buah = ⅓ tiap buah)';
+  }
+
+  const adaPilihan = Boolean(picker.querySelector('.mix-buah-checkbox:checked'));
+
+  if (modeBerubah || !adaPilihan) {
+    picker.querySelectorAll('.mix-buah-checkbox').forEach((kotak) => { kotak.checked = false; });
+    delete picker.dataset.hargaAwal;
+  }
+
+  if (hargaFormat && (modeBerubah || !adaPilihan)) {
+    const selector = picker.dataset.hargaTarget || '';
+    const target = selector.startsWith('#')
+      ? document.querySelector(selector)
+      : picker.closest('.product-card')?.querySelector(selector);
+
+    if (target) target.textContent = hargaFormat;
+  }
+};
+
 window.pilihVarianKartu = function(chip, event) {
   if (event) event.stopPropagation();
   const container = chip.closest('.variant-chips-container');
@@ -147,8 +197,14 @@ window.pilihVarianKartu = function(chip, event) {
   const potongan = parseInt(card.getAttribute('data-potongan') || '3000', 10);
   if (strikeEl && harga > 0 && potongan > 0) {
     const strikeHarga = harga + potongan;
-    strikeEl.textContent = 'Rp ' + Number(strikeHarga).toLocaleString('id-ID');
+    strikeEl.textContent = formatHargaRupiah(strikeHarga);
   }
+
+  window.terapkanModePemilihBuah(
+    card.querySelector('.mix-buah-picker'),
+    chip.dataset.modeBuah || 'mix',
+    hargaFormat
+  );
 };
 
 window.ubahQtyKartu = function(btn, delta, maxStok, event) {
@@ -189,6 +245,21 @@ window.tambahKeranjangAnimasi = async function(btn, event) {
   if (!card) return;
   const form = btn.closest('form') || card.querySelector('form');
   if (!form) return;
+
+  const picker = form.querySelector('.mix-buah-picker');
+  if (picker) {
+    const jumlahBuah = picker.querySelectorAll('.mix-buah-checkbox:checked').length;
+    const minBuah = Number(picker.dataset.minBuah || 2);
+    const maxBuah = Number(picker.dataset.maxBuah || 3);
+    const pesan = minBuah === 1 && maxBuah === 1
+      ? 'Pilih 1 buah untuk varian ini.'
+      : 'Pilih 2 sampai 3 buah yang berbeda untuk menu mix.';
+
+    if (jumlahBuah < minBuah || jumlahBuah > maxBuah) {
+      window.alert(pesan);
+      return;
+    }
+  }
 
   const imgEl = card.querySelector('img');
 

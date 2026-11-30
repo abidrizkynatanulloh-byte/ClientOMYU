@@ -10,19 +10,24 @@ use App\Models\Pelanggan;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use App\Models\Produk;
-use App\Models\Resep;
 use App\Models\RiwayatStok;
-use App\Models\VarianProduk;
 use App\Support\KapasitasMenu;
+use App\Support\MixBuah;
+use App\Support\ResepItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PelangganPesananController extends Controller
 {
-    public function __construct(private KapasitasMenu $kapasitasMenu) {}
+    public function __construct(
+        private KapasitasMenu $kapasitasMenu,
+        private MixBuah $mixBuah,
+        private ResepItem $resepItem,
+    ) {}
 
     private function pelangganAktif(): ?Pelanggan
     {
@@ -32,14 +37,42 @@ class PelangganPesananController extends Controller
     }
 
     /**
-     * Lampirkan foto produk terkini ke tiap item keranjang agar tampilan pesanan
-     * memakai gambar yang sama dengan katalog (termasuk sesi lama).
+     * Hitung ulang harga dari buah yang tersimpan di sesi agar tampilan dan
+     * checkout tetap memakai aturan per varian: reguler = harga buah terpilih,
+     * mix = buah termahal + biaya mix.
      *
      * @param  array<string, array<string, mixed>>  $keranjang
      * @return array<string, array<string, mixed>>
      */
+    private function normalisasiHargaKeranjang(array $keranjang): array
+    {
+        foreach ($keranjang as &$item) {
+            $detailMix = $item['detail_mix'] ?? null;
+
+            if (is_array($detailMix) && $detailMix !== []) {
+                $hargaBuah = collect($detailMix)
+                    ->pluck('harga')
+                    ->filter(fn ($harga): bool => is_numeric($harga))
+                    ->map(fn ($harga): int => (int) $harga);
+
+                if ($hargaBuah->isNotEmpty()) {
+                    $modeBuah = reset($detailMix);
+                    $mode = is_array($modeBuah) ? ($modeBuah['mode'] ?? 'mix') : 'mix';
+                    $item['harga'] = $mode === 'tunggal'
+                        ? $hargaBuah->max()
+                        : $hargaBuah->max() + MixBuah::BIAYA_TAMBAHAN;
+                }
+            }
+        }
+
+        unset($item);
+
+        return $keranjang;
+    }
+
     private function lampirkanGambarProduk(array $keranjang): array
     {
+        $keranjang = $this->normalisasiHargaKeranjang($keranjang);
         $produkIds = collect($keranjang)->pluck('produk_id')->filter()->unique()->all();
 
         $daftarGambar = Produk::whereIn('id', $produkIds)
@@ -95,8 +128,15 @@ class PelangganPesananController extends Controller
         }
 
         $daftarProduk = $query->orderBy('nama', 'asc')->get();
+        $daftarBuahMix = $this->mixBuah->daftarBuah();
+        $biayaMix = MixBuah::BIAYA_TAMBAHAN;
 
-        return view('pelanggan.katalog', compact('daftarProduk', 'kategoriList'));
+        return view('pelanggan.katalog', compact(
+            'daftarProduk',
+            'kategoriList',
+            'daftarBuahMix',
+            'biayaMix'
+        ));
     }
 
     /**
@@ -109,6 +149,8 @@ class PelangganPesananController extends Controller
             'varian_id' => 'nullable|integer|exists:varian_produk,id',
             'qty' => 'required|integer|min:1',
             'catatan' => 'nullable|string|max:150',
+            'buah_ids' => 'nullable|array',
+            'buah_ids.*' => 'integer',
         ]);
 
         $produk = Produk::with('varian')->findOrFail($request->produk_id);
@@ -127,17 +169,47 @@ class PelangganPesananController extends Controller
             return back()->with('galat', "Stok {$produk->nama} tidak mencukupi (sisa {$produk->stok} cup).");
         }
 
-        $keranjang = session()->get('keranjang', []);
+        $detailMix = null;
+        $namaVarian = $varian?->nama ?? 'Reguler';
+        $catatan = trim((string) $request->input('catatan', '')) ?: '-';
         $cartKey = $produk->id.'_'.($varian?->id ?? '0');
-        $harga = $varian && $varian->harga > 0 ? $varian->harga : $produk->harga;
+
+        if ($produk->mix_dinamis) {
+            $pilihanMix = $this->mixBuah->susun($produk, $request->input('buah_ids'), $varian);
+
+            foreach ($pilihanMix['detail'] as $buah) {
+                if ($buah['stok'] < $request->qty) {
+                    throw ValidationException::withMessages([
+                        'buah_ids' => "Stok {$buah['nama']} tidak mencukupi untuk mix.",
+                    ]);
+                }
+            }
+
+            $detailMix = $pilihanMix['detail'];
+            $harga = $pilihanMix['harga'];
+            $namaVarian = $pilihanMix['nama_varian'];
+            $catatan = $pilihanMix['catatan'];
+
+            if (trim((string) $request->input('catatan', '')) !== '') {
+                $catatan .= ' | '.$request->catatan;
+            }
+
+            $catatan = Str::limit($catatan, 150);
+            $cartKey .= '_mix'.implode('-', $pilihanMix['ids']);
+        } else {
+            $harga = $varian && $varian->harga > 0 ? $varian->harga : $produk->harga;
+        }
+
+        $keranjang = session()->get('keranjang', []);
         $itemBaru = [
             'produk_id' => $produk->id,
             'varian_id' => $varian?->id,
             'nama_produk' => $produk->nama,
-            'nama_varian' => $varian?->nama ?? 'Reguler',
-            'harga' => $harga,
+            'nama_varian' => $namaVarian,
+            'harga' => (int) $harga,
             'qty' => (int) $request->qty,
-            'catatan' => $request->catatan ?? '-',
+            'catatan' => $catatan,
+            'detail_mix' => $detailMix,
         ];
 
         if ($request->boolean('langsung')) {
@@ -150,8 +222,8 @@ class PelangganPesananController extends Controller
 
         if (isset($keranjang[$cartKey])) {
             $keranjang[$cartKey]['qty'] += $request->qty;
-            if (! empty($request->catatan)) {
-                $keranjang[$cartKey]['catatan'] = $request->catatan;
+            if ($catatan !== '-') {
+                $keranjang[$cartKey]['catatan'] = $catatan;
             }
         } else {
             $keranjang[$cartKey] = $itemBaru;
@@ -271,9 +343,9 @@ class PelangganPesananController extends Controller
         ]);
 
         $modeCheckout = $request->input('mode_checkout', 'keranjang');
-        $keranjang = $modeCheckout === 'langsung'
+        $keranjang = $this->normalisasiHargaKeranjang($modeCheckout === 'langsung'
             ? session()->get('checkout_langsung', [])
-            : session()->get('keranjang', []);
+            : session()->get('keranjang', []));
 
         if (empty($keranjang)) {
             return redirect()->route('pelanggan.katalog')->with('galat',
@@ -309,6 +381,16 @@ class PelangganPesananController extends Controller
                 $catatanJadwal .= ' | Catatan: '.$request->catatan;
             }
 
+            $catatanItem = collect($keranjang)
+                ->pluck('catatan')
+                ->filter(fn ($catatan): bool => is_string($catatan) && trim($catatan) !== '' && trim($catatan) !== '-')
+                ->unique()
+                ->implode('; ');
+
+            if ($catatanItem !== '') {
+                $catatanJadwal .= ' | Detail menu: '.$catatanItem;
+            }
+
             // 1. Simpan Pesanan
             $pesananBaru = Pesanan::create([
                 'kode_pesanan' => $kodePesanan,
@@ -334,30 +416,14 @@ class PelangganPesananController extends Controller
             foreach ($keranjang as $item) {
                 $produk = Produk::find($item['produk_id']);
                 $qty = (int) $item['qty'];
+                $varianId = ! empty($item['varian_id']) ? (int) $item['varian_id'] : null;
+                $detailMix = is_array($item['detail_mix'] ?? null) ? $item['detail_mix'] : null;
 
-                $varian = $item['varian_id'] ? VarianProduk::find($item['varian_id']) : null;
-                $resep = $varian
-                    ? Resep::with('bahanList')->where('varian_id', $varian->id)->where('aktif', 1)->first()
-                    : null;
-
-                $hppBahan = 0;
-                $hppKemasan = 0;
+                $hitunganResep = $this->resepItem->hitung(null, $varianId, $detailMix);
                 $kebutuhanCadangan = [];
 
-                if ($resep && $resep->bahanList->isNotEmpty()) {
-                    foreach ($resep->bahanList as $bahan) {
-                        $takaran = (float) $bahan->pivot->takaran;
-                        $biaya = $takaran * (float) $bahan->biaya_rata_rata;
-
-                        if ($bahan->jenis === 'kemasan') {
-                            $hppKemasan += $biaya;
-                        } else {
-                            $hppBahan += $biaya;
-                        }
-
-                        $bahanId = (int) $bahan->id;
-                        $kebutuhanCadangan[$bahanId] = ($kebutuhanCadangan[$bahanId] ?? 0) + $takaran * $qty;
-                    }
+                foreach ($hitunganResep['kebutuhan'] as $bahanId => $takaran) {
+                    $kebutuhanCadangan[(int) $bahanId] = ($kebutuhanCadangan[(int) $bahanId] ?? 0) + $takaran * $qty;
                 }
 
                 CadanganBahan::catatPesanan($pesananBaru->id, $kebutuhanCadangan);
@@ -365,15 +431,16 @@ class PelangganPesananController extends Controller
                 ItemPesanan::create([
                     'pesanan_id' => $pesananBaru->id,
                     'produk_id' => $produk?->id,
-                    'varian_id' => $varian?->id,
+                    'varian_id' => $varianId,
                     'nama_produk' => $item['nama_produk'],
                     'nama_varian' => $item['nama_varian'],
                     'harga' => $item['harga'],
                     'jumlah' => $qty,
                     'subtotal' => $item['harga'] * $qty,
-                    'resep_id' => $resep?->id,
-                    'hpp_bahan' => round($hppBahan, 2),
-                    'hpp_kemasan' => round($hppKemasan, 2),
+                    'resep_id' => $hitunganResep['resep_id'],
+                    'hpp_bahan' => round($hitunganResep['hpp_bahan'], 2),
+                    'hpp_kemasan' => round($hitunganResep['hpp_kemasan'], 2),
+                    'detail_mix' => $detailMix,
                 ]);
 
                 // Kurangi stok display produk dan catat agar tidak dipotong dua kali saat produksi

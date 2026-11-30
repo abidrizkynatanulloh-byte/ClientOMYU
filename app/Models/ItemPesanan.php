@@ -13,7 +13,7 @@ class ItemPesanan extends Model
 
     protected $fillable = [
         'pesanan_id', 'produk_id', 'varian_id', 'nama_produk', 'nama_varian',
-        'harga', 'jumlah', 'subtotal', 'resep_id', 'hpp_bahan', 'hpp_kemasan',
+        'harga', 'jumlah', 'subtotal', 'resep_id', 'hpp_bahan', 'hpp_kemasan', 'detail_mix',
     ];
 
     protected $casts = [
@@ -22,6 +22,7 @@ class ItemPesanan extends Model
         'subtotal' => 'integer',
         'hpp_bahan' => 'decimal:2',
         'hpp_kemasan' => 'decimal:2',
+        'detail_mix' => 'array',
     ];
 
     public function pesanan()

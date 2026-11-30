@@ -124,7 +124,20 @@
                 @php
                     $imgUrl = $p->gambarUrl(600);
                     $firstVarian = $p->varian->first();
-                    $initialPrice = $firstVarian && $firstVarian->harga > 0 ? $firstVarian->harga : $p->harga;
+                    $modeAwal = $firstVarian?->mode_buah ?: 'mix';
+                    $hargaBuahTermurah = $daftarBuahMix->isNotEmpty() ? (int) $daftarBuahMix->min('harga') : 0;
+                    $hargaTampilPerVarian = $p->varian->mapWithKeys(function ($varian) use ($p, $hargaBuahTermurah, $biayaMix): array {
+                        $harga = $varian->harga > 0 ? $varian->harga : $p->harga;
+
+                        if ($p->mix_dinamis && $hargaBuahTermurah > 0) {
+                            $harga = $hargaBuahTermurah + (($varian->mode_buah ?: 'mix') === 'tunggal' ? 0 : $biayaMix);
+                        }
+
+                        return [$varian->id => $harga];
+                    });
+                    $initialPrice = $firstVarian
+                        ? $hargaTampilPerVarian[$firstVarian->id]
+                        : $p->harga;
 
                     // Variasi potongan harga promo yang dinamis dan proporsional per produk
                     $pilihanPotongan = [2000, 3000, 4000, 5000];
@@ -145,18 +158,20 @@
                         'id' => $p->id,
                         'nama' => $p->nama,
                         'deskripsi' => $p->deskripsi ?? 'Manis, segar, dan nikmat di setiap tegukan.',
-                        'harga' => $p->harga,
-                        'harga_format' => 'Rp ' . number_format($p->harga, 0, ',', '.'),
+                        'harga' => $initialPrice,
+                        'harga_format' => 'Rp '.number_format($initialPrice, 0, ',', '.'),
                         'stok' => $p->stok,
                         'kategori' => $p->kategori?->nama ?? 'Menu OMYU',
                         'img' => $imgUrl,
                         'rating' => $ratingScore,
                         'jumlah_ulasan' => $jumlahUlasan,
                         'bintang' => $bintangTampil,
+                        'mix_dinamis' => (bool) $p->mix_dinamis,
                         'varians' => $p->varian->map(fn ($varian): array => [
                             'id' => $varian->id,
                             'nama' => $varian->nama,
-                            'harga_format' => 'Rp '.number_format($varian->harga > 0 ? $varian->harga : $p->harga, 0, ',', '.'),
+                            'mode_buah' => $varian->mode_buah ?: 'mix',
+                            'harga_format' => 'Rp '.number_format($hargaTampilPerVarian[$varian->id], 0, ',', '.'),
                         ])->values()->all(),
                     ];
                 @endphp
@@ -206,13 +221,14 @@
                         <div class="variant-chips-container" onclick="event.stopPropagation();">
                             @foreach($p->varian as $varian)
                                 @php
-                                    $varPrice = $varian->harga > 0 ? $varian->harga : $p->harga;
+                                    $varPrice = $hargaTampilPerVarian[$varian->id];
                                 @endphp
                                 <button type="button"
                                         class="variant-chip {{ $loop->first ? 'active' : '' }}"
                                         data-id="{{ $varian->id }}"
                                         data-harga="{{ $varPrice }}"
                                         data-harga-format="Rp {{ number_format($varPrice, 0, ',', '.') }}"
+                                        data-mode-buah="{{ $varian->mode_buah ?: 'mix' }}"
                                         onclick="window.pilihVarianKartu(this, event)">
                                     {{ $varian->nama }}
                                 </button>
@@ -238,6 +254,20 @@
                                         <button type="button" class="card-qty-btn" onclick="window.ubahQtyKartu(this, 1, {{ $p->stok }}, event)">+</button>
                                     </div>
                                 </div>
+
+                                @if($p->mix_dinamis)
+                                    @include('pelanggan._pilih-buah-mix', [
+                                        'buahList' => $daftarBuahMix,
+                                        'biayaMix' => $biayaMix,
+                                        'hargaTarget' => '.product-price-main',
+                                        'mode' => $modeAwal,
+                                    ])
+                                @endif
+
+                                <label class="catatan-control">
+                                    <span>Catatan (opsional)</span>
+                                    <textarea name="catatan" rows="1" maxlength="150" placeholder="Contoh: tanpa gula, es sedikit"></textarea>
+                                </label>
 
                                 <button type="submit" class="btn-order-direct" onclick="this.form.querySelector('.input-langsung').value='1'; this.form.submit();">
                                     <span>Pesan Langsung</span>
@@ -329,6 +359,18 @@
                             <span>Jumlah</span>
                             <input type="number" name="qty" id="modalQty" value="1" min="1" max="1" inputmode="numeric">
                         </label>
+                        <label class="catatan-control">
+                            <span>Catatan (opsional)</span>
+                            <textarea name="catatan" id="modalCatatan" rows="2" maxlength="150" placeholder="Contoh: tanpa gula, es sedikit"></textarea>
+                        </label>
+                        <div id="modalMixPicker" class="modal-mix-picker" hidden>
+                            @include('pelanggan._pilih-buah-mix', [
+                                'buahList' => $daftarBuahMix,
+                                'biayaMix' => $biayaMix,
+                                'hargaTarget' => '#modalHargaProduk',
+                                'mode' => 'mix',
+                            ])
+                        </div>
                         <div class="product-modal-actions">
                             <button type="button" class="btn-add-cart btn-add-cart-enhanced" onclick="window.tambahKeranjangAnimasi(this, event)">+ Keranjang</button>
                             <button type="submit" name="langsung" value="1" class="btn-order-now">Pesan Langsung</button>
@@ -354,6 +396,52 @@
             const idProduk = document.getElementById('modalProdukId');
             const varianSelect = document.getElementById('modalVarianId');
             const qty = document.getElementById('modalQty');
+            const catatan = document.getElementById('modalCatatan');
+            const modalMixPicker = document.getElementById('modalMixPicker');
+
+            function formatRupiah(nilai) {
+                return 'Rp ' + Number(nilai).toLocaleString('id-ID');
+            }
+
+            function perbaruiHargaMix(form) {
+                const picker = form?.querySelector('.mix-buah-picker');
+                if (!picker) return;
+
+                const terpilih = Array.from(form.querySelectorAll('.mix-buah-checkbox:checked'));
+                const tertinggi = terpilih.reduce(function (maks, kotak) {
+                    return Math.max(maks, Number(kotak.dataset.harga || 0));
+                }, 0);
+                const biaya = Number(picker.dataset.biayaAktif ?? picker.dataset.biayaMix ?? 0);
+                const selector = picker.dataset.hargaTarget || '';
+                const target = selector.startsWith('#')
+                    ? document.querySelector(selector)
+                    : form.closest('.product-card')?.querySelector(selector);
+
+                if (!target) return;
+
+                if (!picker.dataset.hargaAwal) {
+                    picker.dataset.hargaAwal = target.textContent;
+                }
+
+                target.textContent = terpilih.length > 0
+                    ? formatRupiah(tertinggi + biaya)
+                    : picker.dataset.hargaAwal;
+            }
+
+            document.addEventListener('change', function (event) {
+                if (!event.target.classList?.contains('mix-buah-checkbox')) return;
+
+                const form = event.target.closest('form');
+                const picker = event.target.closest('.mix-buah-picker');
+                const terpilih = form ? Array.from(form.querySelectorAll('.mix-buah-checkbox:checked')) : [];
+                const maksimal = Number(picker?.dataset.maxBuah || 3);
+
+                if (event.target.checked && terpilih.length > maksimal) {
+                    event.target.checked = false;
+                }
+
+                perbaruiHargaMix(form);
+            });
 
             function isiVarian(data) {
                 varianSelect.innerHTML = '';
@@ -363,6 +451,8 @@
                     const opsi = document.createElement('option');
                     opsi.value = '';
                     opsi.textContent = 'Reguler';
+                    opsi.dataset.hargaFormat = data.harga_format || '';
+                    opsi.dataset.modeBuah = 'tunggal';
                     varianSelect.appendChild(opsi);
                     return;
                 }
@@ -372,16 +462,32 @@
                     opsi.value = varian.id;
                     opsi.textContent = varian.nama + ' — ' + (varian.harga_format || '');
                     opsi.dataset.hargaFormat = varian.harga_format || '';
+                    opsi.dataset.modeBuah = varian.mode_buah || 'mix';
                     varianSelect.appendChild(opsi);
                 });
             }
 
-            varianSelect.addEventListener('change', function () {
+            function terapkanVarianModal() {
                 const opsi = varianSelect.selectedOptions[0];
-                if (opsi?.dataset.hargaFormat) {
-                    harga.textContent = opsi.dataset.hargaFormat;
+                if (!opsi) return;
+
+                const picker = modalMixPicker.querySelector('.mix-buah-picker');
+
+                if (modalMixPicker.hidden || !picker) {
+                    if (opsi.dataset.hargaFormat) {
+                        harga.textContent = opsi.dataset.hargaFormat;
+                    }
+                    return;
                 }
-            });
+
+                window.terapkanModePemilihBuah(
+                    picker,
+                    opsi.dataset.modeBuah || 'mix',
+                    opsi.dataset.hargaFormat
+                );
+            }
+
+            varianSelect.addEventListener('change', terapkanVarianModal);
 
             function openModal(data) {
                 img.src = data.img || '';
@@ -399,6 +505,19 @@
                 qty.max = String(data.stok ?? 0);
                 qty.value = '1';
                 qty.setAttribute('aria-label', 'Jumlah ' + (data.nama || 'produk'));
+                catatan.value = '';
+
+                modalMixPicker.hidden = ! data.mix_dinamis;
+                const pickerModal = modalMixPicker.querySelector('.mix-buah-picker');
+
+                if (pickerModal) {
+                    pickerModal.querySelectorAll('.mix-buah-checkbox').forEach(function (kotak) {
+                        kotak.checked = false;
+                    });
+                    delete pickerModal.dataset.hargaAwal;
+                }
+
+                terapkanVarianModal();
                 modal.classList.add('show');
                 modal.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';

@@ -13,13 +13,15 @@ class Produk extends Model
 
     protected $fillable = [
         'kategori_id', 'nama', 'slug', 'barcode', 'deskripsi', 'harga', 'stok',
-        'berat_gram', 'gambar', 'aktif', 'dibuat_oleh', 'diubah_oleh',
+        'berat_gram', 'gambar', 'aktif', 'bisa_dicampur', 'mix_dinamis', 'dibuat_oleh', 'diubah_oleh',
     ];
 
     protected $casts = [
         'harga' => 'integer',
         'stok' => 'integer',
         'aktif' => 'boolean',
+        'bisa_dicampur' => 'boolean',
+        'mix_dinamis' => 'boolean',
     ];
 
     public function kategori()
