@@ -35,14 +35,14 @@
 <div class="scan-wrap">
     <section class="scan-hero">
         <h1>Scan QR Pengambilan</h1>
-        <p>Validasi QR pesanan pelanggan sebelum menyerahkan minuman. QR ini berbeda dengan barcode produk di kasir.</p>
+        <p>Validasi barcode / QR pesanan pelanggan sebelum menyerahkan minuman. Mendukung alat scan USB maupun kamera.</p>
     </section>
 
     <section class="scan-card">
-        <h2>Pemindai QR</h2>
-        <button type="button" class="btn-scan" id="bukaQr">Buka Scanner QR</button>
+        <h2>Pemindai Barcode / QR</h2>
+        <button type="button" class="btn-scan" id="bukaQr">Buka Scanner Kamera / USB</button>
         <form class="scan-manual" id="formToken">
-            <input type="text" id="tokenManual" placeholder="Atau masukkan token QR manually" autocomplete="off">
+            <input type="text" id="tokenManual" placeholder="Scan dengan alat scan atau ketik kode pesanan" autocomplete="off" autofocus>
             <button type="submit">Validasi</button>
         </form>
 

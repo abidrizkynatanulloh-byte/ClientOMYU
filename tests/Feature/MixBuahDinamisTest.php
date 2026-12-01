@@ -11,7 +11,6 @@ use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\Resep;
 use App\Models\VarianProduk;
-use App\Support\KapasitasMenu;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Str;
@@ -37,26 +36,27 @@ class MixBuahDinamisTest extends TestCase
         $namaTimun = 'Timun Mix '.Str::upper(Str::random(4));
         $namaJambu = 'Jambu Mix '.Str::upper(Str::random(4));
 
-        [$timun] = $this->menu($namaTimun, $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000, true);
-        $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Nanas '.Str::random(4), 'buah', 5000, 10), 7000, true);
-        [$jambu] = $this->menu($namaJambu, $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10), 8000, true);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 5000, false, true, 1);
+        [$timun] = $this->menu($namaTimun, $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000);
+        $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Nanas '.Str::random(4), 'buah', 5000, 10), 7000);
+        [$jambu] = $this->menu($namaJambu, $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10), 8000);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianMix($mix)->id,
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
                 'buah_ids' => [$jambu->id, $timun->id],
                 'qty' => 1,
             ])
             ->assertRedirect();
 
-        $kunci = $mix->id.'_'.$this->varianMix($mix)->id.'_mix'.$timun->id.'-'.$jambu->id;
+        $kunci = $menu->id.'_'.$this->varianReguler($menu)->id.'_mix'.$timun->id.'-'.$jambu->id;
         $keranjang = session('keranjang');
 
         $this->assertArrayHasKey($kunci, $keranjang);
         $this->assertSame(11000, (int) $keranjang[$kunci]['harga']);
-        $this->assertSame('Mix', $keranjang[$kunci]['nama_varian']);
+        $this->assertSame('Reguler', $keranjang[$kunci]['nama_varian']);
         $this->assertSame(
             [$namaJambu, $namaTimun],
             collect($keranjang[$kunci]['detail_mix'])->pluck('nama')->sort()->values()->all()
@@ -68,62 +68,39 @@ class MixBuahDinamisTest extends TestCase
     }
 
     #[Test]
-    public function varian_reguler_memakai_satu_buah_harga_buah_dan_takaran_penuh(): void
+    public function pelanggan_memesan_reguler_memakai_harga_varian_tanpa_detail_mix(): void
     {
         $pelanggan = $this->pelanggan();
-        $bahanJambu = $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10);
         $bahanCup = $this->bahan('Cup Reguler '.Str::random(4), 'kemasan', 5000, 100);
-
-        [$jambu] = $this->menu('Jambu Reguler '.Str::upper(Str::random(4)), $bahanJambu, 8000, true, false, 100);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $bahanCup, 5000, false, true, 1);
+        [$menu] = $this->menu('Menu Reguler '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianReguler($mix)->id,
-                'buah_ids' => [$jambu->id],
-                'qty' => 1,
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'reguler',
+                'qty' => 2,
             ])
             ->assertRedirect();
 
-        $kunci = $mix->id.'_'.$this->varianReguler($mix)->id.'_mix'.$jambu->id;
+        $kunci = $menu->id.'_'.$this->varianReguler($menu)->id;
         $keranjang = session('keranjang');
 
-        $this->assertSame(8000, (int) $keranjang[$kunci]['harga']);
+        $this->assertSame(9000, (int) $keranjang[$kunci]['harga']);
+        $this->assertNull($keranjang[$kunci]['detail_mix']);
         $this->assertSame('Reguler', $keranjang[$kunci]['nama_varian']);
-        $this->assertSame('tunggal', $keranjang[$kunci]['detail_mix'][0]['mode']);
 
         $this->post(route('pelanggan.checkout.proses'), [
             'tanggal_ambil' => now()->toDateString(),
             'jam_ambil' => '12:00',
             'metode_bayar' => 'bayar_ditempat',
+            'catatan' => '-',
         ])->assertRedirect();
 
         $pesanan = Pesanan::where('pelanggan_id', $pelanggan->id)->firstOrFail();
 
-        $this->assertSame(8000, (int) $pesanan->total);
-        $this->assertSame(100.0, (float) CadanganBahan::where('pesanan_id', $pesanan->id)->where('bahan_id', $bahanJambu->id)->value('jumlah'));
-        $this->assertStringContainsString('Buah: '.$jambu->nama, $pesanan->catatan);
-    }
-
-    #[Test]
-    public function varian_reguler_menolak_lebih_dari_satu_buah(): void
-    {
-        $pelanggan = $this->pelanggan();
-        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000, true);
-        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10), 8000, true);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 5000, false, true, 1);
-
-        $this->actingAs($pelanggan, 'pelanggan')
-            ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianReguler($mix)->id,
-                'buah_ids' => [$timun->id, $jambu->id],
-                'qty' => 1,
-            ])
-            ->assertSessionHasErrors(['buah_ids' => 'Pilih 1 buah untuk varian ini.']);
-
-        $this->assertNull(session('keranjang'));
+        $this->assertSame(18000, (int) $pesanan->total);
+        $this->assertSame(2.0, (float) CadanganBahan::where('pesanan_id', $pesanan->id)->where('bahan_id', $bahanCup->id)->value('jumlah'));
     }
 
     #[Test]
@@ -135,15 +112,16 @@ class MixBuahDinamisTest extends TestCase
         $bahanJambu = $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10);
         $bahanCup = $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100);
 
-        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000, true);
-        $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000, true);
-        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000, true);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $bahanCup, 5000, false, true, 1);
+        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000);
+        $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000);
+        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianMix($mix)->id,
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
                 'buah_ids' => [$timun->id, $jambu->id],
                 'qty' => 2,
             ])
@@ -180,15 +158,16 @@ class MixBuahDinamisTest extends TestCase
         $bahanJambu = $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10);
         $bahanCup = $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100);
 
-        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000, true, false, 90);
-        [$nanas] = $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000, true, false, 90);
-        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000, true, false, 90);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $bahanCup, 5000, false, true, 1);
+        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000, 90);
+        [$nanas] = $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000, 90);
+        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000, 90);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianMix($mix)->id,
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
                 'buah_ids' => [$timun->id, $nanas->id, $jambu->id],
                 'qty' => 1,
             ])
@@ -221,15 +200,16 @@ class MixBuahDinamisTest extends TestCase
         $bahanJambu = $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 5);
         $bahanCup = $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100);
 
-        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000, true, false, 90);
-        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000, true, false, 90);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $bahanCup, 5000, false, true, 1);
-        $this->varianMix($mix)->resepAktif->bahanList()->attach($bahanBuahDasar->id, ['takaran' => 90]);
+        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000, 90);
+        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000, 90);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
+        $this->varianReguler($menu)->resepAktif->bahanList()->attach($bahanBuahDasar->id, ['takaran' => 90]);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianMix($mix)->id,
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
                 'buah_ids' => [$timun->id, $jambu->id],
                 'qty' => 1,
             ])
@@ -262,15 +242,16 @@ class MixBuahDinamisTest extends TestCase
         $bahanJambu = $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10);
         $bahanCup = $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100);
 
-        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000, true);
-        $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000, true);
-        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000, true);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $bahanCup, 5000, false, true, 1);
+        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000);
+        $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000);
+        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianMix($mix)->id,
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
                 'buah_ids' => [$timun->id, $jambu->id],
                 'qty' => 2,
             ])
@@ -306,15 +287,16 @@ class MixBuahDinamisTest extends TestCase
         $bahanJambu = $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10);
         $bahanCup = $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100);
 
-        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000, true);
-        $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000, true);
-        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000, true);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $bahanCup, 5000, false, true, 1);
+        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000);
+        $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000);
+        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianMix($mix)->id,
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
                 'buah_ids' => [$timun->id, $jambu->id],
                 'qty' => 2,
             ])
@@ -342,22 +324,6 @@ class MixBuahDinamisTest extends TestCase
     }
 
     #[Test]
-    public function stok_menu_dengan_reguler_dan_mix_dibatasi_oleh_takaran_reguler(): void
-    {
-        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Timun '.Str::random(4), 'buah', 500, 10), 6000, true, false, 100);
-        [$nanas] = $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Nanas '.Str::random(4), 'buah', 300, 10), 7000, true, false, 100);
-        [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 1000, 10), 8000, true, false, 100);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 1000, 100), 5000, false, true, 1);
-
-        app(KapasitasMenu::class)->sinkronkan();
-
-        $this->assertSame(3, (int) $mix->fresh()->stok);
-        $this->assertSame(5, (int) $timun->fresh()->stok);
-        $this->assertSame(3, (int) $nanas->fresh()->stok);
-        $this->assertSame(10, (int) $jambu->fresh()->stok);
-    }
-
-    #[Test]
     #[DataProvider('jumlahBuahTidakValid')]
     public function keranjang_menolak_pilihan_buah_di_luar_rentang_dua_sampai_tiga(int $jumlahBuah): void
     {
@@ -368,18 +334,18 @@ class MixBuahDinamisTest extends TestCase
             [$buah] = $this->menu(
                 'Buah Mix '.Str::upper(Str::random(6)),
                 $this->bahan('Bahan Buah '.Str::random(6), 'buah', 5000, 10),
-                6000,
-                true
+                6000
             );
             $buahIds[] = $buah->id;
         }
 
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 5000, false, true, 1);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000, 1);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianMix($mix)->id,
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
                 'buah_ids' => $buahIds,
                 'qty' => 1,
             ])
@@ -389,88 +355,113 @@ class MixBuahDinamisTest extends TestCase
     }
 
     #[Test]
-    public function keranjang_menolak_buah_yang_tidak_disetujui_admin(): void
+    public function keranjang_menerima_semua_menu_berbahan_buah_sebagai_pilihan_mix(): void
     {
         $pelanggan = $this->pelanggan();
-        [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000, true);
-        [$wortel] = $this->menu('Wortel '.Str::upper(Str::random(4)), $this->bahan('Bahan Wortel '.Str::random(4), 'buah', 5000, 10), 6000);
-        [$mix] = $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 5000, false, true, 1);
+        $namaTimun = 'Timun Mix '.Str::upper(Str::random(4));
+        $namaWortel = 'Wortel '.Str::upper(Str::random(4));
+
+        [$timun] = $this->menu($namaTimun, $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000);
+        [$wortel] = $this->menu($namaWortel, $this->bahan('Bahan Wortel '.Str::random(4), 'buah', 5000, 10), 6000);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000, 1);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
-                'produk_id' => $mix->id,
-                'varian_id' => $this->varianMix($mix)->id,
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
                 'buah_ids' => [$timun->id, $wortel->id],
                 'qty' => 1,
             ])
-            ->assertSessionHasErrors(['buah_ids' => 'Salah satu buah yang dipilih tidak tersedia untuk mix.']);
+            ->assertRedirect();
+
+        $kunci = $menu->id.'_'.$this->varianReguler($menu)->id.'_mix'.$timun->id.'-'.$wortel->id;
+        $keranjang = session('keranjang');
+
+        $this->assertArrayHasKey($kunci, $keranjang);
+        $this->assertSame(
+            [$namaTimun, $namaWortel],
+            collect($keranjang[$kunci]['detail_mix'])->pluck('nama')->sort()->values()->all()
+        );
     }
 
     #[Test]
-    public function katalog_menampilkan_varian_dan_aturan_harga_per_varian(): void
+    public function katalog_menampilkan_pilihan_reguler_dan_mix_pada_setiap_menu(): void
     {
-        $this->menu('Timun Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000, true);
-        $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10), 8000, true);
-        $this->menu('Mix Dinamis '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 5000, false, true, 1);
+        $this->menu('Timun Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000);
+        $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10), 8000);
+        $this->menu('Menu Biasa '.Str::upper(Str::random(4)), $this->bahan('Cup Biasa '.Str::random(4), 'kemasan', 5000, 100), 9000, 1);
 
         $this->get(route('pelanggan.katalog'))
             ->assertOk()
-            ->assertSee('Pilih buah (1)', false)
+            ->assertSee('Cara pesan', false)
+            ->assertSee('name="mode_pesan"', false)
+            ->assertSee('value="reguler"', false)
+            ->assertSee('Mix 2–3 buah', false)
+            ->assertSee('Pilih buah (2–3)', false)
             ->assertSee('name="buah_ids[]"', false)
-            ->assertSee('data-mode-buah="mix"', false)
-            ->assertSee('data-harga-format="Rp 9.000"', false)
-            ->assertSee('Harga = buah terpilih', false)
             ->assertSee('Harga = buah termahal + Rp 3.000', false);
     }
 
     #[Test]
-    public function admin_tidak_dapat_menandai_satu_menu_sebagai_buah_sekaligus_mix(): void
+    public function katalog_hanya_menampilkan_buah_yang_stoknya_tersedia(): void
     {
-        $bahan = $this->bahan('Bahan Buah '.Str::random(4), 'buah', 5000, 10);
-        $nama = 'Menu Flag '.Str::upper(Str::random(6));
+        $namaTersedia = 'Jambu Tersedia '.Str::upper(Str::random(4));
+        $namaHabis = 'Jambu Habis '.Str::upper(Str::random(4));
 
-        $this->actingAs($this->admin())
-            ->post(route('panel.admin.menu.store'), $this->payloadMenu($nama, $bahan, [
-                'bisa_dicampur' => 1,
-                'mix_dinamis' => 1,
-            ]))
-            ->assertSessionHasErrors(['mix_dinamis' => 'Satu menu tidak bisa menjadi buah sekaligus menu mix.']);
+        $this->menu($namaTersedia, $this->bahan('Bahan Jambu Ada '.Str::random(4), 'buah', 5000, 10), 8000);
+        $bahanHabis = $this->bahan('Bahan Jambu Habis '.Str::random(4), 'buah', 0, 10);
+        $this->menu($namaHabis, $bahanHabis, 8000);
 
-        $this->assertDatabaseMissing('produk', ['nama' => $nama]);
+        $this->get(route('pelanggan.katalog'))
+            ->assertOk()
+            ->assertSee('data-nama="'.$namaTersedia.'"', false)
+            ->assertDontSee('data-nama="'.$namaHabis.'"', false);
     }
 
     #[Test]
-    public function admin_tidak_dapat_mengaktifkan_menu_dinamis_tanpa_varian_reguler_dan_mix(): void
+    public function form_admin_tidak_menawarkan_penandaan_pilihan_buah(): void
     {
-        $bahan = $this->bahan('Cup Dinamis '.Str::random(4), 'kemasan', 5000, 100);
-        $nama = 'Menu Tanpa Varian Mix '.Str::upper(Str::random(6));
+        $admin = $this->admin();
+        $bahan = $this->bahan('Cup Form Admin '.Str::random(4), 'kemasan', 5000, 100);
+        [$produk] = $this->menu('Menu Form '.Str::upper(Str::random(6)), $bahan, 10000);
 
-        $this->actingAs($this->admin())
-            ->post(route('panel.admin.menu.store'), $this->payloadMenu($nama, $bahan, [
-                'mix_dinamis' => 1,
-            ]))
-            ->assertSessionHasErrors(['varians' => 'Menu mix dinamis harus memiliki varian Reguler (1 buah) dan varian Mix (2–3 buah).']);
+        $this->actingAs($admin)
+            ->get(route('panel.admin.menu.create'))
+            ->assertOk()
+            ->assertDontSee('name="bisa_dicampur"', false)
+            ->assertDontSee('Jadikan menu ini sebagai pilihan buah', false);
 
-        $this->assertDatabaseMissing('produk', ['nama' => $nama]);
+        $this->get(route('panel.admin.menu.edit', $produk->id))
+            ->assertOk()
+            ->assertDontSee('name="bisa_dicampur"', false)
+            ->assertDontSee('Jadikan menu ini sebagai pilihan buah', false);
     }
 
     #[Test]
-    public function admin_tidak_dapat_menandai_menu_tanpa_bahan_berjenis_buah_sebagai_buah_mix(): void
+    public function admin_dapat_menyimpan_menu_biasa_yang_tetap_bisa_dipesan_dengan_mix(): void
     {
-        $bahan = $this->bahan('Cup Tanpa Buah '.Str::random(4), 'kemasan', 5000, 100);
-        $nama = 'Menu Flag '.Str::upper(Str::random(6));
+        $bahan = $this->bahan('Cup Menu Biasa '.Str::random(4), 'kemasan', 5000, 100);
+        $nama = 'Menu Biasa '.Str::upper(Str::random(6));
 
         $this->actingAs($this->admin())
-            ->post(route('panel.admin.menu.store'), $this->payloadMenu($nama, $bahan, [
-                'bisa_dicampur' => 1,
-            ]))
-            ->assertSessionHasErrors(['bisa_dicampur' => 'Menu yang bisa dicampur harus memiliki minimal satu bahan berjenis buah pada resepnya.']);
+            ->post(route('panel.admin.menu.store'), $this->payloadMenu($nama, $bahan))
+            ->assertRedirect();
+
+        $produk = Produk::where('nama', $nama)->firstOrFail();
+
+        $this->assertSame(0, (int) $produk->mix_dinamis);
+        $this->assertDatabaseHas('varian_produk', [
+            'produk_id' => $produk->id,
+            'nama' => 'Reguler',
+            'mode_buah' => null,
+        ]);
     }
 
     /**
      * @return array{Produk, VarianProduk, Resep}
      */
-    private function menu(string $nama, Bahan $bahan, int $harga, bool $bisaDicampur = false, bool $mixDinamis = false, float $takaran = 50): array
+    private function menu(string $nama, Bahan $bahan, int $harga, float $takaran = 50): array
     {
         $produk = Produk::create([
             'nama' => $nama,
@@ -482,40 +473,10 @@ class MixBuahDinamisTest extends TestCase
             'berat_gram' => 250,
             'gambar' => null,
             'aktif' => true,
-            'bisa_dicampur' => $bisaDicampur,
-            'mix_dinamis' => $mixDinamis,
+            'mix_dinamis' => false,
             'dibuat_oleh' => $this->staf()->id,
             'diubah_oleh' => $this->staf()->id,
         ]);
-
-        if ($mixDinamis) {
-            $reguler = VarianProduk::create([
-                'produk_id' => $produk->id,
-                'nama' => 'Reguler',
-                'mode_buah' => 'tunggal',
-                'harga' => $harga,
-                'aktif' => true,
-            ]);
-            $mix = VarianProduk::create([
-                'produk_id' => $produk->id,
-                'nama' => 'Mix',
-                'mode_buah' => 'mix',
-                'harga' => $harga,
-                'aktif' => true,
-            ]);
-
-            $resepMix = null;
-
-            foreach ([$reguler, $mix] as $varian) {
-                $resep = $this->resep($varian, $bahan, $takaran);
-
-                if ($varian->is($mix)) {
-                    $resepMix = $resep;
-                }
-            }
-
-            return [$produk, $mix, $resepMix];
-        }
 
         $varian = VarianProduk::create([
             'produk_id' => $produk->id,
@@ -542,14 +503,9 @@ class MixBuahDinamisTest extends TestCase
         return $resep;
     }
 
-    private function varianMix(Produk $produk): VarianProduk
-    {
-        return $produk->varian()->where('mode_buah', 'mix')->firstOrFail();
-    }
-
     private function varianReguler(Produk $produk): VarianProduk
     {
-        return $produk->varian()->where('mode_buah', 'tunggal')->firstOrFail();
+        return $produk->varian()->where('nama', 'Reguler')->firstOrFail();
     }
 
     private function bahan(string $nama, string $jenis, int $stok, int $biaya): Bahan
@@ -573,12 +529,11 @@ class MixBuahDinamisTest extends TestCase
     }
 
     /**
-     * @param  array<string, int>  $flags
      * @return array<string, mixed>
      */
-    private function payloadMenu(string $nama, Bahan $bahan, array $flags): array
+    private function payloadMenu(string $nama, Bahan $bahan): array
     {
-        return array_merge([
+        return [
             'nama' => $nama,
             'kategori_nama' => null,
             'deskripsi' => 'Menu pengujian admin.',
@@ -590,7 +545,7 @@ class MixBuahDinamisTest extends TestCase
                 ['bahan_id' => $bahan->id, 'takaran' => 50],
             ],
             'aktif' => 1,
-        ], $flags);
+        ];
     }
 
     private function admin(): Pengguna

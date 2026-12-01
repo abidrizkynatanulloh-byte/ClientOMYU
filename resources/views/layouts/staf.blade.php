@@ -1169,8 +1169,8 @@
             }
 
             window.StafScanner.bukaQr({
-                judul: 'Scan QR Pengambilan',
-                pesanAwal: 'Arahkan kamera ke QR pengambilan pesanan...',
+                judul: 'Scan Barcode / QR Pengambilan',
+                pesanAwal: 'Arahkan kamera atau gunakan alat scan pada barcode pesanan...',
                 onResult: function (token) {
                     window.location.href = tujuan + '?token=' + encodeURIComponent(token);
                 }

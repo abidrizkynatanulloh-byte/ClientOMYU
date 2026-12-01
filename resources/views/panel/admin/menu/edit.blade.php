@@ -108,16 +108,10 @@
 
                 <div id="baris-varian" class="space-y-2">
                     @foreach($barisVarian as $indeks => $varian)
-                        <div class="baris-varian grid grid-cols-1 sm:grid-cols-[1fr_9rem_9rem_auto] gap-2 items-start">
+                        <div class="baris-varian grid grid-cols-1 sm:grid-cols-[1fr_9rem_auto] gap-2 items-start">
                             <input type="hidden" name="varians[{{ $indeks }}][id]" value="{{ $varian['id'] ?? '' }}">
                             <input type="text" name="varians[{{ $indeks }}][nama]" value="{{ $varian['nama'] ?? '' }}" placeholder="Contoh: Hot" maxlength="50" required
                                    class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400">
-                            <select name="varians[{{ $indeks }}][mode_buah]"
-                                    class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400">
-                                <option value="">Tanpa pilih buah</option>
-                                <option value="tunggal" @selected(($varian['mode_buah'] ?? '') === 'tunggal')>Pilih 1 buah</option>
-                                <option value="mix" @selected(($varian['mode_buah'] ?? '') === 'mix')>Mix 2–3 buah</option>
-                            </select>
                             <input type="number" name="varians[{{ $indeks }}][harga]" value="{{ $varian['harga'] ?? '' }}" min="0" placeholder="Harga (Rp)" required
                                    class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400">
                             <button type="button" class="hapus-varian w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center" title="Hapus varian">
@@ -129,7 +123,6 @@
 
                 @error('varians') <p class="text-xs text-rose-600 mt-2 font-semibold">{{ $message }}</p> @enderror
                 @error('varians.*.nama') <p class="text-xs text-rose-600 mt-2 font-semibold">{{ $message }}</p> @enderror
-                @error('varians.*.mode_buah') <p class="text-xs text-rose-600 mt-2 font-semibold">{{ $message }}</p> @enderror
                 @error('varians.*.harga') <p class="text-xs text-rose-600 mt-2 font-semibold">{{ $message }}</p> @enderror
             </div>
 
@@ -207,30 +200,16 @@
                 Tampilkan menu ini di katalog pelanggan
             </label>
 
-            <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+            <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-1.5">
                 <p class="text-xs font-extrabold text-slate-900">
-                    <i class="fa-solid fa-blender mr-1 text-brand-600"></i> Pengaturan Mix Buah
+                    <i class="fa-solid fa-blender mr-1 text-brand-600"></i> Mix Buah
                 </p>
-                <label class="flex items-start gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input type="hidden" name="bisa_dicampur" value="0">
-                    <input type="checkbox" name="bisa_dicampur" value="1" {{ old('bisa_dicampur', $produk->bisa_dicampur) ? 'checked' : '' }}
-                           class="mt-0.5 w-4 h-4 rounded border-slate-300 text-brand-500 focus:ring-brand-400">
-                    <span>
-                        Bisa dipilih sebagai buah dalam menu mix
-                        <span class="block text-[11px] font-medium text-slate-400 mt-0.5">Takaran buah di resep adalah 1 cup penuh (misal 90 gr); saat mix 2 buah otomatis jadi 45 gr + 45 gr.</span>
-                    </span>
-                </label>
-                <label class="flex items-start gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input type="hidden" name="mix_dinamis" value="0">
-                    <input type="checkbox" name="mix_dinamis" value="1" {{ old('mix_dinamis', $produk->mix_dinamis) ? 'checked' : '' }}
-                           class="mt-0.5 w-4 h-4 rounded border-slate-300 text-brand-500 focus:ring-brand-400">
-                    <span>
-                        Jadikan menu Mix Buah dinamis
-                        <span class="block text-[11px] font-medium text-slate-400 mt-0.5">Buat dua varian: Reguler (pilih 1 buah, harga mengikuti buah terpilih) dan Mix (pilih 2–3 buah, harga = buah termahal + Rp3.000). Resep tiap varian cukup berisi cup/gula/es; buah diambil dari menu buah terpilih dan dibagi rata.</span>
-                    </span>
-                </label>
-                @error('bisa_dicampur') <p class="text-xs text-rose-600 font-semibold">{{ $message }}</p> @enderror
-                @error('mix_dinamis') <p class="text-xs text-rose-600 font-semibold">{{ $message }}</p> @enderror
+                <p class="text-[11px] font-medium text-slate-500 leading-relaxed">
+                    Semua menu otomatis bisa dipesan reguler atau mix. Menu yang resepnya memakai bahan berjenis buah dan stoknya masih tersedia akan muncul sebagai pilihan buah tanpa perlu ditandai lagi.
+                </p>
+                <p class="text-[11px] font-medium text-slate-400 leading-relaxed">
+                    Takaran buah di resep adalah 1 cup penuh (misal 90 gr). Saat mix 2 buah jadi 45 gr + 45 gr; 3 buah jadi 30 gr per buah. Harga mix = buah termahal + Rp3.000.
+                </p>
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
@@ -286,7 +265,6 @@
         });
         barisBaru.querySelector('[name$="[id]"]').value = '';
         barisBaru.querySelector('[name$="[nama]"]').value = '';
-        barisBaru.querySelector('[name$="[mode_buah]"]').value = '';
         barisBaru.querySelector('[name$="[harga]"]').value = '';
 
         wadahVarian.appendChild(barisBaru);
@@ -330,19 +308,5 @@
         }
     });
 
-    const checkboxBisaDicampur = document.querySelector('input[name="bisa_dicampur"]:not([type="hidden"])');
-    const checkboxMixDinamis = document.querySelector('input[name="mix_dinamis"]:not([type="hidden"])');
-
-    checkboxBisaDicampur?.addEventListener('change', function () {
-        if (this.checked && checkboxMixDinamis) {
-            checkboxMixDinamis.checked = false;
-        }
-    });
-
-    checkboxMixDinamis?.addEventListener('change', function () {
-        if (this.checked && checkboxBisaDicampur) {
-            checkboxBisaDicampur.checked = false;
-        }
-    });
 </script>
 @endpush

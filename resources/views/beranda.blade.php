@@ -1080,7 +1080,7 @@
             min-height: 260px;
             border-radius: 18px;
             overflow: hidden;
-            border: 1px dashed var(--wd-line);
+            border: 1px solid var(--wd-line);
             background: rgba(199, 242, 108, 0.04);
         }
         .location-map iframe {
@@ -1841,7 +1841,7 @@
         </section>
 
         <!-- ===== 9. LOKASI ===== -->
-        <section class="contact-section location-section" id="lokasi">
+        <section class="contact-section location-section" id="lokasi" data-soft-refresh-skip>
             <div class="section-inner">
                 <div class="section-head wd-reveal">
                     <div>
@@ -1851,27 +1851,12 @@
                     <p class="section-intro">Mampir ke booth kami untuk segelas kesegaran alami, atau cari lokasi OMYU terdekat dari kamu.</p>
                 </div>
 
-                <div class="location-grid">
-                    <div class="contact-card location-card wd-reveal">
-                        <h3>Alamat OMYU</h3>
-                        <!-- TODO: ganti teks di bawah dengan alamat booth / outlet asli OMYU -->
-                        <p class="location-address">Alamat booth / outlet OMYU akan diisi di sini.</p>
-                        <!-- TODO: ganti href dengan tautan Google Maps lokasi asli OMYU -->
-                        <a href="#" class="btn-ghost-wd magnetic-btn btn-lokasi">Buka di Google Maps &rarr;</a>
+                <div class="contact-card location-map-card wd-reveal">
+                    <h3>Peta Lokasi</h3>
+                    <div class="location-map">
+                        <iframe src="https://maps.google.com/maps?q=-8.1196411,111.8944331&amp;hl=id&amp;z=17&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Peta lokasi OMYU" allowfullscreen></iframe>
                     </div>
-
-                    <div class="contact-card location-map-card wd-reveal">
-                        <h3>Peta Lokasi</h3>
-                        <div class="location-map">
-                            <div class="location-map-placeholder">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                                <span>Peta lokasi akan tampil di sini.</span>
-                                <span>Tempel URL embed Google Maps pada iframe di bawah, lalu hapus placeholder ini.</span>
-                            </div>
-                            <!-- TODO: isi src dengan URL embed Google Maps, lalu hapus .location-map-placeholder di atas -->
-                            <!-- <iframe src="https://www.google.com/maps/embed?pb=..." loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Peta lokasi OMYU" allowfullscreen></iframe> -->
-                        </div>
-                    </div>
+                    <a href="https://www.google.com/maps/place/OMYU+JUICE/@-8.1196411,111.8944331,17z/data=!3m1!4b1!4m6!3m5!1s0x2e78e3f3508e3485:0xc1a63db6c0e495!8m2!3d-8.1196411!4d111.8944331!16s%2Fg%2F11nqsg9dmy?entry=ttu&amp;g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" class="btn-ghost-wd magnetic-btn btn-lokasi" target="_blank" rel="noopener noreferrer">Buka di Google Maps &rarr;</a>
                 </div>
             </div>
         </section>

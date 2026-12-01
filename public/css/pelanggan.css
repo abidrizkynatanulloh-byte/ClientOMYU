@@ -1483,8 +1483,52 @@ input[type="radio"]:checked ~ .payment-card .radio-dot {
     color: #94a3b8;
 }
 
+.mode-pesan-container {
+    margin-bottom: 8px;
+}
+
+.mode-pesan-title {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #64748b;
+}
+
+.mode-pesan-pilihan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mode-pesan-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    border: 1px solid #d7e8c4;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #183d12;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+}
+
+.mode-pesan-option input {
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    accent-color: #4f8f2e;
+}
+
 .mix-buah-picker {
     margin-bottom: 8px;
+}
+
+.mix-buah-picker[hidden] {
+    display: none;
 }
 
 .mix-buah-title {
@@ -1835,7 +1879,7 @@ body.product-modal-open .mobile-bottom-nav {
 .lacak-detail-btn { display:inline-flex; padding:8px 14px; border-radius:999px; background:#183d12; color:#fff; font-size:12px; font-weight:800; }
 .lacak-card[open] .lacak-detail-btn { background:#4d8822; }
 .lacak-detail { border-top:1px solid #e2e8f0; padding:16px 18px 18px; background:rgba(248,250,252,0.7); }
-.lacak-detail-grid { display:grid; grid-template-columns:1fr 240px; gap:16px; align-items:start; }
+.lacak-detail-grid { display:grid; grid-template-columns:1fr 270px; gap:16px; align-items:start; }
 .lacak-info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
 .lacak-info-item { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; }
 .lacak-info-item span { display:block; font-size:10px; color:#64748b; font-weight:800; text-transform:uppercase; margin-bottom:4px; }
@@ -1870,6 +1914,8 @@ body.product-modal-open .mobile-bottom-nav {
 .lacak-detail-qr { display:flex; flex-direction:column; align-items:center; gap:8px; }
 .lacak-detail-qr .qr-display-box { margin:0; }
 .lacak-detail-qr .qr-display-box img { width:180px; height:180px; }
+.barcode-display-box { background:#ffffff; padding:10px 12px; width:100%; max-width:270px; box-sizing:border-box; }
+.barcode-display-box svg { width:100%; height:auto; display:block; }
 
 @media (max-width: 768px) {
     .lacak-card-summary { grid-template-columns:1.3fr 1fr auto; grid-template-areas:"no status detail" "nama nama detail"; gap:8px 10px; padding:14px; }
@@ -1882,4 +1928,5 @@ body.product-modal-open .mobile-bottom-nav {
     .lacak-detail-grid { grid-template-columns:1fr; }
     .lacak-info-grid { grid-template-columns:1fr; }
     .lacak-detail-qr .qr-display-box img { width:170px; height:170px; }
+    .lacak-detail-qr .barcode-display-box { max-width:320px; }
 }

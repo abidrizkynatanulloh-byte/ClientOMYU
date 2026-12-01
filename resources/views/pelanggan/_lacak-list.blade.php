@@ -111,10 +111,10 @@
                         </div>
 
                         <div class="lacak-detail-qr">
-                            <div class="qr-display-box">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data={{ urlencode($pesanan->kode_pesanan) }}" alt="QR Code Pesanan">
+                            <div class="qr-display-box barcode-display-box">
+                                {!! \App\Support\Code128Barcode::svg($pesanan->kode_pesanan, 2, 92, true) !!}
                             </div>
-                            <div style="font-size:12px;color:#64748b;font-weight:700;text-align:center;">Tunjukkan QR ini saat ambil pesanan.</div>
+                            <div style="font-size:12px;color:#64748b;font-weight:700;text-align:center;">Tunjukkan barcode ini saat ambil pesanan.</div>
                         </div>
                     </div>
                 </div>

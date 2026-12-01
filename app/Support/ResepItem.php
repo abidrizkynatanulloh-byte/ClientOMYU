@@ -18,8 +18,7 @@ class ResepItem
     /**
      * Kebutuhan bahan per cup dan HPP untuk satu item pesanan.
      *
-     * Menu dengan pemilih buah memakai resep dasar tanpa buah. Varian reguler
-     * memakai takaran penuh satu buah; varian mix membagi takaran buah secara
+     * Menu mix memakai resep dasar tanpa buah. Takaran buah terpilih dibagi
      * rata: 1 cup 90 gr berisi 45 gr + 45 gr untuk dua buah, atau 30 gr per
      * buah untuk tiga.
      *

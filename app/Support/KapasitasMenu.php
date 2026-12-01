@@ -52,10 +52,6 @@ class KapasitasMenu
             $kapasitasMenu = null;
 
             foreach ($resep->bahanList as $bahanResep) {
-                if ($produk->mix_dinamis && $bahanResep->jenis === 'buah') {
-                    continue;
-                }
-
                 $bahanId = (int) $bahanResep->id;
                 $takaran = (float) $bahanResep->pivot->takaran;
 
@@ -116,23 +112,6 @@ class KapasitasMenu
             }
         }
 
-        // Menu dengan pemilih buah dibatasi kapasitas buah paling sedikit.
-        // Reguler memakai takaran penuh (1x), Mix memakai setengahnya (2x).
-        $daftarBuah = $produkList->where('bisa_dicampur', 1)->pluck('id');
-        $kapasitasBuahMinimum = $daftarBuah->isEmpty()
-            ? 0
-            : (int) $daftarBuah->min(fn ($id): int => (int) ($alokasi[$id] ?? 0));
-        $dibatasiMix = [];
-
-        foreach ($produkList->where('mix_dinamis', 1) as $produkMix) {
-            $idMix = (int) $produkMix->id;
-            $alokasiSebelumnya = (int) ($alokasi[$idMix] ?? 0);
-            $modeVarian = $produkMix->varian->pluck('mode_buah')->filter()->all();
-            $faktorBuah = in_array('tunggal', $modeVarian, true) ? 1 : MixBuah::MIN_BUAH;
-            $alokasi[$idMix] = min($alokasiSebelumnya, $kapasitasBuahMinimum * $faktorBuah);
-            $dibatasiMix[$idMix] = $alokasi[$idMix] < $alokasiSebelumnya;
-        }
-
         $penggunaanAkhir = $this->penggunaanBahan($menu, $alokasi);
         $pembatas = [];
 
@@ -140,12 +119,6 @@ class KapasitasMenu
             $pembatas[$produkId] = null;
 
             if ($alokasi[$produkId] <= 0) {
-                continue;
-            }
-
-            if (! empty($dibatasiMix[$produkId])) {
-                $pembatas[$produkId] = 'Buah untuk pilihan';
-
                 continue;
             }
 

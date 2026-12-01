@@ -16,7 +16,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -69,7 +68,6 @@ class ProdukController extends Controller
         $daftarVarian = [[
             'id' => null,
             'nama' => 'Reguler',
-            'mode_buah' => 'tunggal',
             'harga' => (int) (old('varians.0.harga', old('harga', 12000))),
         ]];
 
@@ -96,8 +94,6 @@ class ProdukController extends Controller
                 'berat_gram' => $data['berat_gram'] ?? null,
                 'gambar' => $gambar,
                 'aktif' => $request->boolean('aktif', true),
-                'bisa_dicampur' => $request->boolean('bisa_dicampur'),
-                'mix_dinamis' => $request->boolean('mix_dinamis'),
                 'dibuat_oleh' => auth()->id(),
                 'diubah_oleh' => auth()->id(),
             ]);
@@ -125,7 +121,6 @@ class ProdukController extends Controller
             ->map(fn (VarianProduk $varian): array => [
                 'id' => $varian->id,
                 'nama' => $varian->nama,
-                'mode_buah' => $varian->mode_buah,
                 'harga' => $varian->harga,
             ])
             ->values()
@@ -135,7 +130,6 @@ class ProdukController extends Controller
             $daftarVarian = [[
                 'id' => null,
                 'nama' => 'Reguler',
-                'mode_buah' => 'tunggal',
                 'harga' => $produk->harga,
             ]];
         }
@@ -174,8 +168,6 @@ class ProdukController extends Controller
                 'berat_gram' => $data['berat_gram'] ?? null,
                 'gambar' => $gambar,
                 'aktif' => $request->boolean('aktif'),
-                'bisa_dicampur' => $request->boolean('bisa_dicampur'),
-                'mix_dinamis' => $request->boolean('mix_dinamis'),
                 'diubah_oleh' => auth()->id(),
             ]);
 
@@ -222,13 +214,10 @@ class ProdukController extends Controller
             'varians' => ['required', 'array', 'min:1'],
             'varians.*.id' => ['nullable', 'integer'],
             'varians.*.nama' => ['required', 'string', 'max:50'],
-            'varians.*.mode_buah' => ['nullable', 'string', Rule::in(['tunggal', 'mix'])],
             'varians.*.harga' => ['required', 'integer', 'min:0'],
             'berat_gram' => ['nullable', 'integer', 'min:0'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'aktif' => ['nullable', 'boolean'],
-            'bisa_dicampur' => ['nullable', 'boolean'],
-            'mix_dinamis' => ['nullable', 'boolean'],
             'resep_bahan' => ['required', 'array', 'min:1'],
             'resep_bahan.*.bahan_id' => ['required', 'integer', 'exists:bahan,id'],
             'resep_bahan.*.takaran' => ['required', 'numeric', 'min:0.001', 'max:100000'],
@@ -245,12 +234,9 @@ class ProdukController extends Controller
             'varians.*.harga.required' => 'Isi harga untuk setiap varian.',
         ]);
 
-        $bisaDicampur = $request->boolean('bisa_dicampur');
-        $mixDinamis = $request->boolean('mix_dinamis');
-
         $data['varians'] = collect($data['varians'])
             ->map(fn (array $varian): array => array_merge($varian, [
-                'mode_buah' => $varian['mode_buah'] ?? ($mixDinamis ? 'mix' : null),
+                'nama' => trim($varian['nama']),
             ]))
             ->all();
 
@@ -269,28 +255,6 @@ class ProdukController extends Controller
         if (count($bahanId) !== count(array_unique($bahanId))) {
             throw ValidationException::withMessages([
                 'resep_bahan' => 'Bahan yang sama tidak boleh ditambahkan dua kali dalam satu resep.',
-            ]);
-        }
-
-        if ($bisaDicampur && $mixDinamis) {
-            throw ValidationException::withMessages([
-                'mix_dinamis' => 'Satu menu tidak bisa menjadi buah sekaligus menu mix.',
-            ]);
-        }
-
-        if ($mixDinamis) {
-            $modeVarian = collect($data['varians'])->pluck('mode_buah')->filter()->all();
-
-            if (! in_array('tunggal', $modeVarian, true) || ! in_array('mix', $modeVarian, true)) {
-                throw ValidationException::withMessages([
-                    'varians' => 'Menu mix dinamis harus memiliki varian Reguler (1 buah) dan varian Mix (2–3 buah).',
-                ]);
-            }
-        }
-
-        if ($bisaDicampur && ! Bahan::whereIn('id', $bahanId)->where('jenis', 'buah')->exists()) {
-            throw ValidationException::withMessages([
-                'bisa_dicampur' => 'Menu yang bisa dicampur harus memiliki minimal satu bahan berjenis buah pada resepnya.',
             ]);
         }
 
@@ -330,7 +294,7 @@ class ProdukController extends Controller
     }
 
     /**
-     * @param  array<int, array{id?: int|string|null, nama: string, mode_buah?: string|null, harga: int}>  $dataVarian
+     * @param  array<int, array{id?: int|string|null, nama: string, harga: int}>  $dataVarian
      * @return Collection<int, VarianProduk>
      */
     private function simpanVarian(Produk $produk, array $dataVarian): Collection
@@ -360,11 +324,9 @@ class ProdukController extends Controller
                 ]);
             }
 
-            $modeBuah = $data['mode_buah'] ?? null;
-
             $varian?->update([
                 'nama' => trim($data['nama']),
-                'mode_buah' => $modeBuah,
+                'mode_buah' => null,
                 'harga' => (int) $data['harga'],
                 'aktif' => 1,
             ]);
@@ -372,7 +334,6 @@ class ProdukController extends Controller
             if (! $varian) {
                 $varian = $produk->varian()->create([
                     'nama' => trim($data['nama']),
-                    'mode_buah' => $modeBuah,
                     'harga' => (int) $data['harga'],
                     'aktif' => 1,
                 ]);

@@ -104,6 +104,24 @@
         for (i = 0; i < sumber.attributes.length; i++) {
             atribut = sumber.attributes[i];
 
+            if (atribut.name === 'class') {
+                var kelasRuntime = ['is-visible', 'pelanggan-reveal', 'pelanggan-reveal-pending', 'active', 'has-hero', 'hero-intro-done', 'is-loading', 'is-success', 'show'];
+                var kelasSaatIni = (elemen.getAttribute('class') || '').split(/\s+/).filter(Boolean);
+                var kelasBaru = atribut.value.split(/\s+/).filter(Boolean);
+
+                kelasRuntime.forEach(function (k) {
+                    if (kelasSaatIni.indexOf(k) !== -1 && kelasBaru.indexOf(k) === -1) {
+                        kelasBaru.push(k);
+                    }
+                });
+
+                var kelasGabungan = kelasBaru.join(' ');
+                if (elemen.getAttribute('class') !== kelasGabungan) {
+                    elemen.setAttribute('class', kelasGabungan);
+                }
+                continue;
+            }
+
             if (elemen.getAttribute(atribut.name) !== atribut.value) {
                 elemen.setAttribute(atribut.name, atribut.value);
             }

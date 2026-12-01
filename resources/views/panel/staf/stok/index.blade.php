@@ -64,7 +64,8 @@
     .katalog-row summary::-webkit-details-marker { display: none; }
     .katalog-row summary span:last-child { color: #15803d; white-space: nowrap; }
     .katalog-detail { margin-top: 10px; background: #f8fafc; border-radius: 11px; padding: 11px; display: grid; gap: 8px; font-size: 11px; color: #475569; }
-    .qr-mini { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; width: fit-content; }
+    .qr-mini { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; width: fit-content; max-width: 100%; }
+    .barcode-mini svg { width: 100%; max-width: 240px; height: auto; display: block; }
     .katalog-detail .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .katalog-detail label { display: block; font-size: 10px; font-weight: 900; margin-bottom: 4px; color: #334155; }
     .katalog-detail input, .katalog-detail select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; font-size: 12px; font-family: inherit; }
@@ -203,7 +204,9 @@
                     <div>Kategori: <strong>{{ $produk->kategori?->nama ?? '-' }}</strong></div>
                     <div>Barcode: <strong>{{ $produk->barcode ?: '-' }}</strong></div>
                     @if($produk->barcode)
-                        <div class="qr-mini" data-qr-value="{{ $produk->barcode }}"></div>
+                        <div class="qr-mini barcode-mini" data-barcode-value="{{ $produk->barcode }}">
+                            {!! \App\Support\Code128Barcode::svg($produk->barcode, 2, 56, true) !!}
+                        </div>
                     @endif
                     <form method="POST" action="{{ route('panel.staf.stok.penyesuaian', $produk->id) }}">
                         @csrf

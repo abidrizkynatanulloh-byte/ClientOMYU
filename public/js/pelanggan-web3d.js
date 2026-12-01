@@ -514,9 +514,11 @@
 
     const observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        entry.target.classList.toggle('is-visible', entry.isIntersecting);
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    }, { threshold: 0.05, rootMargin: '0px 0px 40px 0px' });
 
     items.forEach(function (item) { observer.observe(item); });
   }

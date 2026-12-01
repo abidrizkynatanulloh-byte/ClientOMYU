@@ -38,8 +38,7 @@ class PelangganPesananController extends Controller
 
     /**
      * Hitung ulang harga dari buah yang tersimpan di sesi agar tampilan dan
-     * checkout tetap memakai aturan per varian: reguler = harga buah terpilih,
-     * mix = buah termahal + biaya mix.
+     * checkout tetap memakai aturan mix: buah termahal + biaya mix.
      *
      * @param  array<string, array<string, mixed>>  $keranjang
      * @return array<string, array<string, mixed>>
@@ -56,11 +55,7 @@ class PelangganPesananController extends Controller
                     ->map(fn ($harga): int => (int) $harga);
 
                 if ($hargaBuah->isNotEmpty()) {
-                    $modeBuah = reset($detailMix);
-                    $mode = is_array($modeBuah) ? ($modeBuah['mode'] ?? 'mix') : 'mix';
-                    $item['harga'] = $mode === 'tunggal'
-                        ? $hargaBuah->max()
-                        : $hargaBuah->max() + MixBuah::BIAYA_TAMBAHAN;
+                    $item['harga'] = $hargaBuah->max() + MixBuah::BIAYA_TAMBAHAN;
                 }
             }
         }
@@ -128,7 +123,9 @@ class PelangganPesananController extends Controller
         }
 
         $daftarProduk = $query->orderBy('nama', 'asc')->get();
-        $daftarBuahMix = $this->mixBuah->daftarBuah();
+        $daftarBuahMix = $this->mixBuah->daftarBuah()
+            ->filter(fn (array $buah): bool => $buah['stok'] > 0)
+            ->values();
         $biayaMix = MixBuah::BIAYA_TAMBAHAN;
 
         return view('pelanggan.katalog', compact(
@@ -149,6 +146,7 @@ class PelangganPesananController extends Controller
             'varian_id' => 'nullable|integer|exists:varian_produk,id',
             'qty' => 'required|integer|min:1',
             'catatan' => 'nullable|string|max:150',
+            'mode_pesan' => 'nullable|string|in:reguler,mix',
             'buah_ids' => 'nullable|array',
             'buah_ids.*' => 'integer',
         ]);
@@ -169,12 +167,17 @@ class PelangganPesananController extends Controller
             return back()->with('galat', "Stok {$produk->nama} tidak mencukupi (sisa {$produk->stok} cup).");
         }
 
+        $modePesan = $request->input('mode_pesan');
+        $modePesan = in_array($modePesan, ['reguler', 'mix'], true)
+            ? $modePesan
+            : ($request->filled('buah_ids') ? 'mix' : 'reguler');
+
         $detailMix = null;
         $namaVarian = $varian?->nama ?? 'Reguler';
         $catatan = trim((string) $request->input('catatan', '')) ?: '-';
         $cartKey = $produk->id.'_'.($varian?->id ?? '0');
 
-        if ($produk->mix_dinamis) {
+        if ($modePesan === 'mix') {
             $pilihanMix = $this->mixBuah->susun($produk, $request->input('buah_ids'), $varian);
 
             foreach ($pilihanMix['detail'] as $buah) {

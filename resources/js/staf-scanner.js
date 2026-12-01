@@ -297,10 +297,10 @@ window.StafScanner = {
     },
     bukaQr(options = {}) {
         return buka({
-            judul: 'Scan QR Pengambilan',
-            placeholder: 'Ketik / scan token QR pesanan',
-            pesanAwal: 'Arahkan kamera ke QR pengambilan pesanan...',
-            formats: [BarcodeFormat.QR_CODE],
+            judul: 'Scan Barcode / QR Pengambilan',
+            placeholder: 'Scan alat USB atau ketik kode pesanan',
+            pesanAwal: 'Arahkan kamera ke barcode atau QR pesanan...',
+            formats: [...barcodeFormats, BarcodeFormat.QR_CODE],
             ...options,
         });
     },

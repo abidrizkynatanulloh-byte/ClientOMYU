@@ -1523,6 +1523,12 @@ h1, h2, h3, h4 {
   color: var(--wd-cream) !important;
 }
 
+.qr-display-box.barcode-display-box {
+  background: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #0f172a !important;
+}
+
 .schedule-date input,
 .schedule-time select { color: var(--wd-cream) !important; }
 
