@@ -18,7 +18,9 @@
 
     var ELEMENT_NODE = 1;
     var TEXT_NODE = 3;
+    var COMMENT_NODE = 8;
     var TAG_DILEWATI = ['SCRIPT', 'STYLE', 'NOSCRIPT', 'IFRAME', 'CANVAS', 'VIDEO', 'AUDIO'];
+    var KELAS_RUNTIME = ['is-visible', 'pelanggan-reveal', 'pelanggan-reveal-pending', 'active', 'has-hero', 'hero-intro-done', 'is-loading', 'is-success', 'show'];
 
     function dalamFormTerkunci(elemen) {
         var form = elemen.closest ? elemen.closest('form') : null;
@@ -81,7 +83,69 @@
         return dalamFormTerkunci(elemen) || dalamModalTerbuka(elemen);
     }
 
-    function mirip(a, b) {
+    function adalahAlert(elemen) {
+        if (!elemen || elemen.nodeType !== ELEMENT_NODE || !elemen.classList) {
+            return false;
+        }
+
+        return elemen.classList.contains('alert') ||
+            elemen.classList.contains('alert-sukses') ||
+            elemen.classList.contains('alert-error') ||
+            elemen.classList.contains('alert-info');
+    }
+
+    function kelasDasar(elemen) {
+        if (!elemen || elemen.nodeType !== ELEMENT_NODE) {
+            return '';
+        }
+
+        return (elemen.getAttribute('class') || '')
+            .split(/\s+/)
+            .filter(function (k) {
+                return k && KELAS_RUNTIME.indexOf(k) === -1;
+            })
+            .sort()
+            .join(' ');
+    }
+
+    function kunciIdentitas(elemen) {
+        if (!elemen || elemen.nodeType !== ELEMENT_NODE) {
+            return null;
+        }
+
+        if (elemen.id) {
+            return 'id:' + elemen.id;
+        }
+
+        if (elemen.hasAttribute('data-kode')) {
+            return 'kode:' + elemen.tagName + ':' + elemen.getAttribute('data-kode');
+        }
+
+        if (elemen.hasAttribute('data-soft-refresh-skip')) {
+            if (elemen.hasAttribute('data-target')) {
+                return 'skip-target:' + elemen.tagName + ':' + elemen.getAttribute('data-target');
+            }
+
+            return 'skip:' + elemen.tagName + ':' + kelasDasar(elemen);
+        }
+
+        if (elemen.tagName === 'SCRIPT') {
+            var src = elemen.getAttribute('src');
+            return src ? 'script-src:' + src : 'script-inline:' + (elemen.textContent || '').trim();
+        }
+
+        if (elemen.tagName === 'LINK' && elemen.getAttribute('href')) {
+            return 'link:' + elemen.getAttribute('href');
+        }
+
+        if (elemen.tagName === 'STYLE') {
+            return 'style:' + (elemen.textContent || '').trim();
+        }
+
+        return null;
+    }
+
+    function bolehCocok(a, b) {
         if (!a || !b) {
             return false;
         }
@@ -90,11 +154,46 @@
             return false;
         }
 
-        if (a.nodeType === TEXT_NODE || a.nodeType === 8) {
+        if (a.nodeType === TEXT_NODE || a.nodeType === COMMENT_NODE) {
             return true;
         }
 
-        return a.nodeType === ELEMENT_NODE && a.nodeName === b.nodeName;
+        if (a.nodeType !== ELEMENT_NODE || a.nodeName !== b.nodeName) {
+            return false;
+        }
+
+        if ((a.id || b.id) && a.id !== b.id) {
+            return false;
+        }
+
+        if (a.hasAttribute('data-soft-refresh-skip') !== b.hasAttribute('data-soft-refresh-skip')) {
+            return false;
+        }
+
+        if (a.hasAttribute('data-kode') !== b.hasAttribute('data-kode') ||
+            (a.hasAttribute('data-kode') && a.getAttribute('data-kode') !== b.getAttribute('data-kode'))) {
+            return false;
+        }
+
+        if (adalahAlert(a) !== adalahAlert(b)) {
+            return false;
+        }
+
+        if (a.tagName === 'FORM' && (a.getAttribute('action') || '') !== (b.getAttribute('action') || '')) {
+            return false;
+        }
+
+        if (a.matches('input, textarea, select')) {
+            if ((a.getAttribute('name') || '') !== (b.getAttribute('name') || '')) {
+                return false;
+            }
+
+            if (a.tagName === 'INPUT' && (a.getAttribute('type') || 'text') !== (b.getAttribute('type') || 'text')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     function samakanAtribut(elemen, sumber) {
@@ -105,11 +204,10 @@
             atribut = sumber.attributes[i];
 
             if (atribut.name === 'class') {
-                var kelasRuntime = ['is-visible', 'pelanggan-reveal', 'pelanggan-reveal-pending', 'active', 'has-hero', 'hero-intro-done', 'is-loading', 'is-success', 'show'];
                 var kelasSaatIni = (elemen.getAttribute('class') || '').split(/\s+/).filter(Boolean);
                 var kelasBaru = atribut.value.split(/\s+/).filter(Boolean);
 
-                kelasRuntime.forEach(function (k) {
+                KELAS_RUNTIME.forEach(function (k) {
                     if (kelasSaatIni.indexOf(k) !== -1 && kelasBaru.indexOf(k) === -1) {
                         kelasBaru.push(k);
                     }
@@ -130,22 +228,165 @@
         for (i = elemen.attributes.length - 1; i >= 0; i--) {
             atribut = elemen.attributes[i];
 
+            if (atribut.name === 'open' && elemen.tagName === 'DETAILS') {
+                continue;
+            }
+
             if (!sumber.hasAttribute(atribut.name)) {
                 elemen.removeAttribute(atribut.name);
             }
         }
     }
 
+    function cariPasangan(lama, baru) {
+        var pasangan = [];
+        var terpakai = [];
+        var j;
+        var k;
+
+        for (j = 0; j < baru.length; j++) {
+            pasangan[j] = -1;
+        }
+
+        for (k = 0; k < lama.length; k++) {
+            terpakai[k] = false;
+        }
+
+        // Tahap 1: cocokkan elemen dengan identitas kuat (id, data-kode, data-soft-refresh-skip, script/style).
+        for (j = 0; j < baru.length; j++) {
+            var kunciBaru = kunciIdentitas(baru[j]);
+            if (!kunciBaru) {
+                continue;
+            }
+
+            for (k = 0; k < lama.length; k++) {
+                if (!terpakai[k] && kunciIdentitas(lama[k]) === kunciBaru && bolehCocok(lama[k], baru[j])) {
+                    pasangan[j] = k;
+                    terpakai[k] = true;
+                    break;
+                }
+            }
+        }
+
+        // Tahap 2: cocokkan elemen berdasarkan kesamaan tag dan kelas dasar agar pergeseran alert/item tidak salah morph.
+        var kursorKelas = 0;
+        for (j = 0; j < baru.length; j++) {
+            if (pasangan[j] !== -1 || baru[j].nodeType !== ELEMENT_NODE) {
+                continue;
+            }
+
+            var kelasB = kelasDasar(baru[j]);
+            if (!kelasB) {
+                continue;
+            }
+
+            for (k = kursorKelas; k < lama.length; k++) {
+                if (!terpakai[k] && bolehCocok(lama[k], baru[j]) && kelasDasar(lama[k]) === kelasB) {
+                    pasangan[j] = k;
+                    terpakai[k] = true;
+                    kursorKelas = k + 1;
+                    break;
+                }
+            }
+
+            if (pasangan[j] === -1) {
+                for (k = 0; k < kursorKelas; k++) {
+                    if (!terpakai[k] && bolehCocok(lama[k], baru[j]) && kelasDasar(lama[k]) === kelasB) {
+                        pasangan[j] = k;
+                        terpakai[k] = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Tahap 3: cocokkan sisa node secara berurutan jika tipe & tag kompatibel.
+        var kursorSisa = 0;
+        for (j = 0; j < baru.length; j++) {
+            if (pasangan[j] !== -1) {
+                continue;
+            }
+
+            for (k = kursorSisa; k < lama.length; k++) {
+                if (!terpakai[k] && bolehCocok(lama[k], baru[j])) {
+                    pasangan[j] = k;
+                    terpakai[k] = true;
+                    kursorSisa = k + 1;
+                    break;
+                }
+            }
+        }
+
+        return {
+            pasangan: pasangan,
+            terpakai: terpakai
+        };
+    }
+
+    function rekonsiliasiAnak(induk, daftarBaru) {
+        var lama = Array.prototype.slice.call(induk.childNodes);
+        var hasil = cariPasangan(lama, daftarBaru);
+        var pasangan = hasil.pasangan;
+        var terpakai = hasil.terpakai;
+        var dilindungiTakTerpakai = [];
+        var i;
+        var j;
+
+        // Hapus node lama yang memang sudah hilang, kecuali yang dilindungi (skip/modal/form aktif).
+        for (i = 0; i < lama.length; i++) {
+            if (!terpakai[i]) {
+                if (harusDilewati(lama[i])) {
+                    dilindungiTakTerpakai.push(lama[i]);
+                } else if (lama[i].parentNode === induk) {
+                    induk.removeChild(lama[i]);
+                }
+            }
+        }
+
+        var posisi = 0;
+        for (j = 0; j < daftarBaru.length; j++) {
+            var sumberAnak = daftarBaru[j];
+            var target = pasangan[j] !== -1 ? lama[pasangan[j]] : null;
+
+            while (induk.childNodes[posisi] && dilindungiTakTerpakai.indexOf(induk.childNodes[posisi]) !== -1) {
+                posisi++;
+            }
+
+            if (!target) {
+                induk.insertBefore(sumberAnak.cloneNode(true), induk.childNodes[posisi] || null);
+                posisi++;
+                continue;
+            }
+
+            samakan(target, sumberAnak);
+
+            if (induk.childNodes[posisi] !== target) {
+                if (!harusDilewati(target) && TAG_DILEWATI.indexOf(target.tagName) === -1) {
+                    induk.insertBefore(target, induk.childNodes[posisi] || null);
+                } else {
+                    var indeksTarget = Array.prototype.indexOf.call(induk.childNodes, target);
+                    if (indeksTarget >= posisi) {
+                        posisi = indeksTarget;
+                    }
+                }
+            }
+
+            if (induk.childNodes[posisi] === target) {
+                posisi++;
+            }
+        }
+    }
+
     function samakan(elemen, sumber) {
-        if (!mirip(elemen, sumber)) {
-            if (elemen.parentNode) {
+        if (!bolehCocok(elemen, sumber)) {
+            if (elemen.parentNode && !harusDilewati(elemen)) {
                 elemen.parentNode.replaceChild(sumber.cloneNode(true), elemen);
             }
 
             return;
         }
 
-        if (elemen.nodeType === TEXT_NODE || elemen.nodeType === 8) {
+        if (elemen.nodeType === TEXT_NODE || elemen.nodeType === COMMENT_NODE) {
             if (elemen.nodeValue !== sumber.nodeValue) {
                 elemen.nodeValue = sumber.nodeValue;
             }
@@ -163,27 +404,7 @@
             return;
         }
 
-        var lama = Array.prototype.slice.call(elemen.childNodes);
-        var baru = Array.prototype.slice.call(sumber.childNodes);
-        var panjang = Math.max(lama.length, baru.length);
-        var i;
-
-        for (i = 0; i < panjang; i++) {
-            if (!baru[i]) {
-                if (lama[i] && lama[i].parentNode && !harusDilewati(lama[i])) {
-                    lama[i].parentNode.removeChild(lama[i]);
-                }
-
-                continue;
-            }
-
-            if (!lama[i]) {
-                elemen.appendChild(baru[i].cloneNode(true));
-                continue;
-            }
-
-            samakan(lama[i], baru[i]);
-        }
+        rekonsiliasiAnak(elemen, Array.prototype.slice.call(sumber.childNodes));
     }
 
     function simpanScroll() {
@@ -224,27 +445,8 @@
     function terapkan(html) {
         var dokumen = new DOMParser().parseFromString(html, 'text/html');
         var simpanan = simpanScroll();
-        var anakLama = Array.prototype.slice.call(document.body.childNodes);
-        var anakBaru = Array.prototype.slice.call(dokumen.body.childNodes);
-        var panjang = Math.max(anakLama.length, anakBaru.length);
-        var i;
 
-        for (i = 0; i < panjang; i++) {
-            if (!anakBaru[i]) {
-                if (anakLama[i] && anakLama[i].parentNode && !harusDilewati(anakLama[i])) {
-                    anakLama[i].parentNode.removeChild(anakLama[i]);
-                }
-
-                continue;
-            }
-
-            if (!anakLama[i]) {
-                document.body.appendChild(anakBaru[i].cloneNode(true));
-                continue;
-            }
-
-            samakan(anakLama[i], anakBaru[i]);
-        }
+        rekonsiliasiAnak(document.body, Array.prototype.slice.call(dokumen.body.childNodes));
 
         if (dokumen.title && document.title !== dokumen.title) {
             document.title = dokumen.title;

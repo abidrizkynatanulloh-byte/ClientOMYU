@@ -10,6 +10,291 @@
     <link rel="stylesheet" href="{{ asset('css/pelanggan.css') }}?v={{ filemtime(public_path('css/pelanggan.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/pelanggan-anim.css') }}?v={{ filemtime(public_path('css/pelanggan-anim.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/pelanggan-web3d.css') }}?v={{ filemtime(public_path('css/pelanggan-web3d.css')) }}">
+    <style>
+        /* Scoped styling untuk pop up pemilihan menu (Reguler vs Mix) agar bersih, muat di layar & bisa di-scroll */
+        #productModal.product-modal-overlay {
+            padding: 16px;
+            overflow-y: auto;
+        }
+        #productModal .product-modal {
+            width: min(100%, 840px);
+            max-height: calc(100vh - 32px);
+            max-height: calc(100dvh - 32px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden !important;
+            margin: auto;
+        }
+        #productModal .product-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            z-index: 10;
+        }
+        #productModal .product-modal-body {
+            display: grid;
+            grid-template-columns: 0.82fr 1.18fr;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        #productModal .product-modal-content {
+            padding: 22px 24px;
+        }
+        #productModal .product-modal-title {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+        #productModal .product-modal-desc {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        #productModal .product-modal-rating {
+            margin: 0 0 10px;
+        }
+        #productModal .product-modal-price {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+        #productModal .product-modal-meta {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        #productModal .product-modal-meta-item {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        #productModal .tempat-picker-mix[hidden] {
+            display: none !important;
+        }
+        #productModal .product-modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #productModal .mode-pesan-container {
+            margin-bottom: 0;
+        }
+        #productModal .mode-pesan-title,
+        #productModal .mix-buah-title,
+        #productModal .qty-control > span,
+        #productModal .catatan-control > span {
+            color: #E2E8F0 !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            margin-bottom: 6px;
+        }
+        #productModal .mode-pesan-pilihan {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        #productModal .mode-pesan-option {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            background: #0F172A !important;
+            border: 1.5px solid #334155 !important;
+            color: #E2E8F0 !important;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        #productModal .mode-pesan-option:hover {
+            border-color: #64748B !important;
+        }
+        #productModal .mode-pesan-option.is-selected,
+        #productModal .mode-pesan-option:has(input:checked) {
+            background: rgba(20, 83, 45, 0.45) !important;
+            border-color: #4ADE80 !important;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+        }
+        #productModal .mode-pesan-option input {
+            margin-top: 2px;
+            width: 15px;
+            height: 15px;
+            accent-color: #4ADE80;
+            flex-shrink: 0;
+        }
+        #productModal .mode-pesan-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            line-height: 1.25;
+        }
+        #productModal .mode-pesan-text strong {
+            font-size: 13px;
+            font-weight: 800;
+            color: #F8FAFC;
+        }
+        #productModal .mode-pesan-text small {
+            font-size: 11px;
+            font-weight: 500;
+            color: #94A3B8;
+        }
+        #productModal .tempat-picker-mix {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        #productModal .mix-buah-picker {
+            margin-bottom: 0;
+        }
+        #productModal .mix-buah-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        #productModal .mix-buah-header .mix-buah-title {
+            margin-bottom: 0;
+        }
+        #productModal .mix-buah-status {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #1E293B;
+            color: #CBD5E1;
+            border: 1px solid #334155;
+        }
+        #productModal .mix-buah-status.is-valid {
+            background: rgba(34, 197, 94, 0.16);
+            color: #86EFAC;
+            border-color: rgba(74, 222, 128, 0.4);
+        }
+        #productModal .mix-buah-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        #productModal .mix-buah-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: #0F172A !important;
+            border: 1.5px solid #334155 !important;
+            color: #F8FAFC !important;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        #productModal .mix-buah-option:has(input:checked) {
+            background: rgba(20, 83, 45, 0.55) !important;
+            border-color: #4ADE80 !important;
+        }
+        #productModal .mix-buah-option input {
+            width: 14px;
+            height: 14px;
+            accent-color: #4ADE80;
+        }
+        #productModal .mix-buah-harga {
+            color: #86EFAC !important;
+            font-weight: 700;
+        }
+        #productModal .mix-buah-error {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            color: #FCA5A5;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        #productModal .mix-buah-hint {
+            margin-top: 8px;
+            color: #94A3B8 !important;
+            font-size: 11px;
+            line-height: 1.45;
+        }
+        #productModal .modal-options-row {
+            display: grid;
+            grid-template-columns: 1.4fr 0.8fr;
+            gap: 10px;
+        }
+        #productModal .qty-control {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+            margin-bottom: 0;
+        }
+        #productModal .qty-control select,
+        #productModal .qty-control input,
+        #productModal .catatan-control textarea {
+            width: 100% !important;
+            max-width: none !important;
+            background: #0F172A !important;
+            color: #F8FAFC !important;
+            border: 1.5px solid #334155 !important;
+            border-radius: 10px !important;
+            padding: 9px 12px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            text-align: left !important;
+            height: auto !important;
+            color-scheme: dark;
+        }
+        #productModal .qty-control select option {
+            background-color: #0F172A;
+            color: #F8FAFC;
+        }
+        #productModal .catatan-control {
+            margin-bottom: 0;
+        }
+        #productModal .catatan-control textarea::placeholder {
+            color: #64748B !important;
+        }
+        #productModal .product-modal-actions {
+            margin-top: 2px;
+        }
+        #productModal .is-intent-primary {
+            box-shadow: 0 0 0 3px rgba(199, 242, 108, 0.32) !important;
+        }
+        @media (max-width: 768px) {
+            #productModal.product-modal-overlay {
+                padding: 10px;
+                align-items: flex-end;
+            }
+            #productModal .product-modal {
+                max-height: 90dvh;
+                margin: 0;
+                border-radius: 22px 22px 0 0 !important;
+            }
+            #productModal .product-modal-body {
+                grid-template-columns: 1fr;
+            }
+            #productModal .product-modal-image,
+            #productModal .product-modal-image img {
+                min-height: 160px;
+                max-height: 190px;
+            }
+            #productModal .product-modal-content {
+                padding: 18px 16px 20px;
+            }
+            #productModal .product-modal-meta {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 520px) {
+            #productModal .mode-pesan-pilihan,
+            #productModal .modal-options-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -180,7 +465,7 @@
                         <img src="{{ $imgUrl }}" alt="{{ $p->nama }}" loading="lazy">
                         @if($p->stok > 0)
                             <div class="product-img-overlay-btn" onclick="event.stopPropagation();">
-                                <button type="button" class="btn-add-cart-enhanced btn-img-add-cart" onclick="window.tambahKeranjangAnimasi(this, event)">
+                                <button type="button" class="btn-add-cart-enhanced btn-img-add-cart" onclick="window.bukaPopupMenuDariKartu(this, 'keranjang', event)">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                         <circle cx="9" cy="21" r="1"></circle>
                                         <circle cx="20" cy="21" r="1"></circle>
@@ -231,12 +516,9 @@
                     <!-- Card Action Area -->
                     <div class="card-action-container" onclick="event.stopPropagation();">
                         @if($p->stok > 0)
-                            <form method="POST" action="{{ route('pelanggan.keranjang.tambah') }}" class="card-cart-form" onsubmit="event.preventDefault();">
-                                @csrf
-                                <input type="hidden" name="produk_id" value="{{ $p->id }}">
-                                <input type="hidden" name="varian_id" class="input-varian-id" value="{{ $firstVarian?->id ?? '' }}">
-                                <input type="hidden" name="langsung" class="input-langsung" value="0">
-                                <input type="hidden" name="qty" class="input-qty" value="1">
+                            <div class="card-cart-form">
+                                <input type="hidden" class="input-varian-id" value="{{ $firstVarian?->id ?? '' }}">
+                                <input type="hidden" class="input-qty" value="1">
 
                                 <div class="card-qty-row">
                                     <span class="card-stok-text">Stok: <strong>{{ $p->stok }} cup</strong></span>
@@ -247,26 +529,11 @@
                                     </div>
                                 </div>
 
-                                @include('pelanggan._pilih-mode-pesan', ['modeAwal' => $modeAwal])
-
-                                <div class="tempat-picker-mix" {{ $modeAwal !== 'mix' ? 'hidden' : '' }}>
-                                    @include('pelanggan._pilih-buah-mix', [
-                                        'buahList' => $daftarBuahMix,
-                                        'biayaMix' => $biayaMix,
-                                        'hargaTarget' => '.product-price-main',
-                                    ])
-                                </div>
-
-                                <label class="catatan-control">
-                                    <span>Catatan (opsional)</span>
-                                    <textarea name="catatan" rows="1" maxlength="150" placeholder="Contoh: tanpa gula, es sedikit"></textarea>
-                                </label>
-
-                                <button type="button" class="btn-order-direct" onclick="window.pesanLangsungKartu(this, event)">
-                                    <span>Pesan Langsung</span>
+                                <button type="button" class="btn-order-direct" onclick="window.bukaPopupMenuDariKartu(this, 'langsung', event)">
+                                    <span>Pilih &amp; Pesan</span>
                                     <span>&rarr;</span>
                                 </button>
-                            </form>
+                            </div>
                         @else
                             <div style="text-align: center; padding: 10px; background: #fef2f2; border: 1px solid #fee2e2; border-radius: 999px; color: #dc2626; font-size: 12px; font-weight: 800;">
                                 Stok Habis
@@ -347,19 +614,7 @@
                           onsubmit="return window.validasiFormPesan(this);">
                         @csrf
                         <input type="hidden" name="produk_id" id="modalProdukId">
-                        <label class="qty-control">
-                            <span>Varian</span>
-                            <select name="varian_id" id="modalVarianId" aria-label="Varian produk"></select>
-                        </label>
                         @include('pelanggan._pilih-mode-pesan', ['modeAwal' => 'reguler'])
-                        <label class="qty-control">
-                            <span>Jumlah</span>
-                            <input type="number" name="qty" id="modalQty" value="1" min="1" max="1" inputmode="numeric">
-                        </label>
-                        <label class="catatan-control">
-                            <span>Catatan (opsional)</span>
-                            <textarea name="catatan" id="modalCatatan" rows="2" maxlength="150" placeholder="Contoh: tanpa gula, es sedikit"></textarea>
-                        </label>
                         <div id="modalMixPicker" class="tempat-picker-mix" hidden>
                             @include('pelanggan._pilih-buah-mix', [
                                 'buahList' => $daftarBuahMix,
@@ -367,9 +622,23 @@
                                 'hargaTarget' => '#modalHargaProduk',
                             ])
                         </div>
+                        <div class="modal-options-row">
+                            <label class="qty-control">
+                                <span>Varian</span>
+                                <select name="varian_id" id="modalVarianId" aria-label="Varian produk"></select>
+                            </label>
+                            <label class="qty-control">
+                                <span>Jumlah</span>
+                                <input type="number" name="qty" id="modalQty" value="1" min="1" max="1" inputmode="numeric">
+                            </label>
+                        </div>
+                        <label class="catatan-control">
+                            <span>Catatan (opsional)</span>
+                            <textarea name="catatan" id="modalCatatan" rows="2" maxlength="150" placeholder="Contoh: tanpa gula, es sedikit"></textarea>
+                        </label>
                         <div class="product-modal-actions">
-                            <button type="button" class="btn-add-cart btn-add-cart-enhanced" onclick="window.tambahKeranjangAnimasi(this, event)">+ Keranjang</button>
-                            <button type="submit" name="langsung" value="1" class="btn-order-now">Pesan Langsung</button>
+                            <button type="button" id="modalBtnKeranjang" class="btn-add-cart btn-add-cart-enhanced" onclick="window.tambahKeranjangAnimasi(this, event)">+ Keranjang</button>
+                            <button type="submit" id="modalBtnPesanLangsung" name="langsung" value="1" class="btn-order-now">Pesan Langsung</button>
                         </div>
                     </form>
                 </div>
@@ -394,14 +663,42 @@
             const qty = document.getElementById('modalQty');
             const catatan = document.getElementById('modalCatatan');
             const modalMixPicker = document.getElementById('modalMixPicker');
+            const btnKeranjang = document.getElementById('modalBtnKeranjang');
+            const btnPesanLangsung = document.getElementById('modalBtnPesanLangsung');
 
             function formatRupiah(nilai) {
                 return 'Rp ' + Number(nilai).toLocaleString('id-ID');
             }
 
-            function perbaruiHargaMix(form) {
+            function perbaruiStatusMix(picker, pesanGalat) {
+                if (!picker) return;
+                const terpilih = picker.querySelectorAll('.mix-buah-checkbox:checked').length;
+                const minBuah = Number(picker.dataset.minBuah || 2);
+                const maxBuah = Number(picker.dataset.maxBuah || 3);
+                const statusEl = picker.querySelector('.mix-buah-status');
+                const errorEl = picker.querySelector('.mix-buah-error');
+
+                if (statusEl) {
+                    statusEl.textContent = 'Dipilih: ' + terpilih + '/' + maxBuah;
+                    statusEl.classList.toggle('is-valid', terpilih >= minBuah && terpilih <= maxBuah);
+                }
+
+                if (errorEl) {
+                    if (pesanGalat) {
+                        errorEl.textContent = pesanGalat;
+                        errorEl.hidden = false;
+                    } else {
+                        errorEl.textContent = '';
+                        errorEl.hidden = true;
+                    }
+                }
+            }
+
+            function perbaruiHargaMix(form, pesanGalat) {
                 const picker = form?.querySelector('.mix-buah-picker');
                 if (!picker) return;
+
+                perbaruiStatusMix(picker, pesanGalat);
 
                 const terpilih = Array.from(form.querySelectorAll('.mix-buah-checkbox:checked'));
                 const tertinggi = terpilih.reduce(function (maks, kotak) {
@@ -431,15 +728,17 @@
                 const picker = event.target.closest('.mix-buah-picker');
                 const terpilih = form ? Array.from(form.querySelectorAll('.mix-buah-checkbox:checked')) : [];
                 const maksimal = Number(picker?.dataset.maxBuah || 3);
+                let pesanGalat = '';
 
                 if (event.target.checked && terpilih.length > maksimal) {
                     event.target.checked = false;
+                    pesanGalat = 'Maksimal ' + maksimal + ' buah yang berbeda untuk menu mix.';
                 }
 
-                perbaruiHargaMix(form);
+                perbaruiHargaMix(form, pesanGalat);
             });
 
-            function isiVarian(data) {
+            function isiVarian(data, selectedVarianId) {
                 varianSelect.innerHTML = '';
 
                 const daftarVarian = data.varians || [];
@@ -459,6 +758,10 @@
                     opsi.dataset.hargaFormat = varian.harga_format || '';
                     varianSelect.appendChild(opsi);
                 });
+
+                if (selectedVarianId && Array.from(varianSelect.options).some((o) => String(o.value) === String(selectedVarianId))) {
+                    varianSelect.value = String(selectedVarianId);
+                }
             }
 
             function terapkanVarianModal() {
@@ -474,12 +777,19 @@
                     return;
                 }
 
-                window.resetPemilihBuahMix(picker, opsi.dataset.hargaFormat);
+                if (opsi.dataset.hargaFormat) {
+                    picker.dataset.hargaAwal = opsi.dataset.hargaFormat;
+                }
+                perbaruiHargaMix(modalMixPicker.closest('form'), '');
             }
 
             varianSelect.addEventListener('change', terapkanVarianModal);
 
-            function openModal(data) {
+            function openModal(data, options) {
+                const opts = options || {};
+                const maksStok = Math.max(1, Number(data.stok ?? 1));
+                const qtyAwal = Math.min(maksStok, Math.max(1, parseInt(opts.qty || '1', 10) || 1));
+
                 img.src = data.img || '';
                 img.alt = data.nama || 'Produk OMYU';
                 kategori.textContent = data.kategori || 'Menu OMYU';
@@ -491,9 +801,9 @@
                 harga.textContent = data.harga_format || '';
                 stok.textContent = (data.stok ?? 0) + ' cup';
                 idProduk.value = data.id || '';
-                isiVarian(data);
+                isiVarian(data, opts.varianId);
                 qty.max = String(data.stok ?? 0);
-                qty.value = '1';
+                qty.value = String(qtyAwal);
                 qty.setAttribute('aria-label', 'Jumlah ' + (data.nama || 'produk'));
                 catatan.value = '';
 
@@ -507,10 +817,19 @@
                 window.terapkanModePesan(inputMode);
 
                 terapkanVarianModal();
+
+                if (btnKeranjang && btnPesanLangsung) {
+                    btnKeranjang.classList.toggle('is-intent-primary', opts.intent === 'keranjang');
+                    btnPesanLangsung.classList.toggle('is-intent-primary', opts.intent === 'langsung');
+                }
+
                 modal.classList.add('show');
                 modal.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';
                 document.body.classList.add('product-modal-open');
+
+                const modalBody = modal.querySelector('.product-modal-body');
+                if (modalBody) modalBody.scrollTop = 0;
             }
 
             function closeModal() {
@@ -520,19 +839,60 @@
                 document.body.classList.remove('product-modal-open');
             }
 
+            window.tutupPopupMenu = closeModal;
+
+            function bacaOpsiKartu(card) {
+                const chipAktif = card.querySelector('.variant-chip.active');
+                const inputVarian = card.querySelector('.input-varian-id');
+                const qtyInput = card.querySelector('.card-qty-input');
+
+                return {
+                    varianId: chipAktif?.getAttribute('data-id') || inputVarian?.value || '',
+                    qty: qtyInput?.value || '1',
+                };
+            }
+
+            window.bukaPopupMenuDariKartu = function (el, intent, event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                const card = el?.closest('.product-card');
+                if (!card) return;
+                const raw = card.getAttribute('data-produk');
+                if (!raw) return;
+
+                try {
+                    const data = JSON.parse(raw);
+                    if (Number(data.stok ?? 0) <= 0) return;
+                    const opsi = bacaOpsiKartu(card);
+                    opsi.intent = intent || '';
+                    openModal(data, opsi);
+                } catch (_) {}
+            };
+
             document.querySelectorAll('.product-open-detail').forEach((card) => {
                 card.addEventListener('click', function (e) {
-                    if (e.target.closest('form, button, a, input, select, textarea')) return;
+                    if (e.target.closest('button, a, input, select, textarea, .variant-chips-container, .card-qty-pill')) return;
                     const raw = this.getAttribute('data-produk');
                     if (!raw) return;
-                    try { openModal(JSON.parse(raw)); } catch (_) {}
+                    try {
+                        const data = JSON.parse(raw);
+                        if (Number(data.stok ?? 0) <= 0) return;
+                        openModal(data, bacaOpsiKartu(this));
+                    } catch (_) {}
                 });
                 card.addEventListener('keydown', function (e) {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
                         const raw = this.getAttribute('data-produk');
                         if (!raw) return;
-                        try { openModal(JSON.parse(raw)); } catch (_) {}
+                        try {
+                            const data = JSON.parse(raw);
+                            if (Number(data.stok ?? 0) <= 0) return;
+                            openModal(data, bacaOpsiKartu(this));
+                        } catch (_) {}
                     }
                 });
             });

@@ -10,6 +10,197 @@
     <link rel="stylesheet" href="{{ asset('css/pelanggan.css') }}?v={{ filemtime(public_path('css/pelanggan.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/pelanggan-anim.css') }}?v={{ filemtime(public_path('css/pelanggan-anim.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/pelanggan-web3d.css') }}?v={{ filemtime(public_path('css/pelanggan-web3d.css')) }}">
+    <style>
+        /* Scoped styling khusus Data Pemesan & Catatan: netral, kontras tinggi, nyaman dibaca */
+        .buyer-details-card .section-header {
+            color: #F8FAFC !important;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        }
+        .buyer-details-card .section-header .web-icon {
+            color: #4ADE80;
+            flex-shrink: 0;
+        }
+        .buyer-alert {
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        .buyer-alert--logged {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.30);
+            color: #A7F3D0;
+        }
+        .buyer-alert--guest {
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            color: #CBD5E1;
+        }
+        .buyer-alert--guest a {
+            color: #60A5FA;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        .buyer-alert--guest a:hover {
+            color: #93C5FD;
+        }
+        .buyer-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+        .buyer-field:last-child {
+            margin-bottom: 0;
+        }
+        .buyer-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: #E2E8F0;
+        }
+        .buyer-label .is-required {
+            color: #4ADE80;
+            margin-left: 3px;
+        }
+        .buyer-label .is-optional {
+            font-size: 11px;
+            font-weight: 500;
+            color: #94A3B8;
+            letter-spacing: 0;
+        }
+        .buyer-control {
+            width: 100%;
+            background: #0F172A !important;
+            color: #F8FAFC !important;
+            border: 1.5px solid #334155 !important;
+            border-radius: 10px !important;
+            padding: 11px 14px !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            line-height: 1.5 !important;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .buyer-control::placeholder {
+            color: #64748B !important;
+            opacity: 1;
+        }
+        .buyer-control:hover:not([readonly]) {
+            border-color: #475569 !important;
+        }
+        .buyer-control:focus:not([readonly]) {
+            background: #0B1220 !important;
+            border-color: #22C55E !important;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.20) !important;
+        }
+        .buyer-control[readonly] {
+            background: #1E293B !important;
+            border-color: #334155 !important;
+            color: #CBD5E1 !important;
+            cursor: not-allowed;
+        }
+        textarea.buyer-control {
+            min-height: 84px;
+            resize: vertical;
+        }
+        .buyer-control:-webkit-autofill,
+        .buyer-control:-webkit-autofill:hover,
+        .buyer-control:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #0F172A inset !important;
+            -webkit-text-fill-color: #F8FAFC !important;
+            caret-color: #F8FAFC;
+        }
+        .buyer-field-hint {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: #94A3B8;
+            margin-top: 1px;
+        }
+
+        /* Scoped styling khusus Jadwal Pengambilan di Outlet: netral, kontras tinggi, dropdown terbaca jelas */
+        .schedule-card .section-header {
+            color: #F8FAFC !important;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        }
+        .schedule-card .section-header .web-icon {
+            color: #4ADE80;
+            flex-shrink: 0;
+        }
+        .schedule-card .schedule-box {
+            background: #0F172A !important;
+            border: 1.5px solid #334155 !important;
+            border-radius: 10px !important;
+            overflow: hidden;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .schedule-card .schedule-box:hover {
+            border-color: #475569 !important;
+        }
+        .schedule-card .schedule-box:focus-within {
+            border-color: #22C55E !important;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.20) !important;
+        }
+        .schedule-card .schedule-date {
+            background: #0F172A !important;
+            border-bottom: 1px solid #334155 !important;
+            padding: 11px 14px !important;
+            transition: background-color 0.2s ease;
+        }
+        .schedule-card .schedule-time {
+            background: #0F172A !important;
+            padding: 11px 14px !important;
+            transition: background-color 0.2s ease;
+        }
+        .schedule-card .schedule-date:focus-within,
+        .schedule-card .schedule-time:focus-within {
+            background: #0B1220 !important;
+        }
+        .schedule-card .schedule-date input[type="date"] {
+            color: #F8FAFC !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            color-scheme: dark;
+            cursor: pointer;
+        }
+        .schedule-card .schedule-date input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.85;
+            transition: opacity 0.15s ease;
+        }
+        .schedule-card .schedule-date input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+        .schedule-card .schedule-time select {
+            color: #F8FAFC !important;
+            background: transparent !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            color-scheme: dark;
+            cursor: pointer;
+        }
+        .schedule-card .schedule-time select option,
+        .schedule-card .schedule-time select optgroup {
+            background-color: #0F172A !important;
+            color: #F8FAFC !important;
+            font-weight: 500;
+        }
+        .schedule-card .schedule-time select option:checked {
+            background-color: #1E293B !important;
+            color: #4ADE80 !important;
+        }
+    </style>
 </head>
 <body>
 
@@ -94,7 +285,7 @@
                 </div>
 
                 <!-- Schedule -->
-                <div class="section-card">
+                <div class="section-card schedule-card">
                     <div class="section-header">
                         <svg class="web-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"></circle>
@@ -104,67 +295,69 @@
                     </div>
                     <div class="schedule-box">
                         <div class="schedule-date">
-                            <input type="date" name="tanggal_ambil" value="{{ date('Y-m-d') }}" min="{{ date('Y-m-d') }}" required>
-                            <svg class="web-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                            </svg>
+                            <input type="date" name="tanggal_ambil" value="{{ old('tanggal_ambil', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}" required aria-label="Tanggal pengambilan">
                         </div>
                         <div class="schedule-time">
-                            <select name="jam_ambil" required>
-                                <option value="15.30-16.00 WIB">15.30 - 16.00 WIB</option>
-                                <option value="10.00-11.00 WIB">10.00 - 11.00 WIB</option>
-                                <option value="11.00-12.00 WIB">11.00 - 12.00 WIB</option>
-                                <option value="13.00-14.00 WIB">13.00 - 14.00 WIB</option>
-                                <option value="14.00-15.00 WIB">14.00 - 15.00 WIB</option>
-                                <option value="16.00-17.00 WIB">16.00 - 17.00 WIB</option>
-                                <option value="17.00-18.00 WIB">17.00 - 18.00 WIB</option>
-                                <option value="18.30-19.30 WIB">18.30 - 19.30 WIB</option>
+                            <select name="jam_ambil" required aria-label="Jam pengambilan">
+                                @php $jamTerpilih = old('jam_ambil', '15.30-16.00 WIB'); @endphp
+                                <option value="15.30-16.00 WIB" @selected($jamTerpilih === '15.30-16.00 WIB')>15.30 - 16.00 WIB</option>
+                                <option value="10.00-11.00 WIB" @selected($jamTerpilih === '10.00-11.00 WIB')>10.00 - 11.00 WIB</option>
+                                <option value="11.00-12.00 WIB" @selected($jamTerpilih === '11.00-12.00 WIB')>11.00 - 12.00 WIB</option>
+                                <option value="13.00-14.00 WIB" @selected($jamTerpilih === '13.00-14.00 WIB')>13.00 - 14.00 WIB</option>
+                                <option value="14.00-15.00 WIB" @selected($jamTerpilih === '14.00-15.00 WIB')>14.00 - 15.00 WIB</option>
+                                <option value="16.00-17.00 WIB" @selected($jamTerpilih === '16.00-17.00 WIB')>16.00 - 17.00 WIB</option>
+                                <option value="17.00-18.00 WIB" @selected($jamTerpilih === '17.00-18.00 WIB')>17.00 - 18.00 WIB</option>
+                                <option value="18.30-19.30 WIB" @selected($jamTerpilih === '18.30-19.30 WIB')>18.30 - 19.30 WIB</option>
                             </select>
                         </div>
                     </div>
                 </div>
 
                 <!-- Buyer Details -->
-                <div class="section-card">
+                <div class="section-card buyer-details-card">
                     <div class="section-header">
                         <svg class="web-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                         </svg>
-                        Data Pemesan & Catatan
+                        Data Pemesan &amp; Catatan
                     </div>
                     @if($pelanggan)
-                        <div style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;padding:10px 12px;border-radius:12px;font-size:12px;font-weight:700;margin-bottom:14px;">
-                            Login sebagai {{ $pelanggan->nama }} ({{ $pelanggan->telepon }}). Pesanan akan tersimpan ke akunmu.
+                        <div class="buyer-alert buyer-alert--logged">
+                            Login sebagai <strong>{{ $pelanggan->nama }}</strong> ({{ $pelanggan->telepon }}). Pesanan akan tersimpan ke akunmu.
                         </div>
-                        <div class="input-pill">
-                            <label>NAMA ANDA</label>
-                            <input type="text" value="{{ $pelanggan->nama }}" readonly style="background:#f1f5f9;cursor:not-allowed;">
+                        <div class="buyer-field">
+                            <label class="buyer-label" for="checkoutNamaPelanggan">Nama Anda</label>
+                            <input id="checkoutNamaPelanggan" class="buyer-control" type="text" value="{{ $pelanggan->nama }}" readonly>
                         </div>
-                        <div class="input-pill">
-                            <label>NOMOR WHATSAPP</label>
-                            <input type="text" value="{{ $pelanggan->telepon }}" readonly style="background:#f1f5f9;cursor:not-allowed;">
-                            <div style="font-size:11px;color:#64748b;font-weight:700;margin-top:6px;">Nomor HP mengikuti akun login.</div>
+                        <div class="buyer-field">
+                            <label class="buyer-label" for="checkoutWaPelanggan">Nomor WhatsApp</label>
+                            <input id="checkoutWaPelanggan" class="buyer-control" type="text" value="{{ $pelanggan->telepon }}" readonly>
+                            <div class="buyer-field-hint">Nomor HP mengikuti akun login.</div>
                         </div>
                     @else
-                        <div style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:10px 12px;border-radius:12px;font-size:12px;font-weight:700;margin-bottom:14px;">
-                            Bisa pesan tanpa login. Pesanan akan tersimpan di perangkat ini. <a href="{{ route('pelanggan.login') }}" style="color:#166534;text-decoration:underline;">Login</a> jika ingin riwayat tersimpan ke akun.
+                        <div class="buyer-alert buyer-alert--guest">
+                            Bisa pesan tanpa login. Pesanan akan tersimpan di perangkat ini. <a href="{{ route('pelanggan.login') }}">Login</a> jika ingin riwayat tersimpan ke akun.
                         </div>
-                        <div class="input-pill">
-                            <label>NAMA ANDA</label>
-                            <input type="text" name="nama_pembeli" value="{{ old('nama_pembeli') }}" placeholder="Masukkan nama pemesan..." required>
+                        <div class="buyer-field">
+                            <label class="buyer-label" for="checkoutNamaPembeli">
+                                <span>Nama Anda <span class="is-required" aria-hidden="true">*</span></span>
+                            </label>
+                            <input id="checkoutNamaPembeli" class="buyer-control" type="text" name="nama_pembeli" value="{{ old('nama_pembeli') }}" placeholder="Masukkan nama pemesan..." maxlength="100" autocomplete="name" required>
                         </div>
-                        <div class="input-pill">
-                            <label>NOMOR WHATSAPP</label>
-                            <input type="text" name="telepon_pembeli" value="{{ old('telepon_pembeli') }}" placeholder="Contoh: 085888333445" required inputmode="numeric">
+                        <div class="buyer-field">
+                            <label class="buyer-label" for="checkoutWaPembeli">
+                                <span>Nomor WhatsApp <span class="is-required" aria-hidden="true">*</span></span>
+                            </label>
+                            <input id="checkoutWaPembeli" class="buyer-control" type="text" name="telepon_pembeli" value="{{ old('telepon_pembeli') }}" placeholder="Contoh: 085888333445" maxlength="20" inputmode="numeric" autocomplete="tel" required>
                         </div>
                     @endif
-                    <div class="input-pill">
-                        <label>CATATAN (OPSIONAL)</label>
-                        <textarea name="catatan" rows="2" placeholder="Contoh: Es sedikit, jangan terlalu manis..."></textarea>
+                    <div class="buyer-field">
+                        <label class="buyer-label" for="checkoutCatatan">
+                            <span>Catatan</span>
+                            <span class="is-optional">Opsional</span>
+                        </label>
+                        <textarea id="checkoutCatatan" class="buyer-control" name="catatan" rows="3" placeholder="Contoh: Es sedikit, jangan terlalu manis...">{{ old('catatan') }}</textarea>
                     </div>
                 </div>
             </div>

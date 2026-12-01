@@ -8,7 +8,10 @@
      data-biaya-mix="{{ $biayaMix }}"
      data-harga-target="{{ $hargaTarget }}"
      onclick="event.stopPropagation();">
-    <span class="mix-buah-title">Pilih buah (2–3)</span>
+    <div class="mix-buah-header">
+        <span class="mix-buah-title">Pilih buah (2–3)</span>
+        <span class="mix-buah-status" aria-live="polite">Dipilih: 0/3</span>
+    </div>
 
     @if($buahList->isEmpty())
         <p class="mix-buah-kosong">Buah untuk pilihan ini belum disiapkan di panel admin.</p>
@@ -21,13 +24,16 @@
                            name="buah_ids[]"
                            value="{{ $buah['id'] }}"
                            data-harga="{{ $buah['harga'] }}"
-                           data-nama="{{ $buah['nama'] }}">
+                           data-nama="{{ $buah['nama'] }}"
+                           data-stok="{{ $buah['stok'] }}">
                     <span>{{ $buah['nama'] }}</span>
                     <span class="mix-buah-harga">{{ $buah['harga_format'] }}</span>
                 </label>
             @endforeach
         </div>
     @endif
+
+    <div class="mix-buah-error" role="alert" hidden></div>
 
     <span class="mix-buah-hint">
         <span class="mix-buah-aturan-harga">{{ $aturanHarga }}</span><br>

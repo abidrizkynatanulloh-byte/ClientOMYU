@@ -1565,10 +1565,21 @@ h1, h2, h3, h4 {
 .lacak-detail,
 .lacak-info-item,
 .lacak-items-box,
+.lacak-note,
 .ulasan-box,
 .ulasan-form textarea {
   background: rgba(36, 107, 54, 0.55) !important;
   border-color: var(--wd-line) !important;
+}
+
+.lacak-note {
+  color: #F3F0DF !important;
+  font-weight: 500;
+}
+
+.lacak-note strong {
+  color: #FFFFFF !important;
+  font-weight: 700;
 }
 
 .product-modal-overlay {

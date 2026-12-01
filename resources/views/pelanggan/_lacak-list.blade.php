@@ -93,11 +93,10 @@
                                                 @endif
                                             </div>
                                             <div class="ulasan-bintang" role="radiogroup" aria-label="Pilih bintang untuk {{ $namaMenu }}">
-                                                @for($bintang = 1; $bintang <= 5; $bintang++)
-                                                    <label class="ulasan-bintang-pilih">
-                                                        <input type="radio" name="bintang" value="{{ $bintang }}" aria-label="{{ $bintang }} bintang" @checked($ulasanMenu?->bintang === $bintang) required>
-                                                        <span>&#9733;</span>
-                                                    </label>
+                                                @for($bintang = 5; $bintang >= 1; $bintang--)
+                                                    @php $starId = 'ulasan-' . $pesanan->id . '-' . $produkId . '-' . $bintang; @endphp
+                                                    <input type="radio" id="{{ $starId }}" name="bintang" value="{{ $bintang }}" aria-label="{{ $bintang }} bintang" @checked((int) ($ulasanMenu?->bintang ?? 0) === $bintang) required>
+                                                    <label class="ulasan-bintang-pilih" for="{{ $starId }}" title="{{ $bintang }} bintang"><span>&#9733;</span></label>
                                                 @endfor
                                             </div>
                                             <textarea name="komentar" maxlength="500" placeholder="Komentar (opsional)">{{ old('komentar', $ulasanMenu?->komentar ?? '') }}</textarea>

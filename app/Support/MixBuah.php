@@ -88,7 +88,7 @@ class MixBuah
         $detail = [];
 
         foreach ($ids as $id) {
-            if (! $daftarBuah->has($id) || $id === (int) $menuMix->id) {
+            if (! $daftarBuah->has($id)) {
                 throw ValidationException::withMessages([
                     'buah_ids' => 'Salah satu buah yang dipilih tidak tersedia untuk mix.',
                 ]);

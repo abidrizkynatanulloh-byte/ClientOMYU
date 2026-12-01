@@ -124,6 +124,19 @@ window.resetPemilihBuahMix = function(picker, hargaFormat) {
   picker.querySelectorAll('.mix-buah-checkbox').forEach((kotak) => { kotak.checked = false; });
   delete picker.dataset.hargaAwal;
 
+  const statusEl = picker.querySelector('.mix-buah-status');
+  if (statusEl) {
+    const maxBuah = Number(picker.dataset.maxBuah || 3);
+    statusEl.textContent = `Dipilih: 0/${maxBuah}`;
+    statusEl.classList.remove('is-valid');
+  }
+
+  const errorEl = picker.querySelector('.mix-buah-error');
+  if (errorEl) {
+    errorEl.textContent = '';
+    errorEl.hidden = true;
+  }
+
   if (!hargaFormat) return;
 
   const selector = picker.dataset.hargaTarget || '';
@@ -153,6 +166,11 @@ window.terapkanModePesan = function(input) {
   if (!form) return;
 
   const mode = input.value;
+  form.querySelectorAll('.mode-pesan-option').forEach((label) => {
+    const radio = label.querySelector('input[name="mode_pesan"]');
+    label.classList.toggle('is-selected', Boolean(radio && radio.checked));
+  });
+
   const wadahPicker = form.querySelector('.tempat-picker-mix');
   const picker = form.querySelector('.mix-buah-picker');
 
@@ -163,23 +181,54 @@ window.terapkanModePesan = function(input) {
   window.resetPemilihBuahMix(picker, hargaDasarForm(form));
 };
 
+function tampilkanGalatMix(picker, pesan) {
+  const errorEl = picker?.querySelector('.mix-buah-error');
+  if (errorEl) {
+    errorEl.textContent = pesan;
+    errorEl.hidden = false;
+    picker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+
+  window.alert(pesan);
+}
+
 window.validasiFormPesan = function(form) {
   const mode = form?.querySelector('input[name="mode_pesan"]:checked')?.value || 'reguler';
   if (mode !== 'mix') return true;
 
   const picker = form.querySelector('.mix-buah-picker');
   if (!picker || picker.closest('.tempat-picker-mix')?.hidden) {
-    window.alert('Pilih buah yang tersedia untuk menu mix.');
+    tampilkanGalatMix(picker, 'Pilih buah yang tersedia untuk menu mix.');
     return false;
   }
 
-  const jumlahBuah = picker.querySelectorAll('.mix-buah-checkbox:checked').length;
+  const terpilih = Array.from(picker.querySelectorAll('.mix-buah-checkbox:checked'));
+  const jumlahBuah = terpilih.length;
   const minBuah = Number(picker.dataset.minBuah || 2);
   const maxBuah = Number(picker.dataset.maxBuah || 3);
 
   if (jumlahBuah < minBuah || jumlahBuah > maxBuah) {
-    window.alert('Pilih 2 sampai 3 buah yang berbeda untuk menu mix.');
+    tampilkanGalatMix(picker, 'Pilih 2 sampai 3 buah yang berbeda untuk menu mix.');
     return false;
+  }
+
+  const qty = Math.max(1, parseInt(form.querySelector('[name="qty"]')?.value || '1', 10) || 1);
+  const buahKurangStok = terpilih.find((kotak) => {
+    const stokBuah = Number(kotak.dataset.stok || 0);
+    return kotak.hasAttribute('data-stok') && stokBuah < qty;
+  });
+
+  if (buahKurangStok) {
+    const namaBuah = buahKurangStok.dataset.nama || 'buah terpilih';
+    tampilkanGalatMix(picker, `Stok ${namaBuah} tidak mencukupi untuk ${qty} cup.`);
+    return false;
+  }
+
+  const errorEl = picker.querySelector('.mix-buah-error');
+  if (errorEl) {
+    errorEl.textContent = '';
+    errorEl.hidden = true;
   }
 
   return true;
@@ -304,7 +353,7 @@ window.tambahKeranjangAnimasi = async function(btn, event) {
 
     const qty = parseInt(formData.get('qty') || '1', 10);
 
-    await fetch(form.action, {
+    const res = await fetch(form.action, {
       method: 'POST',
       body: formData,
       headers: {
@@ -312,6 +361,10 @@ window.tambahKeranjangAnimasi = async function(btn, event) {
         'Accept': 'text/html,application/xhtml+xml,application/xml'
       }
     });
+
+    if (!res.ok) {
+      throw new Error('HTTP ' + res.status);
+    }
 
     // 4. Update cart badges instantly
     updateAllCartBadges(qty);
@@ -321,12 +374,17 @@ window.tambahKeranjangAnimasi = async function(btn, event) {
     btn.classList.add('is-success');
     btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> Ditambahkan`;
 
-    // 6. Reset button after 1.8s
+    const diDalamModal = Boolean(btn.closest('#productModal'));
+
+    // 6. Reset button after 1.8s (atau tutup modal setelah konfirmasi singkat)
     setTimeout(() => {
       btn.classList.remove('is-success');
       btn.innerHTML = originalHtml;
       if (overlayBtn) overlayBtn.classList.remove('active-state');
-    }, 1800);
+      if (diDalamModal && typeof window.tutupPopupMenu === 'function') {
+        window.tutupPopupMenu();
+      }
+    }, diDalamModal ? 750 : 1800);
 
   } catch (err) {
     console.error('Gagal menambahkan ke keranjang:', err);
