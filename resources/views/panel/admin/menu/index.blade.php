@@ -26,6 +26,15 @@
 @section('content')
 <div class="space-y-6">
 
+    <!-- Tombol Tambah Menu (Mobile) -->
+    <div class="sm:hidden">
+        <a href="{{ route('panel.admin.menu.create') }}"
+           class="btn-press w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-brand-400 hover:bg-brand-500 text-brand-950 font-extrabold text-sm shadow-xs">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Menu Baru</span>
+        </a>
+    </div>
+
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div class="glass-card hover-lift rounded-3xl p-5 flex items-center gap-4 anim-fade-up delay-1">
             <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-lg shrink-0">
@@ -138,7 +147,12 @@
                                         </div>
                                     @endif
                                     <div>
-                                        <span class="font-extrabold text-slate-900 block">{{ $p->nama }}</span>
+                                        <span class="font-extrabold text-slate-900 block">
+                                            {{ $p->nama }}
+                                            @if($p->mix_dinamis)
+                                                <span class="inline-flex items-center align-middle ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800 border border-brand-200">Mix</span>
+                                            @endif
+                                        </span>
                                         <span class="text-[10px] text-slate-400 block">{{ $p->deskripsi ? \Illuminate\Support\Str::limit($p->deskripsi, 48) : 'Tanpa deskripsi' }}</span>
                                     </div>
                                 </div>
@@ -187,6 +201,11 @@
                                 </div>
                                 <p class="text-sm font-bold text-slate-700">Belum Ada Menu</p>
                                 <p class="text-xs text-slate-400 mt-1">Tambahkan menu baru lewat tombol "Tambah Menu Baru".</p>
+                                <a href="{{ route('panel.admin.menu.create') }}"
+                                   class="btn-press inline-flex items-center justify-center gap-2 mt-4 px-4 py-2 rounded-xl bg-brand-400 hover:bg-brand-500 text-brand-950 font-extrabold text-xs shadow-xs">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Tambah Menu Baru</span>
+                                </a>
                             </td>
                         </tr>
                     @endforelse

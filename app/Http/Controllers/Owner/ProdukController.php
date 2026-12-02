@@ -94,6 +94,7 @@ class ProdukController extends Controller
                 'berat_gram' => $data['berat_gram'] ?? null,
                 'gambar' => $gambar,
                 'aktif' => $request->boolean('aktif', true),
+                'mix_dinamis' => $request->boolean('mix_dinamis'),
                 'dibuat_oleh' => auth()->id(),
                 'diubah_oleh' => auth()->id(),
             ]);
@@ -168,6 +169,7 @@ class ProdukController extends Controller
                 'berat_gram' => $data['berat_gram'] ?? null,
                 'gambar' => $gambar,
                 'aktif' => $request->boolean('aktif'),
+                'mix_dinamis' => $request->boolean('mix_dinamis'),
                 'diubah_oleh' => auth()->id(),
             ]);
 
@@ -218,6 +220,7 @@ class ProdukController extends Controller
             'berat_gram' => ['nullable', 'integer', 'min:0'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'aktif' => ['nullable', 'boolean'],
+            'mix_dinamis' => ['nullable', 'boolean'],
             'resep_bahan' => ['required', 'array', 'min:1'],
             'resep_bahan.*.bahan_id' => ['required', 'integer', 'exists:bahan,id'],
             'resep_bahan.*.takaran' => ['required', 'numeric', 'min:0.001', 'max:100000'],

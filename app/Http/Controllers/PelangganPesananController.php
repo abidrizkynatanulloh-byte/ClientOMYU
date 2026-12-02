@@ -172,13 +172,19 @@ class PelangganPesananController extends Controller
             ? $modePesan
             : ($request->filled('buah_ids') ? 'mix' : 'reguler');
 
+        $menuMix = (bool) $produk->mix_dinamis;
+
+        if (! $menuMix && ($modePesan === 'mix' || $request->filled('buah_ids'))) {
+            return back()->with('galat', 'Menu ini tidak bisa dipesan versi mix. Pilih menu Mix Buah untuk campuran buah.');
+        }
+
         $detailMix = null;
         $namaVarian = $varian?->nama ?? 'Reguler';
         $catatan = trim((string) $request->input('catatan', '')) ?: '-';
         $cartKey = $produk->id.'_'.($varian?->id ?? '0');
 
-        if ($modePesan === 'mix') {
-            $pilihanMix = $this->mixBuah->susun($produk, $request->input('buah_ids'), $varian);
+        if ($menuMix) {
+            $pilihanMix = $this->mixBuah->susun($produk, $request->input('buah_ids'));
 
             foreach ($pilihanMix['detail'] as $buah) {
                 if ($buah['stok'] < $request->qty) {

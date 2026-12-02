@@ -4,7 +4,6 @@ namespace App\Support;
 
 use App\Models\Produk;
 use App\Models\Resep;
-use App\Models\VarianProduk;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -17,8 +16,8 @@ class MixBuah
     private const MAX_BUAH = 3;
 
     /**
-     * Semua menu aktif yang resepnya memakai bahan berjenis buah otomatis
-     * menjadi pilihan buah saat pelanggan memesan versi mix.
+     * Menu aktif (bukan Menu Mix) yang resepnya memakai bahan berjenis buah
+     * menjadi pilihan buah saat pelanggan memesan dari Menu Mix.
      *
      * @return Collection<int, array{id: int, nama: string, harga: int, harga_format: string, stok: int, resep_id: int}>
      */
@@ -29,6 +28,7 @@ class MixBuah
             'varian.resepAktif.bahanList',
         ])
             ->where('aktif', 1)
+            ->where('mix_dinamis', false)
             ->whereHas(
                 'varian.resepAktif.bahanList',
                 fn ($query) => $query->where('bahan.jenis', 'buah')
@@ -66,8 +66,14 @@ class MixBuah
      *
      * @return array{ids: array<int, int>, detail: array<int, array{produk_id: int, nama: string, harga: int, resep_id: int, stok: int}>, harga: int, nama_varian: string, catatan: string}
      */
-    public function susun(Produk $menuMix, mixed $buahIds, ?VarianProduk $varian = null): array
+    public function susun(Produk $menuMix, mixed $buahIds): array
     {
+        if (! $menuMix->mix_dinamis) {
+            throw ValidationException::withMessages([
+                'buah_ids' => 'Menu ini tidak bisa dipesan versi mix. Gunakan menu Mix Buah untuk campuran buah.',
+            ]);
+        }
+
         $ids = collect(is_array($buahIds) ? $buahIds : [])
             ->map(fn ($id): ?int => is_numeric($id) ? (int) $id : null)
             ->filter(fn (?int $id): bool => $id !== null && $id > 0)
@@ -109,7 +115,7 @@ class MixBuah
             'ids' => $ids,
             'detail' => $detail,
             'harga' => max(array_column($detail, 'harga')) + self::BIAYA_TAMBAHAN,
-            'nama_varian' => $varian?->nama ?: 'Mix',
+            'nama_varian' => 'Mix',
             'catatan' => 'Mix: '.collect($detail)->pluck('nama')->implode(' + '),
         ];
     }

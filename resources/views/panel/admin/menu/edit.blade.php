@@ -200,12 +200,23 @@
                 Tampilkan menu ini di katalog pelanggan
             </label>
 
-            <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-1.5">
+            <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
                 <p class="text-xs font-extrabold text-slate-900">
-                    <i class="fa-solid fa-blender mr-1 text-brand-600"></i> Mix Buah
+                    <i class="fa-solid fa-blender mr-1 text-brand-600"></i> Menu Mix Buah
                 </p>
+                <label class="flex items-start gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input type="hidden" name="mix_dinamis" value="0">
+                    <input type="checkbox" name="mix_dinamis" value="1" {{ old('mix_dinamis', $produk->mix_dinamis) ? 'checked' : '' }}
+                           class="mt-0.5 w-4 h-4 rounded border-slate-300 text-brand-500 focus:ring-brand-400">
+                    <span>
+                        <span class="block">Jadikan menu ini sebagai Menu Mix Buah</span>
+                        <span class="block text-[11px] font-medium text-slate-500 mt-0.5 leading-relaxed">
+                            Pelanggan memilih 2–3 buah saat memesan menu ini.
+                        </span>
+                    </span>
+                </label>
                 <p class="text-[11px] font-medium text-slate-500 leading-relaxed">
-                    Semua menu otomatis bisa dipesan reguler atau mix. Menu yang resepnya memakai bahan berjenis buah dan stoknya masih tersedia akan muncul sebagai pilihan buah tanpa perlu ditandai lagi.
+                    Menu lain hanya bisa dipesan sesuai buahnya sendiri (reguler). Pilihan buah diambil dari menu aktif yang resepnya memakai bahan berjenis buah dan stoknya tersedia.
                 </p>
                 <p class="text-[11px] font-medium text-slate-400 leading-relaxed">
                     Takaran buah di resep adalah 1 cup penuh (misal 90 gr). Saat mix 2 buah jadi 45 gr + 45 gr; 3 buah jadi 30 gr per buah. Harga mix = buah termahal + Rp3.000.

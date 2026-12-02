@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PenjualanController extends Controller
 {
     public function index(Request $request)
     {
         // 1. Query dasar dengan eager loading agar efisien (tidak query berulang)
-        $query = Pesanan::with(['penangan', 'itemPesanan'])->latest();
+        $query = Pesanan::with(['penangan', 'itemPesanan', 'pembayaran'])->latest();
 
         // 2. Terapkan Filter jika dipilih oleh Owner
         if ($request->filled('status')) {
@@ -86,6 +87,16 @@ class PenjualanController extends Controller
         // Cari pesanan berdasarkan ID lengkap dengan relasi item dan staf kasirnya
         $pesanan = Pesanan::with(['itemPesanan', 'penangan', 'pembayaran'])->findOrFail($id);
 
-        return view('panel.admin.penjualan.detail', compact('pesanan'));
+        // Ambil pembayaran terbaru yang memiliki bukti transfer/pembayaran
+        $pembayaranBukti = $pesanan->pembayaran
+            ->filter(fn ($bayar) => filled($bayar->bukti_path))
+            ->sortByDesc('created_at')
+            ->first();
+
+        $buktiPembayaranUrl = filled($pembayaranBukti?->bukti_path)
+            ? Storage::disk('public')->url($pembayaranBukti->bukti_path)
+            : null;
+
+        return view('panel.admin.penjualan.detail', compact('pesanan', 'buktiPembayaranUrl'));
     }
 }

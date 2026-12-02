@@ -125,6 +125,41 @@
 
     </div>
 
+    <!-- Bukti Pembayaran -->
+    <div class="glass-card rounded-3xl p-6 border border-slate-100 shadow-soft space-y-4 anim-fade-up delay-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-receipt"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold text-slate-900">Bukti Transfer</h3>
+                <p class="text-xs text-slate-400">Bukti pembayaran yang diunggah pembeli</p>
+            </div>
+        </div>
+
+        @if($buktiPembayaranUrl)
+            <a href="{{ $buktiPembayaranUrl }}" target="_blank" rel="noopener" class="block group">
+                <img src="{{ $buktiPembayaranUrl }}" alt="Bukti pembayaran #{{ $pesanan->kode_pesanan }}"
+                     class="w-full max-h-96 object-contain rounded-2xl border border-slate-200 bg-slate-50 group-hover:border-brand-300 transition-colors">
+            </a>
+            <a href="{{ $buktiPembayaranUrl }}" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-800 hover:text-brand-900 underline">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>
+                <span>Buka gambar ukuran penuh</span>
+            </a>
+        @elseif(in_array(strtolower($pesanan->metode_bayar ?? ''), ['transfer', 'qris'], true))
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">
+                <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>
+                Bukti pembayaran belum diunggah pembeli.
+            </div>
+        @else
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-500 font-medium">
+                <i class="fa-solid fa-money-bill-wave mr-1.5"></i>
+                Pembayaran tunai tidak memerlukan bukti transfer.
+            </div>
+        @endif
+    </div>
+
     <!-- Items Pesanan Receipt Card -->
     <div class="glass-card rounded-3xl border border-slate-100 shadow-soft overflow-hidden anim-fade-up delay-4">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between">

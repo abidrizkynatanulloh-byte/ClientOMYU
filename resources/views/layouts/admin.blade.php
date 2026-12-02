@@ -397,7 +397,7 @@
 
             <!-- 3. Lainnya (Di Tengah) -->
             @php
-                $isMoreActive = request()->routeIs('panel.admin.resep.*') || request()->routeIs('panel.admin.bahan.*') || request()->routeIs('panel.admin.karyawan.*');
+                $isMoreActive = request()->routeIs('panel.admin.menu.*') || request()->routeIs('panel.admin.resep.*') || request()->routeIs('panel.admin.bahan.*') || request()->routeIs('panel.admin.karyawan.*');
             @endphp
             <button type="button"
                     @click="moreMenuOpen = !moreMenuOpen"
@@ -476,6 +476,22 @@
 
             <!-- Menu List -->
             <div class="py-3 space-y-2">
+                <!-- Daftar Menu -->
+                <a href="{{ route('panel.admin.menu.index') }}"
+                   class="flex items-center gap-3.5 p-3 rounded-2xl transition-all {{ request()->routeIs('panel.admin.menu.*') ? 'bg-brand-400 text-brand-950 font-bold shadow-md' : 'bg-brand-950/60 hover:bg-brand-950 text-white border border-brand-800/80' }}">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ request()->routeIs('panel.admin.menu.*') ? 'bg-brand-950/20 text-brand-950' : 'bg-white/10 text-brand-300' }}">
+                        <i class="fa-solid fa-glass-water text-lg"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold">Daftar Menu</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md font-bold {{ request()->routeIs('panel.admin.menu.*') ? 'bg-brand-950/20 text-brand-950' : 'bg-white/10 text-brand-300' }}">O-03A</span>
+                        </div>
+                        <p class="text-xs {{ request()->routeIs('panel.admin.menu.*') ? 'text-brand-950/80' : 'text-slate-400' }} truncate">Kelola menu jualan, harga & ketersediaan</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs {{ request()->routeIs('panel.admin.menu.*') ? 'text-brand-950' : 'text-white/40' }}"></i>
+                </a>
+
                 <!-- Resep, HPP & Margin -->
                 <a href="{{ route('panel.admin.resep.index') }}"
                    class="flex items-center gap-3.5 p-3 rounded-2xl transition-all {{ request()->routeIs('panel.admin.resep.*') ? 'bg-brand-400 text-brand-950 font-bold shadow-md' : 'bg-brand-950/60 hover:bg-brand-950 text-white border border-brand-800/80' }}">

@@ -39,7 +39,7 @@ class MixBuahDinamisTest extends TestCase
         [$timun] = $this->menu($namaTimun, $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000);
         $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Nanas '.Str::random(4), 'buah', 5000, 10), 7000);
         [$jambu] = $this->menu($namaJambu, $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10), 8000);
-        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000, 50, true);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
@@ -56,7 +56,7 @@ class MixBuahDinamisTest extends TestCase
 
         $this->assertArrayHasKey($kunci, $keranjang);
         $this->assertSame(11000, (int) $keranjang[$kunci]['harga']);
-        $this->assertSame('Reguler', $keranjang[$kunci]['nama_varian']);
+        $this->assertSame('Mix', $keranjang[$kunci]['nama_varian']);
         $this->assertSame(
             [$namaJambu, $namaTimun],
             collect($keranjang[$kunci]['detail_mix'])->pluck('nama')->sort()->values()->all()
@@ -115,7 +115,7 @@ class MixBuahDinamisTest extends TestCase
         [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000);
         $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000);
         [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000);
-        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1, true);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
@@ -161,7 +161,7 @@ class MixBuahDinamisTest extends TestCase
         [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000, 90);
         [$nanas] = $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000, 90);
         [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000, 90);
-        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1, true);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
@@ -202,7 +202,7 @@ class MixBuahDinamisTest extends TestCase
 
         [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000, 90);
         [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000, 90);
-        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1, true);
         $this->varianReguler($menu)->resepAktif->bahanList()->attach($bahanBuahDasar->id, ['takaran' => 90]);
 
         $this->actingAs($pelanggan, 'pelanggan')
@@ -245,7 +245,7 @@ class MixBuahDinamisTest extends TestCase
         [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000);
         $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000);
         [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000);
-        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1, true);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
@@ -290,7 +290,7 @@ class MixBuahDinamisTest extends TestCase
         [$timun] = $this->menu('Timun Mix '.Str::upper(Str::random(4)), $bahanTimun, 6000);
         $this->menu('Nanas Mix '.Str::upper(Str::random(4)), $bahanNanas, 7000);
         [$jambu] = $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $bahanJambu, 8000);
-        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $bahanCup, 9000, 1, true);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
@@ -339,7 +339,7 @@ class MixBuahDinamisTest extends TestCase
             $buahIds[] = $buah->id;
         }
 
-        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000, 1);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000, 1, true);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
@@ -363,7 +363,7 @@ class MixBuahDinamisTest extends TestCase
 
         [$timun] = $this->menu($namaTimun, $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000);
         [$wortel] = $this->menu($namaWortel, $this->bahan('Bahan Wortel '.Str::random(4), 'buah', 5000, 10), 6000);
-        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000, 1);
+        [$menu] = $this->menu('Menu Bisa Mix '.Str::upper(Str::random(4)), $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000, 1, true);
 
         $this->actingAs($pelanggan, 'pelanggan')
             ->post(route('pelanggan.keranjang.tambah'), [
@@ -386,20 +386,26 @@ class MixBuahDinamisTest extends TestCase
     }
 
     #[Test]
-    public function katalog_menampilkan_pilihan_reguler_dan_mix_pada_setiap_menu(): void
+    public function katalog_hanya_menampilkan_pemilih_buah_untuk_menu_mix(): void
     {
-        $this->menu('Timun Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000);
-        $this->menu('Jambu Mix '.Str::upper(Str::random(4)), $this->bahan('Bahan Jambu '.Str::random(4), 'buah', 5000, 10), 8000);
-        $this->menu('Menu Biasa '.Str::upper(Str::random(4)), $this->bahan('Cup Biasa '.Str::random(4), 'kemasan', 5000, 100), 9000, 1);
+        $namaBuah = 'Timun Mix '.Str::upper(Str::random(4));
+        $namaMenuMix = 'Menu Mix '.Str::upper(Str::random(4));
+        $namaMenuBiasa = 'Menu Biasa '.Str::upper(Str::random(4));
+
+        $this->menu($namaBuah, $this->bahan('Bahan Timun '.Str::random(4), 'buah', 5000, 10), 6000);
+        $this->menu($namaMenuMix, $this->bahan('Cup Mix '.Str::random(4), 'kemasan', 5000, 100), 9000, 1, true);
+        $this->menu($namaMenuBiasa, $this->bahan('Cup Biasa '.Str::random(4), 'kemasan', 5000, 100), 9000, 1);
 
         $this->get(route('pelanggan.katalog'))
             ->assertOk()
-            ->assertSee('Cara pesan', false)
-            ->assertSee('name="mode_pesan"', false)
-            ->assertSee('value="reguler"', false)
-            ->assertSee('Mix 2–3 buah', false)
+            ->assertSee('"mix_dinamis":true', false)
+            ->assertSee('"mix_dinamis":false', false)
+            ->assertDontSee('Cara pesan', false)
+            ->assertDontSee('Mix 2–3 buah', false)
             ->assertSee('Pilih buah (2–3)', false)
             ->assertSee('name="buah_ids[]"', false)
+            ->assertSee('data-nama="'.$namaBuah.'"', false)
+            ->assertDontSee('data-nama="'.$namaMenuMix.'"', false)
             ->assertSee('Harga = buah termahal + Rp 3.000', false);
     }
 
@@ -439,7 +445,7 @@ class MixBuahDinamisTest extends TestCase
     }
 
     #[Test]
-    public function admin_dapat_menyimpan_menu_biasa_yang_tetap_bisa_dipesan_dengan_mix(): void
+    public function admin_dapat_menyimpan_menu_biasa_sebagai_menu_reguler(): void
     {
         $bahan = $this->bahan('Cup Menu Biasa '.Str::random(4), 'kemasan', 5000, 100);
         $nama = 'Menu Biasa '.Str::upper(Str::random(6));
@@ -450,7 +456,7 @@ class MixBuahDinamisTest extends TestCase
 
         $produk = Produk::where('nama', $nama)->firstOrFail();
 
-        $this->assertSame(0, (int) $produk->mix_dinamis);
+        $this->assertFalse($produk->mix_dinamis);
         $this->assertDatabaseHas('varian_produk', [
             'produk_id' => $produk->id,
             'nama' => 'Reguler',
@@ -458,10 +464,59 @@ class MixBuahDinamisTest extends TestCase
         ]);
     }
 
+    #[Test]
+    public function admin_dapat_menandai_menu_sebagai_menu_mix(): void
+    {
+        $bahan = $this->bahan('Cup Menu Mix '.Str::random(4), 'kemasan', 5000, 100);
+        $nama = 'Menu Mix '.Str::upper(Str::random(6));
+        $payload = $this->payloadMenu($nama, $bahan);
+        $payload['mix_dinamis'] = 1;
+
+        $this->actingAs($this->admin())
+            ->post(route('panel.admin.menu.store'), $payload)
+            ->assertRedirect();
+
+        $produk = Produk::where('nama', $nama)->firstOrFail();
+
+        $this->assertTrue($produk->mix_dinamis);
+
+        $this->actingAs($this->admin())
+            ->get(route('panel.admin.menu.create'))
+            ->assertOk()
+            ->assertSee('name="mix_dinamis"', false)
+            ->assertSee('Jadikan menu ini sebagai Menu Mix Buah', false);
+
+        $this->get(route('panel.admin.menu.edit', $produk->id))
+            ->assertOk()
+            ->assertSee('name="mix_dinamis"', false)
+            ->assertSee('Jadikan menu ini sebagai Menu Mix Buah', false);
+    }
+
+    #[Test]
+    public function menu_reguler_menolak_pesanan_versi_mix(): void
+    {
+        $pelanggan = $this->pelanggan();
+        [$buahSatu] = $this->menu('Buah Satu '.Str::upper(Str::random(4)), $this->bahan('Bahan Buah Satu '.Str::random(4), 'buah', 5000, 10), 6000);
+        [$buahDua] = $this->menu('Buah Dua '.Str::upper(Str::random(4)), $this->bahan('Bahan Buah Dua '.Str::random(4), 'buah', 5000, 10), 7000);
+        [$menu] = $this->menu('Menu Reguler '.Str::upper(Str::random(4)), $this->bahan('Cup Reguler '.Str::random(4), 'kemasan', 5000, 100), 9000, 1);
+
+        $this->actingAs($pelanggan, 'pelanggan')
+            ->post(route('pelanggan.keranjang.tambah'), [
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
+                'buah_ids' => [$buahSatu->id, $buahDua->id],
+                'qty' => 1,
+            ])
+            ->assertSessionHas('galat');
+
+        $this->assertNull(session('keranjang'));
+    }
+
     /**
      * @return array{Produk, VarianProduk, Resep}
      */
-    private function menu(string $nama, Bahan $bahan, int $harga, float $takaran = 50): array
+    private function menu(string $nama, Bahan $bahan, int $harga, float $takaran = 50, bool $mixDinamis = false): array
     {
         $produk = Produk::create([
             'nama' => $nama,
@@ -473,7 +528,7 @@ class MixBuahDinamisTest extends TestCase
             'berat_gram' => 250,
             'gambar' => null,
             'aktif' => true,
-            'mix_dinamis' => false,
+            'mix_dinamis' => $mixDinamis,
             'dibuat_oleh' => $this->staf()->id,
             'diubah_oleh' => $this->staf()->id,
         ]);

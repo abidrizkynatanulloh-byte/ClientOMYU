@@ -147,40 +147,6 @@ window.resetPemilihBuahMix = function(picker, hargaFormat) {
   if (target) target.textContent = hargaFormat;
 };
 
-function hargaDasarForm(form) {
-  const card = form?.closest('.product-card');
-  const chipAktif = card?.querySelector('.variant-chip.active');
-
-  if (chipAktif) {
-    return chipAktif.getAttribute('data-harga-format') || '';
-  }
-
-  const varianSelect = form?.querySelector('[name="varian_id"]');
-  const opsi = varianSelect?.selectedOptions[0];
-
-  return opsi?.dataset.hargaFormat || '';
-}
-
-window.terapkanModePesan = function(input) {
-  const form = input?.closest('form');
-  if (!form) return;
-
-  const mode = input.value;
-  form.querySelectorAll('.mode-pesan-option').forEach((label) => {
-    const radio = label.querySelector('input[name="mode_pesan"]');
-    label.classList.toggle('is-selected', Boolean(radio && radio.checked));
-  });
-
-  const wadahPicker = form.querySelector('.tempat-picker-mix');
-  const picker = form.querySelector('.mix-buah-picker');
-
-  if (wadahPicker) {
-    wadahPicker.hidden = mode !== 'mix';
-  }
-
-  window.resetPemilihBuahMix(picker, hargaDasarForm(form));
-};
-
 function tampilkanGalatMix(picker, pesan) {
   const errorEl = picker?.querySelector('.mix-buah-error');
   if (errorEl) {
@@ -194,7 +160,8 @@ function tampilkanGalatMix(picker, pesan) {
 }
 
 window.validasiFormPesan = function(form) {
-  const mode = form?.querySelector('input[name="mode_pesan"]:checked')?.value || 'reguler';
+  const wadahPicker = form?.querySelector('.tempat-picker-mix');
+  const mode = wadahPicker && !wadahPicker.hidden ? 'mix' : 'reguler';
   if (mode !== 'mix') return true;
 
   const picker = form.querySelector('.mix-buah-picker');

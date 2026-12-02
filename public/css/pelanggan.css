@@ -1483,46 +1483,6 @@ input[type="radio"]:checked ~ .payment-card .radio-dot {
     color: #94a3b8;
 }
 
-.mode-pesan-container {
-    margin-bottom: 8px;
-}
-
-.mode-pesan-title {
-    display: block;
-    margin-bottom: 5px;
-    font-size: 10px;
-    font-weight: 800;
-    color: #64748b;
-}
-
-.mode-pesan-pilihan {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.mode-pesan-option {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 5px 8px;
-    border: 1px solid #d7e8c4;
-    border-radius: 999px;
-    background: #ffffff;
-    color: #183d12;
-    font-size: 10px;
-    font-weight: 800;
-    cursor: pointer;
-    user-select: none;
-}
-
-.mode-pesan-option input {
-    width: 12px;
-    height: 12px;
-    margin: 0;
-    accent-color: #4f8f2e;
-}
-
 .mix-buah-picker {
     margin-bottom: 8px;
 }

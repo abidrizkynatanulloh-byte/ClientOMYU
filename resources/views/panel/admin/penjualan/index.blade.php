@@ -175,9 +175,10 @@
     </div>
 
     <!-- Data Table Card -->
-    <div class="glass-card rounded-3xl border border-slate-100 shadow-soft overflow-hidden anim-fade-up delay-5"
-         x-data="{ detailOpen: false, selected: null, openDetail(data) { this.selected = data; this.detailOpen = true; }, closeDetail() { this.detailOpen = false; } }"
+    <div x-data="{ detailOpen: false, selected: null, openDetail(data) { this.selected = data; this.detailOpen = true; }, closeDetail() { this.detailOpen = false; } }"
          @keydown.escape.window="closeDetail()">
+
+    <div class="glass-card rounded-3xl border border-slate-100 shadow-soft overflow-hidden anim-fade-up delay-5">
         
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs sm:text-sm admin-table">
@@ -206,6 +207,14 @@
                             $statusIcon = $p->status_pesanan === 'selesai'
                                 ? 'fa-circle-check'
                                 : ($p->status_pesanan === 'dibatalkan' ? 'fa-circle-xmark' : 'fa-clock');
+
+                            $pembayaranBukti = $p->pembayaran
+                                ->filter(fn ($bayar) => filled($bayar->bukti_path))
+                                ->sortByDesc('created_at')
+                                ->first();
+                            $buktiUrl = filled($pembayaranBukti?->bukti_path)
+                                ? Storage::disk('public')->url($pembayaranBukti->bukti_path)
+                                : null;
                         @endphp
                         <tr class="hover:bg-brand-50/30 transition-colors">
                             <td class="py-3.5 px-5 font-extrabold text-slate-900 hidden md:table-cell">
@@ -259,6 +268,7 @@
                                             'status_class' => $statusClass,
                                             'status_icon' => $statusIcon,
                                             'kasir' => $p->penangan?->nama ?? '-',
+                                            'bukti_url' => $buktiUrl,
                                             'url' => route('panel.admin.penjualan.detail', $p->id),
                                         ]))"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-400 hover:text-brand-950 text-slate-700 text-xs font-bold transition-all">
@@ -288,6 +298,8 @@
                 {{ $daftarPesanan->links() }}
             </div>
         @endif
+
+    </div>
 
         <!-- Detail Pesanan Modal -->
         <div x-cloak x-show="detailOpen" class="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -360,6 +372,28 @@
                             <p class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Total</p>
                             <p class="font-extrabold text-brand-900 mt-1" x-text="selected?.total"></p>
                         </div>
+                    </div>
+
+                    <!-- Bukti Transfer / Pembayaran -->
+                    <div x-show="selected && selected.bukti_url" class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Bukti Transfer</p>
+                            <a :href="selected?.bukti_url" target="_blank" rel="noopener"
+                               class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-800 hover:text-brand-900 underline">
+                                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>
+                                <span>Buka penuh</span>
+                            </a>
+                        </div>
+                        <a :href="selected?.bukti_url" target="_blank" rel="noopener" class="block">
+                            <img :src="selected?.bukti_url" alt="Bukti transfer"
+                                 class="w-full max-h-64 object-contain rounded-xl border border-slate-200 bg-white">
+                        </a>
+                    </div>
+
+                    <div x-show="selected && !selected.bukti_url && ['TRANSFER', 'QRIS'].includes(selected.metode)"
+                         class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                        Bukti transfer belum diunggah pembeli.
                     </div>
 
                     <div class="flex gap-2 pt-1">
