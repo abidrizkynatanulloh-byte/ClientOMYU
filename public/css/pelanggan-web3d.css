@@ -2995,3 +2995,66 @@ h1, h2, h3, h4,
     white-space: nowrap !important;
   }
 }
+
+/* Mobile/touch interactivity fallback (web3d loads last) */
+@media (hover: none), (pointer: coarse) {
+  .product-card:hover,
+  .favorit-card:hover,
+  .bento-card:hover {
+    transform: none !important;
+  }
+
+  .product-card:active,
+  .favorit-card:active,
+  .bento-card:active,
+  .cat-pill:active,
+  .mobile-nav-item:active,
+  .icon-circle-btn:active,
+  .btn-primary-wd:active,
+  .btn-glow-primary:active,
+  .btn-confirm-glow:active,
+  .btn-checkout-glow:active,
+  .btn-bayar-glow:active,
+  .btn-lacak:active,
+  .btn-order-now:active,
+  .ulasan-kirim:active,
+  .favorit-pesan:active,
+  .btn-order-direct:active,
+  .btn-add-cart:active,
+  .btn-add-cart-enhanced:active,
+  .btn-img-add-cart:active,
+  .btn-banner-cart:active,
+  .wd-promo .promo-cta:active,
+  .btn-hubungi-wa:active,
+  .lacak-card-summary:active,
+  .step-btn:active,
+  .card-qty-btn:active {
+    transform: scale(0.97) !important;
+    filter: brightness(0.96) !important;
+  }
+
+  .product-img-overlay-btn,
+  .product-card .product-img-overlay-btn,
+  .favorit-card .product-img-overlay-btn {
+    opacity: 1 !important;
+    transform: translateY(0) scale(1) !important;
+    pointer-events: auto !important;
+  }
+
+  .product-card .product-img-box img,
+  .favorit-card .favorit-img-box img,
+  .product-card:hover .product-img-box img,
+  .favorit-card:hover .favorit-img-box img {
+    transform: none !important;
+  }
+}
+
+/* Fail-safe: jangan biarkan reveal tertahan tak terlihat */
+.pelanggan-reveal-pending {
+  transition: opacity 0.2s ease;
+}
+@media (max-width: 768px) {
+  .pelanggan-reveal-pending {
+    animation-play-state: running !important;
+  }
+}

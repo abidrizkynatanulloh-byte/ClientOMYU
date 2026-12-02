@@ -44,6 +44,7 @@ function initPelangganReveal() {
   const elements = Array.from(document.querySelectorAll(selector));
   const unique = [...new Set(elements)];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 
   unique.forEach((el, index) => {
     if (el.dataset.pelangganRevealReady === 'true') return;
@@ -59,7 +60,8 @@ function initPelangganReveal() {
       el.style.animationDelay = '';
     }
 
-    if (reduceMotion) {
+    // Di mobile, reveal di-skip agar konten/CTA tidak tertahan tak terlihat.
+    if (reduceMotion || isTouch) {
       el.style.opacity = '1';
       el.style.transform = 'none';
       el.style.animation = 'none';
@@ -68,6 +70,13 @@ function initPelangganReveal() {
 
     el.classList.add('pelanggan-reveal-pending');
     observePelangganReveal(el);
+
+    // Fail-safe: jika observer tidak trigger, tampilkan setelah jeda singkat.
+    setTimeout(() => {
+      if (el.classList.contains('pelanggan-reveal-pending')) {
+        replayPelangganReveal(el);
+      }
+    }, 1400 + Math.min(index, 12) * 60);
   });
 }
 
