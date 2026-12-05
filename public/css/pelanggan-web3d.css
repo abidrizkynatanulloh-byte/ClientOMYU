@@ -3058,3 +3058,22 @@ h1, h2, h3, h4,
     animation-play-state: running !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   PEMILIHAN ITEM KERANJANG (checkbox sebelum checkout)
+   -------------------------------------------------------------------------- */
+.cart-pilih-bar {
+  background: rgba(199, 242, 108, 0.06) !important;
+  border-color: var(--wd-line) !important;
+}
+
+.cart-pilih-semua { color: var(--wd-cream) !important; }
+.cart-pilih-count { color: var(--wd-muted) !important; }
+.cart-pilih-input { accent-color: var(--wd-kiwi) !important; }
+
+.cart-item-row:has(.cart-pilih-item:checked) {
+  box-shadow: inset 0 0 0 1px rgba(199, 242, 108, 0.45) !important;
+}
+
+.cart-pilih-hint { color: var(--wd-muted) !important; }
+.cart-checkout-form.is-warning .cart-pilih-hint { color: #ff9d9d !important; }

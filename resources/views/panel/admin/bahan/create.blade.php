@@ -100,7 +100,7 @@
                 <label class="block text-xs font-extrabold text-brand-900 mb-1">
                     Rendemen Standar Daging Buah (%) <span class="text-rose-500">*</span>
                 </label>
-                <input type="number" step="0.01" min="1" max="100" name="rendemen_standar" value="{{ old('rendemen_standar', 100) }}" required
+                <input type="number" step="0.01" min="1" max="100" id="rendemen-standar" name="rendemen_standar" value="{{ old('rendemen_standar', 100) }}" required
                        class="w-full px-4 py-2.5 rounded-xl border border-brand-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 font-bold">
                 <p class="text-[11px] text-brand-800 mt-1.5 leading-relaxed">
                     Persentase daging buah siap jus setelah dikupas & dibuang biji/kulitnya. (Contoh: Melon ±70%, Belimbing ±85%. Untuk gula pasir atau kemasan isi 100%).
@@ -123,9 +123,10 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         Stok Awal Gudang / Kulkas (Opsional)
                     </label>
-                    <input type="number" step="any" name="stok_awal" value="{{ old('stok_awal', 0) }}"
+                    <input type="number" step="any" id="stok-awal" name="stok_awal" value="{{ old('stok_awal', 0) }}"
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400">
-                    <span class="text-[11px] text-slate-400 mt-1 block">Dalam satuan dasar (g / ml / pcs).</span>
+                    <span class="text-[11px] text-slate-400 mt-1 block">Masukkan berat fisik utuh dalam satuan dasar (g / ml / pcs). Stok siap pakai otomatis dikalikan rendemen.</span>
+                    <span id="ringkasan-stok-awal" class="text-[11px] text-brand-700 mt-1 block font-semibold"></span>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
@@ -160,26 +161,50 @@
     const konversiInput = document.getElementById('konversi');
     const satuanDasarInput = document.getElementById('satuan-dasar');
     const hargaBeliInput = document.getElementById('harga-beli');
+    const rendemenInput = document.getElementById('rendemen-standar');
+    const stokAwalInput = document.getElementById('stok-awal');
     const labelSatuanBeli = document.getElementById('label-satuan-beli');
     const ringkasanBiaya = document.getElementById('ringkasan-biaya');
+    const ringkasanStokAwal = document.getElementById('ringkasan-stok-awal');
+
+    function ambilRendemen() {
+        return Math.min(100, Math.max(1, Number(rendemenInput.value) || 100)) / 100;
+    }
 
     function perbaruiRingkasanBiaya() {
         const satuanBeli = satuanBeliInput.value.trim() || 'satuan beli';
         const satuanDasar = satuanDasarInput.value;
         const konversi = Math.max(1, Number(konversiInput.value) || 1);
         const harga = Number(hargaBeliInput.value) || 0;
-        const perDasar = harga / konversi;
+        const perDasar = harga / (konversi * ambilRendemen());
 
         labelSatuanBeli.textContent = satuanBeli;
-        ringkasanBiaya.textContent = `Disimpan sebagai Rp ${perDasar.toLocaleString('id-ID', { maximumFractionDigits: 4 })}/${satuanDasar}.`;
+        ringkasanBiaya.textContent = `Disimpan sebagai Rp ${perDasar.toLocaleString('id-ID', { maximumFractionDigits: 4 })}/${satuanDasar} siap pakai.`;
     }
 
-    [satuanBeliInput, konversiInput, satuanDasarInput, hargaBeliInput].forEach(function (elemen) {
-        elemen.addEventListener('input', perbaruiRingkasanBiaya);
-        elemen.addEventListener('change', perbaruiRingkasanBiaya);
+    function perbaruiRingkasanStokAwal() {
+        const stokFisik = Number(stokAwalInput.value) || 0;
+        const satuanDasar = satuanDasarInput.value || 'satuan dasar';
+        const stokSiapPakai = stokFisik * ambilRendemen();
+
+        ringkasanStokAwal.textContent = stokFisik > 0
+            ? `Stok tercatat: ${stokSiapPakai.toLocaleString('id-ID', { maximumFractionDigits: 3 })} ${satuanDasar} siap pakai (rendemen ${(ambilRendemen() * 100).toLocaleString('id-ID')}%).`
+            : '';
+    }
+
+    [satuanBeliInput, konversiInput, satuanDasarInput, hargaBeliInput, rendemenInput, stokAwalInput].forEach(function (elemen) {
+        elemen.addEventListener('input', function () {
+            perbaruiRingkasanBiaya();
+            perbaruiRingkasanStokAwal();
+        });
+        elemen.addEventListener('change', function () {
+            perbaruiRingkasanBiaya();
+            perbaruiRingkasanStokAwal();
+        });
     });
 
     perbaruiRingkasanBiaya();
+    perbaruiRingkasanStokAwal();
 </script>
 @endpush
 @endsection

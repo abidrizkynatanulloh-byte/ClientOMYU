@@ -57,12 +57,25 @@ class Bahan extends Model
         });
     }
 
+    /**
+     * Konversi jumlah fisik (mis. berat buah utuh) menjadi stok siap pakai
+     * setelah memperhitungkan rendemen standar bahan.
+     */
+    public static function konversiRendemen(float $jumlahFisik, float $rendemenPersen): float
+    {
+        $rendemen = $rendemenPersen > 0 ? max(1.0, min(100.0, $rendemenPersen)) : 100.0;
+
+        return round($jumlahFisik * ($rendemen / 100), 3);
+    }
+
     // Harga beli per satuan beli (kg, pack, dll.) untuk ditampilkan kembali di form.
     public function getHargaBeliAttribute(): float
     {
         $konversi = max(1.0, (float) $this->konversi);
+        $rendemenPersen = (float) $this->rendemen_standar;
+        $rendemen = ($rendemenPersen > 0 ? max(1.0, min(100.0, $rendemenPersen)) : 100.0) / 100;
 
-        return round((float) $this->biaya_rata_rata * $konversi, 4);
+        return round((float) $this->biaya_rata_rata * $konversi * $rendemen, 4);
     }
 
     // Relasi ke riwayat pembelian bahan

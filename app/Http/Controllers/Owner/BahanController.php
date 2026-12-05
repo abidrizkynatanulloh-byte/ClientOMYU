@@ -68,6 +68,9 @@ class BahanController extends Controller
         ]);
 
         $konversi = max(1.0, (float) $data['konversi']);
+        $rendemen = max(1.0, min(100.0, (float) $data['rendemen_standar'])) / 100;
+        $stokFisik = (float) ($data['stok_awal'] ?? 0);
+        $hargaBeli = (float) ($data['harga_beli'] ?? 0);
 
         Bahan::create([
             'nama' => $data['nama'],
@@ -77,9 +80,9 @@ class BahanController extends Controller
             'konversi' => $data['konversi'],
             'rendemen_standar' => $data['rendemen_standar'],
             'batas_minimum' => $data['batas_minimum'],
-            'stok' => $data['stok_awal'] ?? 0,
+            'stok' => Bahan::konversiRendemen($stokFisik, (float) $data['rendemen_standar']),
             'stok_dicadangkan' => 0,
-            'biaya_rata_rata' => ((float) ($data['harga_beli'] ?? 0)) / $konversi,
+            'biaya_rata_rata' => $hargaBeli / ($konversi * $rendemen),
             'aktif' => 1,
         ]);
 
@@ -115,7 +118,8 @@ class BahanController extends Controller
 
         if (array_key_exists('harga_beli', $data)) {
             $konversi = max(1.0, (float) $data['konversi']);
-            $data['biaya_rata_rata'] = ((float) ($data['harga_beli'] ?? 0)) / $konversi;
+            $rendemen = max(1.0, min(100.0, (float) $data['rendemen_standar'])) / 100;
+            $data['biaya_rata_rata'] = ((float) ($data['harga_beli'] ?? 0)) / ($konversi * $rendemen);
         }
 
         unset($data['harga_beli']);

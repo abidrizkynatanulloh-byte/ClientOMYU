@@ -254,6 +254,12 @@
         <form method="POST" action="{{ route('pelanggan.checkout.proses') }}" class="checkout-grid">
             @csrf
             <input type="hidden" name="mode_checkout" value="{{ $modeCheckout ?? 'keranjang' }}">
+            @if(($modeCheckout ?? 'keranjang') === 'keranjang')
+                <input type="hidden" name="dari_keranjang" value="1">
+                @foreach($keranjang as $kunci => $item)
+                    <input type="hidden" name="pilih[]" value="{{ $kunci }}">
+                @endforeach
+            @endif
 
             <!-- Left: Items, Schedule & Buyer Data -->
             <div>

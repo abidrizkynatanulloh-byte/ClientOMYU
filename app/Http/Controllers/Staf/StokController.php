@@ -104,7 +104,8 @@ class StokController extends Controller
 
         $bahan = Bahan::findOrFail($request->bahan_id);
         $jumlahInput = (float) $request->jumlah_masuk;
-        $jumlahDasar = $bahan->konversiKeDasar($request->satuan_input, $jumlahInput);
+        $jumlahFisikDasar = $bahan->konversiKeDasar($request->satuan_input, $jumlahInput);
+        $jumlahDasar = Bahan::konversiRendemen($jumlahFisikDasar, (float) $bahan->rendemen_standar);
         $nilai = $request->filled('total_harga')
             ? (float) $request->total_harga
             : $jumlahDasar * (float) $bahan->biaya_rata_rata;
@@ -149,7 +150,9 @@ class StokController extends Controller
 
         $this->kapasitasMenu->sinkronkan();
 
-        return back()->with('sukses', "Pasokan {$bahan->nama} sebanyak {$jumlahInput} {$request->satuan_input} berhasil ditambahkan. Kas keluar Rp ".number_format($nilai, 0, ',', '.').' dicatat atas nama '.auth()->user()->nama.'. Biaya rata-rata bahan dan HPP per cup ikut disesuaikan.');
+        $stokSiapPakai = number_format($jumlahDasar, 2, ',', '.');
+
+        return back()->with('sukses', "Pasokan {$bahan->nama} sebanyak {$jumlahInput} {$request->satuan_input} berhasil ditambahkan. Stok siap pakai bertambah {$stokSiapPakai} {$bahan->satuan_dasar} setelah rendemen. Kas keluar Rp ".number_format($nilai, 0, ',', '.').' dicatat atas nama '.auth()->user()->nama.'. Biaya rata-rata bahan dan HPP per cup ikut disesuaikan.');
     }
 
     public function catatPembuangan(Request $request)

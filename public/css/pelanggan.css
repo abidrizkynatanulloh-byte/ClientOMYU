@@ -687,6 +687,69 @@ body::before {
     padding-bottom: 0;
 }
 
+/* Pemilihan item sebelum checkout */
+.cart-pilih-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(98, 184, 63, 0.06);
+    border: 1px dashed #cde5b8;
+}
+
+.cart-pilih-semua {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--color-text-dark);
+    cursor: pointer;
+    user-select: none;
+}
+
+.cart-pilih-count {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--color-text-muted);
+}
+
+.cart-pilih-input {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.cart-pilih-item {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.cart-item-row:has(.cart-pilih-item:checked) {
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(98, 184, 63, 0.35);
+}
+
+.cart-checkout-form {
+    margin: 0;
+}
+
+.cart-pilih-hint {
+    margin-top: 10px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.cart-checkout-form.is-warning .cart-pilih-hint {
+    color: #b23a3a;
+}
+
 .cart-item-img {
     width: 65px;
     height: 65px;

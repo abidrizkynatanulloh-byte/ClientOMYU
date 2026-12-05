@@ -82,6 +82,23 @@ class PelangganPesananController extends Controller
         return $keranjang;
     }
 
+    /**
+     * Saring item keranjang berdasarkan daftar kunci yang dipilih pelanggan.
+     *
+     * @param  array<string, array<string, mixed>>  $keranjang
+     * @return array<string, array<string, mixed>>
+     */
+    private function saringKeranjangPilihan(array $keranjang, mixed $pilihan): array
+    {
+        if (! is_array($pilihan)) {
+            return [];
+        }
+
+        $kunci = array_filter($pilihan, fn ($nilai): bool => is_string($nilai));
+
+        return array_intersect_key($keranjang, array_flip($kunci));
+    }
+
     private function deviceToken(Request $request): string
     {
         $token = (string) $request->cookie('omyu_device_token', '');
@@ -307,11 +324,11 @@ class PelangganPesananController extends Controller
     public function checkout(Request $request)
     {
         $modeLangsung = $request->query('mode') === 'langsung';
-        $keranjang = $this->lampirkanGambarProduk($modeLangsung
+        $semuaItem = $this->lampirkanGambarProduk($modeLangsung
             ? session()->get('checkout_langsung', [])
             : session()->get('keranjang', []));
 
-        if (empty($keranjang)) {
+        if (empty($semuaItem)) {
             if ($modeLangsung) {
                 return redirect()->route('pelanggan.katalog')
                     ->with('galat', 'Item pesan langsung tidak ditemukan. Silakan pilih menu lagi.');
@@ -319,6 +336,22 @@ class PelangganPesananController extends Controller
 
             return redirect()->route('pelanggan.katalog')
                 ->with('galat', 'Keranjang Anda masih kosong. Silakan pilih menu jus terlebih dahulu.');
+        }
+
+        if ($modeLangsung) {
+            $keranjang = $semuaItem;
+        } else {
+            $keranjang = $this->saringKeranjangPilihan($semuaItem, $request->query('pilih'));
+
+            if ($keranjang === [] && $request->boolean('dari_keranjang')) {
+                return redirect()->route('pelanggan.keranjang')
+                    ->with('galat', 'Pilih minimal satu menu yang ingin di-checkout.');
+            }
+
+            // Akses langsung tanpa parameter pilihan tetap memakai seluruh isi keranjang.
+            if ($keranjang === []) {
+                $keranjang = $semuaItem;
+            }
         }
 
         $totalHarga = 0;
@@ -349,14 +382,33 @@ class PelangganPesananController extends Controller
             'metode_bayar' => 'required|in:qris,transfer,bayar_ditempat',
             'catatan' => 'nullable|string|max:255',
             'mode_checkout' => 'nullable|in:keranjang,langsung',
+            'pilih' => 'nullable|array',
+            'pilih.*' => 'string',
+            'dari_keranjang' => 'nullable|boolean',
         ]);
 
         $modeCheckout = $request->input('mode_checkout', 'keranjang');
-        $keranjang = $this->normalisasiHargaKeranjang($modeCheckout === 'langsung'
+        $semuaItem = $this->normalisasiHargaKeranjang($modeCheckout === 'langsung'
             ? session()->get('checkout_langsung', [])
             : session()->get('keranjang', []));
 
+        if ($modeCheckout === 'langsung') {
+            $keranjang = $semuaItem;
+        } else {
+            $keranjang = $this->saringKeranjangPilihan($semuaItem, $request->input('pilih'));
+
+            // Permintaan lama tanpa parameter pilihan tetap memproses seluruh keranjang.
+            if ($keranjang === [] && ! $request->has('pilih') && ! $request->boolean('dari_keranjang')) {
+                $keranjang = $semuaItem;
+            }
+        }
+
         if (empty($keranjang)) {
+            if ($modeCheckout !== 'langsung' && ! empty($semuaItem)) {
+                return redirect()->route('pelanggan.keranjang')
+                    ->with('galat', 'Pilih minimal satu menu yang ingin di-checkout.');
+            }
+
             return redirect()->route('pelanggan.katalog')->with('galat',
                 $modeCheckout === 'langsung'
                     ? 'Item pesan langsung tidak ditemukan. Silakan pilih menu lagi.'
@@ -488,11 +540,17 @@ class PelangganPesananController extends Controller
 
         $this->kapasitasMenu->sinkronkan();
 
-        // Bersihkan session sesuai mode checkout
+        // Bersihkan session sesuai mode checkout; item yang tidak dipilih tetap di keranjang.
         if ($modeCheckout === 'langsung') {
             session()->forget('checkout_langsung');
         } else {
-            session()->forget('keranjang');
+            $sisaKeranjang = array_diff_key($semuaItem, $keranjang);
+
+            if ($sisaKeranjang === []) {
+                session()->forget('keranjang');
+            } else {
+                session()->put('keranjang', $sisaKeranjang);
+            }
         }
 
         session()->put('kode_pesanan_terakhir', $pesananBaru->kode_pesanan);

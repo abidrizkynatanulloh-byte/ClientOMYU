@@ -109,8 +109,11 @@
                 <label class="block text-xs font-extrabold text-brand-900 mb-1">
                     Rendemen Standar Daging Buah (%) <span class="text-rose-500">*</span>
                 </label>
-                <input type="number" step="0.01" min="1" max="100" name="rendemen_standar" value="{{ old('rendemen_standar', (float) $bahan->rendemen_standar) }}" required
+                <input type="number" step="0.01" min="1" max="100" id="rendemen-standar" name="rendemen_standar" value="{{ old('rendemen_standar', (float) $bahan->rendemen_standar) }}" required
                        class="w-full px-4 py-2.5 rounded-xl border border-brand-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 font-bold">
+                <p class="text-[11px] text-brand-800 mt-1.5 leading-relaxed">
+                    Persentase daging buah siap jus. Stok yang sudah tercatat tidak dihitung ulang saat rendemen diubah.
+                </p>
             </div>
 
             <!-- Batas Minimum Stok Kritis -->
@@ -154,6 +157,7 @@
     const konversiInput = document.getElementById('konversi');
     const satuanDasarInput = document.getElementById('satuan-dasar');
     const hargaBeliInput = document.getElementById('harga-beli');
+    const rendemenInput = document.getElementById('rendemen-standar');
     const labelSatuanBeli = document.getElementById('label-satuan-beli');
     const ringkasanBiaya = document.getElementById('ringkasan-biaya');
 
@@ -161,14 +165,15 @@
         const satuanBeli = satuanBeliInput.value.trim() || 'satuan beli';
         const satuanDasar = satuanDasarInput.value;
         const konversi = Math.max(1, Number(konversiInput.value) || 1);
+        const rendemen = Math.min(100, Math.max(1, Number(rendemenInput.value) || 100)) / 100;
         const harga = Number(hargaBeliInput.value) || 0;
-        const perDasar = harga / konversi;
+        const perDasar = harga / (konversi * rendemen);
 
         labelSatuanBeli.textContent = satuanBeli;
-        ringkasanBiaya.textContent = `Disimpan sebagai Rp ${perDasar.toLocaleString('id-ID', { maximumFractionDigits: 4 })}/${satuanDasar}.`;
+        ringkasanBiaya.textContent = `Disimpan sebagai Rp ${perDasar.toLocaleString('id-ID', { maximumFractionDigits: 4 })}/${satuanDasar} siap pakai.`;
     }
 
-    [satuanBeliInput, konversiInput, satuanDasarInput, hargaBeliInput].forEach(function (elemen) {
+    [satuanBeliInput, konversiInput, satuanDasarInput, hargaBeliInput, rendemenInput].forEach(function (elemen) {
         elemen.addEventListener('input', perbaruiRingkasanBiaya);
         elemen.addEventListener('change', perbaruiRingkasanBiaya);
     });

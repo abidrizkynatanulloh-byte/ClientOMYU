@@ -90,8 +90,16 @@
                 <!-- Left: Items -->
                 <div class="items-box">
                     <h2 style="font-size: 18px; font-weight: 900; color: #193808; margin-bottom: 8px;">
-                        Menu yang Anda Pilih ({{ count($keranjang) }})
+                        Menu di Keranjang ({{ count($keranjang) }})
                     </h2>
+
+                    <div class="cart-pilih-bar" data-soft-refresh-skip>
+                        <label class="cart-pilih-semua" for="pilihSemuaCart">
+                            <input type="checkbox" id="pilihSemuaCart" class="cart-pilih-input" data-cart-select-all>
+                            <span>Pilih semua menu</span>
+                        </label>
+                        <span class="cart-pilih-count" id="cartPilihCount">0 dari {{ count($keranjang) }} dipilih</span>
+                    </div>
 
                     @foreach($keranjang as $key => $item)
                         @php
@@ -99,6 +107,17 @@
                         @endphp
 
                         <div class="cart-item-row">
+                            <input
+                                type="checkbox"
+                                class="cart-pilih-input cart-pilih-item"
+                                name="pilih[]"
+                                value="{{ $key }}"
+                                form="formPilihCheckout"
+                                data-cart-item
+                                data-key="{{ $key }}"
+                                data-subtotal="{{ (int) $item['harga'] * (int) $item['qty'] }}"
+                                aria-label="Pilih {{ $item['nama_produk'] }}"
+                            >
                             <div class="cart-item-img">
                                 <img src="{{ $imgUrl }}" alt="{{ $item['nama_produk'] }}">
                             </div>
@@ -131,27 +150,34 @@
                 </div>
 
                 <!-- Right: Summary Sidebar -->
-                <div class="summary-card">
+                <div class="summary-card" data-soft-refresh-skip>
                     <div class="summary-header">Rincian Pembayaran</div>
                     <div class="summary-line">
                         <span>Jumlah Variasi Menu:</span>
-                        <span>{{ count($keranjang) }} item</span>
+                        <span id="cartJumlahTerpilih">0 item</span>
                     </div>
-                    @foreach($keranjang as $item)
-                        <div class="summary-line">
+                    @foreach($keranjang as $key => $item)
+                        <div class="summary-line cart-summary-line" data-summary-key="{{ $key }}" style="display: none;">
                             <span>{{ $item['nama_produk'] }} (x{{ $item['qty'] }})</span>
                             <span>Rp {{ number_format($item['harga'] * $item['qty'], 0, ',', '.') }}</span>
                         </div>
                     @endforeach
 
-                    <div class="summary-total">
-                        <span>TOTAL BAYAR:</span>
-                        <span>Rp {{ number_format($totalHarga, 0, ',', '.') }}</span>
-                    </div>
+                    <form method="GET" action="{{ route('pelanggan.checkout') }}" id="formPilihCheckout" class="cart-checkout-form" novalidate>
+                        <input type="hidden" name="dari_keranjang" value="1">
 
-                    <a href="{{ route('pelanggan.checkout') }}" class="btn-checkout-glow">
-                        Lanjut ke Jadwal & Checkout &rarr;
-                    </a>
+                        <div class="summary-total">
+                            <span>TOTAL BAYAR:</span>
+                            <span id="cartTotalBayar">Rp 0</span>
+                        </div>
+
+                        <button type="submit" class="btn-checkout-glow" id="cartTombolCheckout">
+                            Lanjut ke Jadwal &amp; Checkout &rarr;
+                        </button>
+                        <p class="cart-pilih-hint" id="cartPilihHint">
+                            Centang menu yang ingin di-checkout terlebih dahulu.
+                        </p>
+                    </form>
                 </div>
             </div>
         @endif
@@ -201,5 +227,106 @@
     <script src="{{ asset('js/pelanggan-web3d.js') }}?v={{ filemtime(public_path('js/pelanggan-web3d.js')) }}"></script>
     <script src="{{ asset('js/pelanggan-anim.js') }}?v={{ filemtime(public_path('js/pelanggan-anim.js')) }}"></script>
     <script src="{{ asset('js/soft-refresh.js') }}?v={{ filemtime(public_path('js/soft-refresh.js')) }}"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var form = document.getElementById('formPilihCheckout');
+
+            if (!form) {
+                return;
+            }
+
+            var itemChecks = Array.prototype.slice.call(document.querySelectorAll('[data-cart-item]'));
+            var selectAll = document.querySelector('[data-cart-select-all]');
+            var countEl = document.getElementById('cartPilihCount');
+            var jumlahEl = document.getElementById('cartJumlahTerpilih');
+            var totalEl = document.getElementById('cartTotalBayar');
+            var hintEl = document.getElementById('cartPilihHint');
+            var baris = {};
+
+            Array.prototype.forEach.call(document.querySelectorAll('[data-summary-key]'), function (el) {
+                baris[el.getAttribute('data-summary-key')] = el;
+            });
+
+            function formatRupiah(angka) {
+                return 'Rp ' + angka.toLocaleString('id-ID');
+            }
+
+            function segarkan() {
+                var total = 0;
+                var jumlah = 0;
+
+                itemChecks.forEach(function (check) {
+                    var terpilih = check.checked;
+                    var kunci = check.getAttribute('data-key');
+
+                    if (terpilih) {
+                        total += parseInt(check.getAttribute('data-subtotal'), 10) || 0;
+                        jumlah += 1;
+                    }
+
+                    if (baris[kunci]) {
+                        baris[kunci].style.display = terpilih ? '' : 'none';
+                    }
+                });
+
+                if (countEl) {
+                    countEl.textContent = jumlah + ' dari ' + itemChecks.length + ' dipilih';
+                }
+
+                if (jumlahEl) {
+                    jumlahEl.textContent = jumlah + ' item';
+                }
+
+                if (totalEl) {
+                    totalEl.textContent = formatRupiah(total);
+                }
+
+                if (selectAll) {
+                    selectAll.checked = itemChecks.length > 0 && jumlah === itemChecks.length;
+                    selectAll.indeterminate = jumlah > 0 && jumlah < itemChecks.length;
+                }
+
+                if (hintEl) {
+                    hintEl.textContent = jumlah === 0
+                        ? 'Centang menu yang ingin di-checkout terlebih dahulu.'
+                        : 'Total di atas hanya untuk menu yang dipilih.';
+                }
+            }
+
+            itemChecks.forEach(function (check) {
+                check.addEventListener('change', segarkan);
+            });
+
+            if (selectAll) {
+                selectAll.addEventListener('change', function () {
+                    itemChecks.forEach(function (check) {
+                        check.checked = selectAll.checked;
+                    });
+                    segarkan();
+                });
+            }
+
+            form.addEventListener('submit', function (event) {
+                var adaYangDipilih = itemChecks.some(function (check) {
+                    return check.checked;
+                });
+
+                if (!adaYangDipilih) {
+                    event.preventDefault();
+                    if (hintEl) {
+                        hintEl.textContent = 'Pilih minimal satu menu untuk melanjutkan checkout.';
+                    }
+                    form.classList.add('is-warning');
+                    window.setTimeout(function () {
+                        form.classList.remove('is-warning');
+                    }, 600);
+                }
+            });
+
+            segarkan();
+        })();
+    </script>
 </body>
 </html>
