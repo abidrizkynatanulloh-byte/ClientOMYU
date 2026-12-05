@@ -168,17 +168,21 @@ class StokController extends Controller
 
         $bahan = Bahan::findOrFail($request->bahan_id);
         $jumlahInput = (float) $request->jumlah_buang;
-        $jumlahDasar = $bahan->konversiKeDasar($request->satuan_input, $jumlahInput);
+        $jumlahFisikDasar = $bahan->konversiKeDasar($request->satuan_input, $jumlahInput);
+        $jumlahDasar = Bahan::konversiRendemen($jumlahFisikDasar, (float) $bahan->rendemen_standar);
 
         if ($bahan->stok_tersedia < $jumlahDasar) {
-            return back()->with('error', 'Jumlah yang dibuang melebihi stok tersedia yang tercatat.');
+            return back()->with('error', 'Jumlah yang dibuang melebihi stok siap pakai yang tersedia.');
         }
 
-        DB::transaction(function () use ($bahan, $jumlahDasar, $jumlahInput, $request) {
+        $nilaiRugi = 0.0;
+
+        DB::transaction(function () use ($bahan, $jumlahDasar, $jumlahInput, $request, &$nilaiRugi) {
             $bahanLock = Bahan::whereKey($bahan->id)->lockForUpdate()->firstOrFail();
             $stokSesudah = (float) $bahanLock->stok - $jumlahDasar;
+            $nilaiRugi = $jumlahDasar * (float) $bahanLock->biaya_rata_rata;
             $bahanLock->update(['stok' => $stokSesudah]);
-            $bahanLock->catatPergerakan('rusak', -$jumlahDasar, $stokSesudah, 'pembuangan', null, auth()->id(), $request->alasan);
+            $bahanLock->catatPergerakan('rusak', -$jumlahDasar, $stokSesudah, 'pembuangan', null, auth()->id(), $request->alasan, $nilaiRugi);
 
             LogAktivitas::create([
                 'pengguna_id' => auth()->id(),
@@ -193,7 +197,10 @@ class StokController extends Controller
 
         $this->kapasitasMenu->sinkronkan();
 
-        return back()->with('sukses', "Pencatatan pembuangan {$bahan->nama} ({$jumlahInput} {$request->satuan_input}) berhasil disimpan.");
+        $stokSiapPakai = number_format($jumlahDasar, 2, ',', '.');
+        $rugiTampil = number_format($nilaiRugi, 0, ',', '.');
+
+        return back()->with('sukses', "Pembuangan {$bahan->nama} ({$jumlahInput} {$request->satuan_input}) tercatat setara {$stokSiapPakai} {$bahan->satuan_dasar} siap pakai (rendemen {$bahan->rendemen_standar}%). Kerugian Rp {$rugiTampil} masuk laporan laba rugi.");
     }
 
     public function toggleAktif(Request $request, $id)
@@ -235,33 +242,41 @@ class StokController extends Controller
 
         $bahan = Bahan::findOrFail($id);
         $stokFisikDasar = $bahan->konversiKeDasar($request->satuan_input, (float) $request->stok_fisik);
+        $stokSiapPakai = Bahan::konversiRendemen($stokFisikDasar, (float) $bahan->rendemen_standar);
         $stokSistem = (float) $bahan->stok;
-        $selisih = $stokFisikDasar - $stokSistem;
+        $selisih = $stokSiapPakai - $stokSistem;
+        $nilaiSelisih = 0.0;
 
-        DB::transaction(function () use ($bahan, $stokSistem, $stokFisikDasar, $selisih, $request) {
+        DB::transaction(function () use ($bahan, $stokSistem, $stokSiapPakai, $selisih, $request, &$nilaiSelisih) {
             $bahanLock = Bahan::whereKey($bahan->id)->lockForUpdate()->firstOrFail();
+            $nilaiSelisih = $selisih < 0 ? abs($selisih) * (float) $bahanLock->biaya_rata_rata : 0.0;
             $bahanLock->update([
-                'stok' => $stokFisikDasar,
-                'aktif' => $stokFisikDasar > 0 ? 1 : 0,
+                'stok' => $stokSiapPakai,
+                'aktif' => $stokSiapPakai > 0 ? 1 : 0,
             ]);
-            $bahanLock->catatPergerakan('opname', $selisih, $stokFisikDasar, 'audit', null, auth()->id(), $request->catatan);
+            $bahanLock->catatPergerakan('opname', $selisih, $stokSiapPakai, 'audit', null, auth()->id(), $request->catatan, $nilaiSelisih);
 
             LogAktivitas::create([
                 'pengguna_id' => auth()->id(),
                 'aksi' => 'audit_stok_bahan',
                 'tipe_objek' => 'bahan',
                 'id_objek' => $bahan->id,
-                'deskripsi' => 'Audit stok '.$bahan->nama.' disesuaikan dari '.$stokSistem.' menjadi '.$stokFisikDasar.' (Selisih: '.$selisih.').',
+                'deskripsi' => 'Audit stok '.$bahan->nama.' disesuaikan dari '.$stokSistem.' menjadi '.$stokSiapPakai.' (Selisih: '.$selisih.').',
                 'alasan' => $request->catatan,
                 'ip_address' => $request->ip(),
                 'nilai_sebelum' => ['stok' => $stokSistem],
-                'nilai_sesudah' => ['stok' => $stokFisikDasar, 'selisih' => $selisih],
+                'nilai_sesudah' => ['stok' => $stokSiapPakai, 'selisih' => $selisih],
             ]);
         });
 
         $this->kapasitasMenu->sinkronkan();
 
-        return back()->with('sukses', "Audit opname {$bahan->nama} berhasil. Stok diperbarui ke {$request->stok_fisik} {$request->satuan_input}.");
+        $stokTampil = number_format($stokSiapPakai, 2, ',', '.');
+        $pesanRugi = $nilaiSelisih > 0
+            ? ' Kerugian selisih Rp '.number_format($nilaiSelisih, 0, ',', '.').' masuk laporan laba rugi.'
+            : '';
+
+        return back()->with('sukses', "Audit opname {$bahan->nama} berhasil. Input fisik {$request->stok_fisik} {$request->satuan_input} dengan rendemen {$bahan->rendemen_standar}% menjadi {$stokTampil} {$bahan->satuan_dasar} siap pakai.".$pesanRugi);
     }
 
     public function penyesuaian(Request $request, $id)

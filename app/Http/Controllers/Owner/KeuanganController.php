@@ -54,7 +54,37 @@ class KeuanganController extends Controller
             ->where('tahun', $tahun)
             ->get();
         $totalGaji = $daftarGaji->sum('jumlah');
-        $totalBebanUsaha = $totalBebanOperasional + $totalGaji;
+
+        // Kerugian persediaan: pembuangan bahan rusak dan selisih opname negatif
+        // (stok fisik lebih kecil dari sistem). Bukan kas keluar, tetapi tetap
+        // mengurangi laba karena nilai persediaan hilang.
+        $daftarKerugianBahan = DB::table('pergerakan_stok as ps')
+            ->join('bahan as b', 'b.id', '=', 'ps.bahan_id')
+            ->where(function ($query) {
+                $query->where('ps.jenis', 'rusak')
+                    ->orWhere(function ($opname) {
+                        $opname->where('ps.jenis', 'opname')
+                            ->where('ps.jumlah', '<', 0);
+                    });
+            })
+            ->whereBetween('ps.created_at', [$tanggalAwal, $tanggalAkhir])
+            ->orderByDesc('ps.created_at')
+            ->select([
+                'ps.id',
+                'ps.jenis',
+                'ps.jumlah',
+                'ps.nilai',
+                'ps.biaya_rata_rata_setelah',
+                'ps.alasan',
+                'ps.created_at',
+                'b.nama as nama_bahan',
+            ])
+            ->selectRaw('CASE WHEN ps.nilai > 0 THEN ps.nilai ELSE ABS(ps.jumlah) * COALESCE(ps.biaya_rata_rata_setelah, 0) END as nilai_rugi')
+            ->get();
+
+        $totalKerugianBahan = (float) $daftarKerugianBahan->sum('nilai_rugi');
+
+        $totalBebanUsaha = $totalBebanOperasional + $totalGaji + $totalKerugianBahan;
 
         // 6. Laba Bersih Usaha
         $labaBersih = $labaKotor - $totalBebanUsaha;
@@ -72,6 +102,8 @@ class KeuanganController extends Controller
             'totalBebanOperasional',
             'daftarGaji',
             'totalGaji',
+            'daftarKerugianBahan',
+            'totalKerugianBahan',
             'totalBebanUsaha',
             'labaBersih',
             'marginLabaBersih'
@@ -202,6 +234,59 @@ class KeuanganController extends Controller
                 return $mutasi;
             });
 
+        // Kerugian persediaan (pembuangan bahan rusak & selisih opname negatif)
+        // bukan uang keluar, jadi tidak mengubah saldo kas. Tetap ditampilkan
+        // di daftar mutasi sebagai baris non-kas supaya detailnya terlihat.
+        $kerugianTercatat = DB::table('pergerakan_stok')
+            ->join('bahan', 'bahan.id', '=', 'pergerakan_stok.bahan_id')
+            ->leftJoin('pengguna', 'pengguna.id', '=', 'pergerakan_stok.pengguna_id')
+            ->select([
+                'pergerakan_stok.id',
+                'pergerakan_stok.jenis',
+                'pergerakan_stok.nilai',
+                'pergerakan_stok.jumlah',
+                'pergerakan_stok.biaya_rata_rata_setelah',
+                'pergerakan_stok.alasan',
+                'pergerakan_stok.created_at',
+                'pergerakan_stok.pengguna_id',
+                'bahan.nama as nama_bahan',
+                'pengguna.nama as nama_pengguna',
+            ])
+            ->where(function ($query) {
+                $query->where('pergerakan_stok.jenis', 'rusak')
+                    ->orWhere(function ($opname) {
+                        $opname->where('pergerakan_stok.jenis', 'opname')
+                            ->where('pergerakan_stok.jumlah', '<', 0);
+                    });
+            })
+            ->whereBetween('pergerakan_stok.created_at', [$tanggalAwal, $tanggalAkhir])
+            ->orderByDesc('pergerakan_stok.created_at')
+            ->get();
+
+        $kasKerugianBahan = $kerugianTercatat->map(function ($kerugian): KasTransaksi {
+            $nilai = (float) $kerugian->nilai > 0
+                ? (float) $kerugian->nilai
+                : abs((float) $kerugian->jumlah) * (float) $kerugian->biaya_rata_rata_setelah;
+            $jenisKerugian = $kerugian->jenis === 'opname'
+                ? 'Selisih stok (opname)'
+                : 'Pembuangan bahan rusak';
+
+            $mutasi = new KasTransaksi;
+            $mutasi->jenis = 'nonkas';
+            $mutasi->jumlah = (int) round($nilai);
+            $mutasi->keterangan = $jenisKerugian.' '.$kerugian->nama_bahan
+                .($kerugian->alasan ? ' · '.$kerugian->alasan : '');
+            $mutasi->created_at = Carbon::parse($kerugian->created_at);
+            $mutasi->sumber = 'Untuk: '.$kerugian->nama_bahan;
+            $mutasi->setRelation('pencatat', $kerugian->nama_pengguna
+                ? new Pengguna(['nama' => $kerugian->nama_pengguna])
+                : null);
+
+            return $mutasi;
+        });
+
+        $totalKerugianBahanNonKas = (int) round((float) $kasKerugianBahan->sum('jumlah'));
+
         // Sisa modal persediaan yang belum punya catatan pasokan per transaksi,
         // supaya total kas keluar tetap sama dengan Total Nilai Persediaan.
         $totalNilaiPersediaan = (int) round(Bahan::totalNilaiPersediaan());
@@ -225,7 +310,7 @@ class KeuanganController extends Controller
             $kasModalPersediaan = collect([$mutasi]);
         }
 
-        $semuaMutasi = $kasMasuk->concat($kasTercatat)->concat($kasPasokan)->concat($kasGaji)->concat($kasModalPersediaan)
+        $semuaMutasi = $kasMasuk->concat($kasTercatat)->concat($kasPasokan)->concat($kasGaji)->concat($kasKerugianBahan)->concat($kasModalPersediaan)
             ->sortByDesc(fn (KasTransaksi $mutasi) => $mutasi->created_at)
             ->values();
 
@@ -254,6 +339,7 @@ class KeuanganController extends Controller
             'mutasiKas',
             'totalKasMasuk',
             'totalKasKeluar',
+            'totalKerugianBahanNonKas',
             'saldoKasBersih'
         ));
     }

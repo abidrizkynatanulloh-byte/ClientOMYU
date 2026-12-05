@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Bahan;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class BahanController extends Controller
 {
@@ -53,7 +54,14 @@ class BahanController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100', 'unique:bahan,nama'],
+            'nama' => [
+                'required',
+                'string',
+                'max:100',
+                // Abaikan bahan yang sudah dihapus (soft delete) supaya nama
+                // bisa dipakai lagi, tetapi riwayat transaksi lama tetap utuh.
+                Rule::unique('bahan', 'nama')->whereNull('deleted_at'),
+            ],
             'jenis' => ['required', 'in:buah,bahan_lain,kemasan'],
             'satuan_dasar' => ['required', 'in:g,ml,pcs'],
             'satuan_beli' => ['required', 'string', 'max:20'],
@@ -63,6 +71,7 @@ class BahanController extends Controller
             'stok_awal' => ['nullable', 'numeric', 'min:0'],
             'harga_beli' => ['nullable', 'numeric', 'min:0'],
         ], [
+            'nama.unique' => 'Nama bahan sudah terdaftar. Gunakan nama lain.',
             'harga_beli.numeric' => 'Biaya beli harus berupa angka.',
             'harga_beli.min' => 'Biaya beli tidak boleh negatif.',
         ]);
@@ -102,7 +111,12 @@ class BahanController extends Controller
         $bahan = Bahan::findOrFail($id);
 
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100', 'unique:bahan,nama,'.$bahan->id],
+            'nama' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('bahan', 'nama')->ignore($bahan->id)->whereNull('deleted_at'),
+            ],
             'jenis' => ['required', 'in:buah,bahan_lain,kemasan'],
             'satuan_dasar' => ['required', 'in:g,ml,pcs'],
             'satuan_beli' => ['required', 'string', 'max:20'],
@@ -112,6 +126,7 @@ class BahanController extends Controller
             'aktif' => ['required', 'boolean'],
             'harga_beli' => ['nullable', 'numeric', 'min:0'],
         ], [
+            'nama.unique' => 'Nama bahan sudah terdaftar. Gunakan nama lain.',
             'harga_beli.numeric' => 'Biaya beli harus berupa angka.',
             'harga_beli.min' => 'Biaya beli tidak boleh negatif.',
         ]);
@@ -136,6 +151,6 @@ class BahanController extends Controller
         $bahan->delete(); // Soft delete agar riwayat transaksi masa lalu tidak rusak
 
         return redirect()->route('panel.admin.bahan.index')
-            ->with('sukses', "Bahan {$bahan->nama} berhasil dinonaktifkan.");
+            ->with('sukses', "Bahan {$bahan->nama} berhasil dihapus dari daftar. Riwayat transaksinya tetap disimpan.");
     }
 }

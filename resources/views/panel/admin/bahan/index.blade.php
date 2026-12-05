@@ -202,7 +202,7 @@
                                     </a>
 
                                     <form method="POST" action="{{ route('panel.admin.bahan.destroy', $b->id) }}" 
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menonaktifkan bahan {{ $b->nama }}?')">
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus bahan {{ $b->nama }}? Riwayat transaksinya tetap disimpan.')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" 

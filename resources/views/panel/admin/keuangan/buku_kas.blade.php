@@ -3,7 +3,7 @@
 @section('title', 'Buku Mutasi Kas Harian')
 @section('page_title', 'Buku Mutasi Kas')
 @section('badge', 'Kas Harian')
-@section('page_subtitle', 'Kas masuk dari pembayaran lunas dan kas keluar dari pasokan bahan serta gaji karyawan — jelas pihak, nominal, dan keperluannya.')
+@section('page_subtitle', 'Kas masuk dari pembayaran lunas, kas keluar dari pasokan bahan serta gaji karyawan, plus detail kerugian bahan non-kas (pembuangan & selisih opname).')
 
 @section('header_actions')
     <a href="{{ route('panel.admin.keuangan.gaji') }}" class="btn-press inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-400 hover:bg-brand-500 text-brand-950 font-bold text-xs transition-colors">
@@ -57,8 +57,8 @@
         </form>
     </div>
 
-    <!-- 3 KPI Cards Kas Mutasi -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+    <!-- 4 KPI Cards Kas Mutasi -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
         
         <div class="glass-card hover-lift rounded-3xl p-5 flex items-center gap-4 anim-fade-up delay-2">
             <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-lg shrink-0 shadow-inner group-hover:scale-105 transition-transform">
@@ -108,6 +108,22 @@
             </div>
         </div>
 
+        <div class="glass-card hover-lift rounded-3xl p-5 flex items-center gap-4 anim-fade-up delay-5">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-lg shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Kerugian Bahan (Non-Kas)</span>
+                <h3 class="text-xl xl:text-2xl font-extrabold text-amber-700 tracking-tight mt-0.5 counter-value leading-tight break-words"
+                    data-counter
+                    data-counter-target="{{ $totalKerugianBahanNonKas }}"
+                    data-counter-prefix="Rp ">
+                    Rp {{ number_format($totalKerugianBahanNonKas, 0, ',', '.') }}
+                </h3>
+                <span class="text-[11px] text-slate-400 block">Pembuangan & selisih opname, tidak mengurangi kas</span>
+            </div>
+        </div>
+
     </div>
 
     <!-- Data Table Mutasi Kas -->
@@ -131,10 +147,15 @@
                     @forelse($mutasiKas as $k)
                         @php
                             $isMasuk = $k->jenis === 'masuk';
-                            $jenisLabel = $isMasuk ? 'Kas Masuk' : 'Kas Keluar';
-                            $jenisClass = $isMasuk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200';
-                            $jenisIcon = $isMasuk ? 'fa-arrow-down' : 'fa-arrow-up';
-                            $nominalText = ($isMasuk ? '+ ' : '- ') . 'Rp ' . number_format($k->jumlah, 0, ',', '.');
+                            $isNonKas = $k->jenis === 'nonkas';
+                            $jenisLabel = $isNonKas ? 'Kerugian Non-Kas' : ($isMasuk ? 'Kas Masuk' : 'Kas Keluar');
+                            $jenisClass = $isNonKas
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : ($isMasuk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+                            $jenisIcon = $isNonKas ? 'fa-triangle-exclamation' : ($isMasuk ? 'fa-arrow-down' : 'fa-arrow-up');
+                            $nominalClass = $isNonKas ? 'text-amber-700' : ($isMasuk ? 'text-emerald-700' : 'text-rose-600');
+                            $nominalText = ($isMasuk ? '+ ' : '- ') . 'Rp ' . number_format($k->jumlah, 0, ',', '.')
+                                . ($isNonKas ? ' (non-kas)' : '');
                         @endphp
                         <tr class="hover:bg-slate-50/50 transition-colors">
                             <td class="py-4 px-5 text-slate-600 font-medium">
@@ -152,7 +173,7 @@
                             <td class="py-4 px-4 font-semibold text-slate-800 hidden md:table-cell max-w-[280px] break-words">
                                 {{ $k->keterangan }}
                             </td>
-                            <td class="py-4 px-4 text-right font-black whitespace-nowrap {{ $isMasuk ? 'text-emerald-700' : 'text-rose-600' }}">
+                            <td class="py-4 px-4 text-right font-black whitespace-nowrap {{ $nominalClass }}">
                                 {{ $nominalText }}
                             </td>
                             <td class="py-4 px-5 text-right text-slate-600 font-medium hidden md:table-cell whitespace-nowrap">
@@ -169,7 +190,7 @@
                                             'sumber' => $k->sumber ?? '-',
                                             'keterangan' => $k->keterangan,
                                             'nominal' => $nominalText,
-                                            'nominal_class' => $isMasuk ? 'text-emerald-700' : 'text-rose-600',
+                                            'nominal_class' => $nominalClass,
                                             'dicatat_oleh' => $k->pencatat?->nama ?? 'Sistem',
                                         ]))"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-400 hover:text-brand-950 text-slate-700 text-xs font-bold transition-all">

@@ -272,6 +272,75 @@ class BukuKasTest extends TestCase
             ->assertSee($waktuStokAwal->format('H:i').' WIB');
     }
 
+    #[Test]
+    public function buku_kas_menampilkan_kerugian_bahan_sebagai_mutasi_non_kas_tanpa_mengubah_saldo(): void
+    {
+        $admin = $this->admin();
+        $periode = Carbon::create(2024, 1, 15, 10, 0, 0);
+        $bahan = $this->bahan('Bahan Non-Kas '.Str::upper(Str::random(5)), 0, 25);
+
+        $sebelum = $this->actingAs($admin)
+            ->get(route('panel.admin.keuangan.buku_kas', ['bulan' => 1, 'tahun' => 2024]))
+            ->assertOk();
+
+        $kerugianSebelum = (int) $sebelum->viewData('totalKerugianBahanNonKas');
+        $kasKeluarSebelum = (int) $sebelum->viewData('totalKasKeluar');
+        $saldoSebelum = (int) $sebelum->viewData('saldoKasBersih');
+
+        DB::table('pergerakan_stok')->insert([
+            'bahan_id' => $bahan->id,
+            'jenis' => 'rusak',
+            'jumlah' => -1000,
+            'nilai' => 0,
+            'stok_setelah' => 0,
+            'biaya_rata_rata_setelah' => 25,
+            'rujukan_tipe' => 'pembuangan',
+            'rujukan_id' => null,
+            'pengguna_id' => $admin->id,
+            'alasan' => 'Buah busuk',
+            'created_at' => $periode,
+        ]);
+
+        DB::table('pergerakan_stok')->insert([
+            'bahan_id' => $bahan->id,
+            'jenis' => 'opname',
+            'jumlah' => -2000,
+            'nilai' => 0,
+            'stok_setelah' => 0,
+            'biaya_rata_rata_setelah' => 25,
+            'rujukan_tipe' => 'audit',
+            'rujukan_id' => null,
+            'pengguna_id' => $admin->id,
+            'alasan' => 'Selisih hitung fisik',
+            'created_at' => $periode,
+        ]);
+
+        $sesudah = $this->actingAs($admin)
+            ->get(route('panel.admin.keuangan.buku_kas', ['bulan' => 1, 'tahun' => 2024]))
+            ->assertOk()
+            ->assertSee('Kerugian Non-Kas')
+            ->assertSee('Pembuangan bahan rusak '.$bahan->nama)
+            ->assertSee('Selisih stok (opname) '.$bahan->nama)
+            ->assertSee('Rp 25.000')
+            ->assertSee('Rp 50.000');
+
+        $this->assertSame(
+            $kerugianSebelum + 75000,
+            (int) $sesudah->viewData('totalKerugianBahanNonKas'),
+            'Total kerugian non-kas = 1.000 g x Rp 25 + 2.000 g x Rp 25 = Rp 75.000.'
+        );
+        $this->assertSame(
+            $kasKeluarSebelum,
+            (int) $sesudah->viewData('totalKasKeluar'),
+            'Kerugian persediaan bukan kas keluar, total kas keluar tidak boleh berubah.'
+        );
+        $this->assertSame(
+            $saldoSebelum,
+            (int) $sesudah->viewData('saldoKasBersih'),
+            'Saldo kas tidak boleh berubah karena tidak ada uang yang keluar.'
+        );
+    }
+
     private function admin(): Pengguna
     {
         return Pengguna::create([

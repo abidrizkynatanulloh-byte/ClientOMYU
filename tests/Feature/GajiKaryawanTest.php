@@ -132,7 +132,7 @@ class GajiKaryawanTest extends TestCase
         ]));
 
         $respons->assertOk()
-            ->assertSee('TOTAL BEBAN (OPERASIONAL + GAJI)')
+            ->assertSee('TOTAL BEBAN (OPERASIONAL + GAJI + KERUGIAN BAHAN)')
             ->assertSee('Gaji karyawan Januari 2024')
             ->assertViewHas('totalGaji', 25000)
             ->assertViewHas('totalBebanUsaha', 25000)

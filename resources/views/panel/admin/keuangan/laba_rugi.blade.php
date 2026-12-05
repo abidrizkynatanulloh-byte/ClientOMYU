@@ -93,12 +93,15 @@
                data-counter-prefix="Rp ">
                 Rp {{ number_format($labaBersih, 0, ',', '.') }}
             </p>
-            <div class="flex items-center gap-1.5 mt-1 text-[11px]">
+            <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
                 <span class="font-bold {{ $labaBersih >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200' }} px-2 py-0.2 rounded-full border">
                     Net Margin: {{ $marginLabaBersih }}%
                 </span>
                 <span class="font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.2 rounded-full">
                     Gaji: Rp {{ number_format($totalGaji, 0, ',', '.') }}
+                </span>
+                <span class="font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.2 rounded-full">
+                    Rugi Bahan: Rp {{ number_format($totalKerugianBahan, 0, ',', '.') }}
                 </span>
             </div>
         </div>
@@ -206,10 +209,39 @@
                         </tr>
                     @endforeach
 
+                    <!-- Kerugian Bahan: Pembuangan & Selisih Opname -->
+                    <tr>
+                        <td class="py-2.5 px-8 font-bold text-rose-800">
+                            • Kerugian Bahan (Pembuangan &amp; Selisih Stok)
+                            @if($daftarKerugianBahan->isNotEmpty())
+                                <span class="text-[11px] font-normal text-slate-400">({{ $daftarKerugianBahan->count() }} catatan)</span>
+                            @endif
+                        </td>
+                        <td class="py-2.5 px-4 text-right font-bold text-rose-600">
+                            (Rp {{ number_format($totalKerugianBahan, 0, ',', '.') }})
+                        </td>
+                    </tr>
+                    @foreach($daftarKerugianBahan as $kerugian)
+                        <tr>
+                            <td class="py-2 px-12 text-slate-600">
+                                – {{ $kerugian->nama_bahan }}
+                                <span class="text-[11px] font-semibold {{ $kerugian->jenis === 'opname' ? 'text-amber-700' : 'text-rose-700' }}">
+                                    ({{ $kerugian->jenis === 'opname' ? 'selisih opname' : 'pembuangan' }})
+                                </span>
+                                <span class="text-[11px] text-slate-400">
+                                    {{ \Carbon\Carbon::parse($kerugian->created_at)->format('d/m/Y') }}@if($kerugian->alasan): {{ $kerugian->alasan }}@endif
+                                </span>
+                            </td>
+                            <td class="py-2 px-4 text-right font-semibold text-rose-600">
+                                (Rp {{ number_format($kerugian->nilai_rugi, 0, ',', '.') }})
+                            </td>
+                        </tr>
+                    @endforeach
+
                     <!-- Subtotal Beban -->
                     <tr class="bg-rose-50/50 border-t border-rose-200">
                         <td class="py-3 px-4 font-bold text-rose-900">
-                            TOTAL BEBAN (OPERASIONAL + GAJI)
+                            TOTAL BEBAN (OPERASIONAL + GAJI + KERUGIAN BAHAN)
                         </td>
                         <td class="py-3 px-4 text-right font-black text-rose-600">
                             (Rp {{ number_format($totalBebanUsaha, 0, ',', '.') }})

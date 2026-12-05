@@ -68,6 +68,18 @@ class Bahan extends Model
         return round($jumlahFisik * ($rendemen / 100), 3);
     }
 
+    /**
+     * Stok fisik utuh yang setara dengan stok siap pakai saat ini.
+     * Dipakai untuk prefill audit agar input fisik hanya dikonversi sekali.
+     */
+    public function getStokFisikSetaraAttribute(): float
+    {
+        $rendemenPersen = (float) $this->rendemen_standar;
+        $rendemen = ($rendemenPersen > 0 ? max(1.0, min(100.0, $rendemenPersen)) : 100.0) / 100;
+
+        return round((float) $this->stok / $rendemen, 3);
+    }
+
     // Harga beli per satuan beli (kg, pack, dll.) untuk ditampilkan kembali di form.
     public function getHargaBeliAttribute(): float
     {

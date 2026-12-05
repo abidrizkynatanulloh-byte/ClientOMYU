@@ -89,6 +89,7 @@
     .form-input, .form-select { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 11px; font-size: 13px; outline: none; background: #fff; font-family: inherit; }
     .form-input:focus, .form-select:focus { border-color: #198754; box-shadow: 0 0 0 3px rgba(25,135,84,.12); }
     .form-dua { display: grid; grid-template-columns: 2fr 1fr; gap: 9px; }
+    .form-hint { font-size: 11px; color: #475569; margin-top: 6px; line-height: 1.4; }
     .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
     .modal-actions .btn { flex: 1; }
     @media (min-width: 768px) {
@@ -180,7 +181,7 @@
                         <span class="toggle-label">{{ $bahan->aktif ? 'Tersedia' : 'Ditutup' }}</span>
                         <button type="button" class="btn-mini" data-pasokan="{{ $bahan->id }}" data-nama="{{ $bahan->nama }}" data-satuan="{{ $bahan->satuan_beli ?: $satuan }}">Pasokan</button>
                         <button type="button" class="btn-mini" data-buang="{{ $bahan->id }}" data-nama="{{ $bahan->nama }}" data-satuan="{{ $satuan }}">Buang</button>
-                        <button type="button" class="btn-mini" data-audit="{{ $bahan->id }}" data-nama="{{ $bahan->nama }}" data-stok="{{ (float) $bahan->stok }}" data-satuan="{{ $satuan }}">Audit</button>
+                        <button type="button" class="btn-mini" data-audit="{{ $bahan->id }}" data-nama="{{ $bahan->nama }}" data-stok="{{ (float) $bahan->stok_fisik_setara }}" data-satuan="{{ $satuan }}" data-satuan-beli="{{ $bahan->satuan_beli }}" data-satuan-dasar="{{ $bahan->satuan_dasar }}" data-konversi="{{ (float) $bahan->konversi }}" data-rendemen="{{ (float) $bahan->rendemen_standar }}">Audit</button>
                     </div>
                 </article>
             @empty
@@ -325,7 +326,12 @@
             <select class="form-select" id="pasokanBahan" name="bahan_id" required>
                 <option value="">Pilih bahan</option>
                 @foreach($semuaBahanList as $bahan)
-                    <option value="{{ $bahan->id }}" data-satuan="{{ $bahan->satuan_beli ?: $bahan->satuan_dasar }}">{{ $bahan->nama }} ({{ number_format($bahan->stok_tersedia, 2, ',', '.') }} {{ $bahan->satuan_dasar }})</option>
+                    <option value="{{ $bahan->id }}"
+                            data-satuan="{{ $bahan->satuan_beli ?: $bahan->satuan_dasar }}"
+                            data-satuan-beli="{{ $bahan->satuan_beli }}"
+                            data-satuan-dasar="{{ $bahan->satuan_dasar }}"
+                            data-konversi="{{ (float) $bahan->konversi }}"
+                            data-rendemen="{{ (float) $bahan->rendemen_standar }}">{{ $bahan->nama }} ({{ number_format($bahan->stok_tersedia, 2, ',', '.') }} {{ $bahan->satuan_dasar }})</option>
                 @endforeach
             </select>
             <div class="form-dua">
@@ -342,6 +348,7 @@
                     </select>
                 </div>
             </div>
+            <p class="form-hint" id="previewPasokan">Pilih bahan dan isi jumlah untuk melihat hasil konversi rendemen.</p>
             <label class="form-label" for="totalHargaPasokan">Uang Keluar (Rp)</label>
             <input class="form-input" type="number" id="totalHargaPasokan" name="total_harga" min="0" step="1" placeholder="Isi harga beli sebenarnya">
             <p class="text-xs text-slate-500 mt-1">Isi total tagihan pembelian sebenarnya. Harga rata-rata bahan dan HPP per cup akan menyesuaikan otomatis, dan nominalnya muncul di Buku Mutasi Kas. Kosongkan untuk memakai harga rata-rata saat ini.</p>
@@ -371,7 +378,12 @@
             <select class="form-select" id="buangBahan" name="bahan_id" required>
                 <option value="">Pilih bahan</option>
                 @foreach($semuaBahanList as $bahan)
-                    <option value="{{ $bahan->id }}" data-satuan="{{ $bahan->satuan_dasar }}">{{ $bahan->nama }} (tersedia {{ number_format($bahan->stok_tersedia, 2, ',', '.') }} {{ $bahan->satuan_dasar }})</option>
+                    <option value="{{ $bahan->id }}"
+                            data-satuan="{{ $bahan->satuan_dasar }}"
+                            data-satuan-beli="{{ $bahan->satuan_beli }}"
+                            data-satuan-dasar="{{ $bahan->satuan_dasar }}"
+                            data-konversi="{{ (float) $bahan->konversi }}"
+                            data-rendemen="{{ (float) $bahan->rendemen_standar }}">{{ $bahan->nama }} (tersedia {{ number_format($bahan->stok_tersedia, 2, ',', '.') }} {{ $bahan->satuan_dasar }})</option>
                 @endforeach
             </select>
             <div class="form-dua">
@@ -388,6 +400,7 @@
                     </select>
                 </div>
             </div>
+            <p class="form-hint" id="previewPembuangan">Pilih bahan dan isi jumlah untuk melihat hasil konversi rendemen.</p>
             <label class="form-label" for="alasanBuang">Alasan Pembuangan</label>
             <input class="form-input" type="text" id="alasanBuang" name="alasan" minlength="3" maxlength="255" placeholder="Contoh: buah berjamur saat sortiran" required>
             <div class="modal-actions">
@@ -414,7 +427,7 @@
             <input class="form-input" type="text" id="auditNama" readonly>
             <div class="form-dua">
                 <div>
-                    <label class="form-label" for="auditStok">Stok Fisik</label>
+                    <label class="form-label" for="auditStok">Stok Fisik Utuh (sebelum rendemen)</label>
                     <input class="form-input" type="number" id="auditStok" name="stok_fisik" min="0" step="0.001" required>
                 </div>
                 <div>
@@ -426,6 +439,7 @@
                     </select>
                 </div>
             </div>
+            <p class="form-hint" id="previewAudit">Pilih bahan dan isi jumlah untuk melihat hasil konversi rendemen.</p>
             <label class="form-label" for="auditCatatan">Catatan Audit</label>
             <input class="form-input" type="text" id="auditCatatan" name="catatan" minlength="3" maxlength="255" placeholder="Contoh: opname pagi" required>
             <div class="modal-actions">
@@ -471,6 +485,105 @@
         select.appendChild(opsi);
     }
 
+    function angka(nilai) {
+        return (Number(nilai) || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    }
+
+    function keSatuanDasar(jumlah, satuan, data) {
+        const dasar = (data.satuanDasar || '').toLowerCase();
+        const beli = (data.satuanBeli || '').toLowerCase();
+        const input = (satuan || '').toLowerCase();
+        const konversi = parseFloat(data.konversi) || 1;
+
+        if (input === dasar) {
+            return jumlah;
+        }
+        if (beli !== '' && input === beli) {
+            return jumlah * konversi;
+        }
+        if (input === 'kg') {
+            return dasar === 'g' ? jumlah * 1000 : jumlah;
+        }
+        if (input === 'gram' || input === 'gr' || input === 'g') {
+            return jumlah;
+        }
+        if (input === 'liter' || input === 'l') {
+            return dasar === 'ml' ? jumlah * 1000 : jumlah;
+        }
+        if (input === 'ml') {
+            return jumlah;
+        }
+        if (input === 'pack') {
+            return dasar === 'pcs' ? jumlah * konversi : jumlah;
+        }
+
+        return jumlah;
+    }
+
+    function tampilkanPreview(targetId, jumlah, satuan, data) {
+        const target = document.getElementById(targetId);
+        if (!target) {
+            return;
+        }
+        if (!data || !data.rendemen) {
+            target.textContent = 'Pilih bahan dan isi jumlah untuk melihat hasil konversi rendemen.';
+            return;
+        }
+
+        const rendemen = parseFloat(data.rendemen) || 100;
+        const fisik = keSatuanDasar(jumlah, satuan, data);
+        const siapPakai = fisik * (rendemen / 100);
+
+        target.textContent = angka(jumlah) + ' ' + satuan + ' → ' + angka(siapPakai) + ' ' + (data.satuanDasar || '') + ' siap pakai (rendemen ' + angka(rendemen) + '%)';
+    }
+
+    function dataDariOption(option) {
+        if (!option) {
+            return null;
+        }
+
+        return {
+            satuanBeli: option.dataset.satuanBeli || '',
+            satuanDasar: option.dataset.satuanDasar || '',
+            konversi: option.dataset.konversi || '1',
+            rendemen: option.dataset.rendemen || '',
+        };
+    }
+
+    function perbaruiPreviewPasokan() {
+        tampilkanPreview(
+            'previewPasokan',
+            parseFloat(document.getElementById('jumlahPasokan').value) || 0,
+            document.getElementById('satuanPasokan').value,
+            dataDariOption(document.getElementById('pasokanBahan').selectedOptions[0])
+        );
+    }
+
+    function perbaruiPreviewPembuangan() {
+        tampilkanPreview(
+            'previewPembuangan',
+            parseFloat(document.getElementById('jumlahBuang').value) || 0,
+            document.getElementById('satuanBuang').value,
+            dataDariOption(document.getElementById('buangBahan').selectedOptions[0])
+        );
+    }
+
+    function perbaruiPreviewAudit() {
+        const form = document.getElementById('formAudit');
+
+        tampilkanPreview(
+            'previewAudit',
+            parseFloat(document.getElementById('auditStok').value) || 0,
+            document.getElementById('auditSatuan').value,
+            {
+                satuanBeli: form.dataset.satuanBeli || '',
+                satuanDasar: form.dataset.satuanDasar || '',
+                konversi: form.dataset.konversi || '1',
+                rendemen: form.dataset.rendemen || '',
+            }
+        );
+    }
+
     document.getElementById('bukaPasokan').addEventListener('click', function () { buka('modalPasokan'); });
     document.getElementById('bukaPembuangan').addEventListener('click', function () { buka('modalPembuangan'); });
 
@@ -478,6 +591,7 @@
         tombol.addEventListener('click', function () {
             document.getElementById('pasokanBahan').value = tombol.dataset.pasokan;
             pilihSatuan(document.getElementById('satuanPasokan'), tombol.dataset.satuan);
+            perbaruiPreviewPasokan();
             buka('modalPasokan');
         });
     });
@@ -486,16 +600,23 @@
         tombol.addEventListener('click', function () {
             document.getElementById('buangBahan').value = tombol.dataset.buang;
             pilihSatuan(document.getElementById('satuanBuang'), tombol.dataset.satuan);
+            perbaruiPreviewPembuangan();
             buka('modalPembuangan');
         });
     });
 
     document.querySelectorAll('[data-audit]').forEach(function (tombol) {
         tombol.addEventListener('click', function () {
-            document.getElementById('formAudit').action = ruteAudit.replace('__ID__', tombol.dataset.audit);
+            const form = document.getElementById('formAudit');
+            form.action = ruteAudit.replace('__ID__', tombol.dataset.audit);
+            form.dataset.satuanBeli = tombol.dataset.satuanBeli || '';
+            form.dataset.satuanDasar = tombol.dataset.satuanDasar || '';
+            form.dataset.konversi = tombol.dataset.konversi || '1';
+            form.dataset.rendemen = tombol.dataset.rendemen || '';
             document.getElementById('auditNama').value = tombol.dataset.nama;
             document.getElementById('auditStok').value = tombol.dataset.stok;
             pilihSatuan(document.getElementById('auditSatuan'), tombol.dataset.satuan);
+            perbaruiPreviewAudit();
             buka('modalAudit');
         });
     });
@@ -505,6 +626,7 @@
         if (pilihan) {
             pilihSatuan(document.getElementById('satuanPasokan'), pilihan.dataset.satuan);
         }
+        perbaruiPreviewPasokan();
     });
 
     document.getElementById('buangBahan').addEventListener('change', function () {
@@ -512,7 +634,15 @@
         if (pilihan) {
             pilihSatuan(document.getElementById('satuanBuang'), pilihan.dataset.satuan);
         }
+        perbaruiPreviewPembuangan();
     });
+
+    document.getElementById('jumlahPasokan').addEventListener('input', perbaruiPreviewPasokan);
+    document.getElementById('satuanPasokan').addEventListener('change', perbaruiPreviewPasokan);
+    document.getElementById('jumlahBuang').addEventListener('input', perbaruiPreviewPembuangan);
+    document.getElementById('satuanBuang').addEventListener('change', perbaruiPreviewPembuangan);
+    document.getElementById('auditStok').addEventListener('input', perbaruiPreviewAudit);
+    document.getElementById('auditSatuan').addEventListener('change', perbaruiPreviewAudit);
 
     document.querySelectorAll('[data-tutup]').forEach(function (tombol) {
         tombol.addEventListener('click', function () { tutup(tombol.dataset.tutup); });

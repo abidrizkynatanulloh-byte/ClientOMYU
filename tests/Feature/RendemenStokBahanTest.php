@@ -110,7 +110,56 @@ class RendemenStokBahanTest extends TestCase
         $this->assertSame(15000.0, (float) DB::table('pergerakan_stok')->where('bahan_id', $bahan->id)->value('nilai'));
     }
 
-    private function bahan(int $rendemen = 60, float $biayaRataRata = 15): Bahan
+    #[Test]
+    public function audit_bahan_mengonversi_stok_fisik_dengan_rendemen_bahan(): void
+    {
+        $staf = $this->staf();
+        $bahan = $this->bahan(rendemen: 60);
+
+        $this->actingAs($staf)
+            ->post(route('panel.staf.stok.audit', $bahan->id), [
+                'stok_fisik' => 1,
+                'satuan_input' => 'kg',
+                'catatan' => 'Opname semangka utuh',
+            ])
+            ->assertRedirect();
+
+        $bahan->refresh();
+
+        $this->assertSame(600.0, (float) $bahan->stok, 'Audit 1 kg fisik dengan rendemen 60% harus menjadi 600 g siap pakai.');
+        $this->assertSame(600.0, (float) DB::table('pergerakan_stok')->where('bahan_id', $bahan->id)->value('jumlah'));
+    }
+
+    #[Test]
+    public function pembuangan_bahan_mengurangi_stok_siap_pakai_setelah_rendemen(): void
+    {
+        $staf = $this->staf();
+        $bahan = $this->bahan(rendemen: 60, stok: 1000);
+
+        $this->actingAs($staf)
+            ->post(route('panel.staf.stok.pembuangan'), [
+                'bahan_id' => $bahan->id,
+                'jumlah_buang' => 1,
+                'satuan_input' => 'kg',
+                'alasan' => 'Buah berjamur',
+            ])
+            ->assertRedirect();
+
+        $bahan->refresh();
+
+        $this->assertSame(400.0, (float) $bahan->stok, 'Membuang 1 kg fisik dengan rendemen 60% harus mengurangi 600 g stok siap pakai.');
+        $this->assertSame(-600.0, (float) DB::table('pergerakan_stok')->where('bahan_id', $bahan->id)->value('jumlah'));
+    }
+
+    #[Test]
+    public function stok_fisik_setara_mengembalikan_berat_utuh_dari_stok_siap_pakai(): void
+    {
+        $bahan = $this->bahan(rendemen: 60, stok: 600);
+
+        $this->assertSame(1000.0, (float) $bahan->stok_fisik_setara);
+    }
+
+    private function bahan(int $rendemen = 60, float $biayaRataRata = 15, float $stok = 0): Bahan
     {
         Bahan::query()->update(['aktif' => 0]);
 
@@ -122,7 +171,7 @@ class RendemenStokBahanTest extends TestCase
             'konversi' => 1000,
             'rendemen_standar' => $rendemen,
             'batas_minimum' => 0,
-            'stok' => 0,
+            'stok' => $stok,
             'biaya_rata_rata' => $biayaRataRata,
             'aktif' => true,
         ]);
