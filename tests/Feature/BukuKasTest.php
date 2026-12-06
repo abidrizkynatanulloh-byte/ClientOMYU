@@ -6,6 +6,9 @@ use App\Models\Bahan;
 use App\Models\Pembayaran;
 use App\Models\Pengguna;
 use App\Models\Pesanan;
+use App\Models\Produk;
+use App\Models\Resep;
+use App\Models\VarianProduk;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Carbon;
@@ -339,6 +342,88 @@ class BukuKasTest extends TestCase
             (int) $sesudah->viewData('saldoKasBersih'),
             'Saldo kas tidak boleh berubah karena tidak ada uang yang keluar.'
         );
+    }
+
+    #[Test]
+    public function buku_kas_menampilkan_waste_produk_sebagai_kerugian_non_kas_tanpa_mengubah_saldo(): void
+    {
+        $admin = $this->admin();
+        $staf = $this->staf();
+        $bahan = $this->bahan('Bahan Waste '.Str::upper(Str::random(5)), 5000, 25);
+        $produk = $this->produkDenganResep($bahan, 100);
+
+        $sebelum = $this->actingAs($admin)
+            ->get(route('panel.admin.keuangan.buku_kas'))
+            ->assertOk();
+
+        $kerugianSebelum = (int) $sebelum->viewData('totalKerugianBahanNonKas');
+        $kasKeluarSebelum = (int) $sebelum->viewData('totalKasKeluar');
+        $saldoSebelum = (int) $sebelum->viewData('saldoKasBersih');
+
+        $this->actingAs($staf)
+            ->post(route('panel.staf.produksi.catat-gagal'), [
+                'tipe_item' => 'produk',
+                'item_id' => $produk->id,
+                'jumlah' => 1,
+                'satuan' => 'cup',
+                'alasan' => 'Jus tumpah saat diserahkan',
+            ])
+            ->assertRedirect();
+
+        $sesudah = $this->actingAs($admin)
+            ->get(route('panel.admin.keuangan.buku_kas'))
+            ->assertOk()
+            ->assertSee('Kerugian Non-Kas')
+            ->assertSee('Gagal racik / waste '.$produk->nama)
+            ->assertSee('Jus tumpah saat diserahkan')
+            ->assertSee('Rp 2.500');
+
+        $this->assertSame(
+            $kerugianSebelum + 2500,
+            (int) $sesudah->viewData('totalKerugianBahanNonKas'),
+            'Waste produk 1 cup harus menambah kerugian non-kas sebesar HPP Rp 2.500.'
+        );
+        $this->assertSame(
+            $kasKeluarSebelum,
+            (int) $sesudah->viewData('totalKasKeluar'),
+            'Kerugian waste produk bukan kas keluar.'
+        );
+        $this->assertSame(
+            $saldoSebelum,
+            (int) $sesudah->viewData('saldoKasBersih'),
+            'Saldo kas tidak boleh berubah karena tidak ada uang yang keluar.'
+        );
+    }
+
+    private function produkDenganResep(Bahan $bahan, float $takaran): Produk
+    {
+        $nama = 'Jus Waste '.Str::upper(Str::random(6));
+
+        $produk = Produk::create([
+            'nama' => $nama,
+            'slug' => Str::slug($nama).'-'.Str::lower(Str::random(5)),
+            'harga' => 10000,
+            'stok' => 10,
+            'aktif' => true,
+        ]);
+
+        $varian = VarianProduk::create([
+            'produk_id' => $produk->id,
+            'nama' => 'Reguler',
+            'harga' => 10000,
+            'aktif' => true,
+        ]);
+
+        $resep = Resep::create([
+            'varian_id' => $varian->id,
+            'versi' => 1,
+            'berlaku_mulai' => now(),
+            'aktif' => true,
+        ]);
+
+        $resep->bahanList()->sync([$bahan->id => ['takaran' => $takaran]]);
+
+        return $produk;
     }
 
     private function admin(): Pengguna

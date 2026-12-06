@@ -7,6 +7,7 @@ use App\Models\LogAktivitas;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use App\Support\KapasitasMenu;
+use App\Support\ResepItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -21,7 +22,10 @@ class PesananController extends Controller
         'siap_diambil' => ['selesai', 'dibatalkan'],
     ];
 
-    public function __construct(private KapasitasMenu $kapasitasMenu) {}
+    public function __construct(
+        private KapasitasMenu $kapasitasMenu,
+        private ResepItem $resepItem
+    ) {}
 
     public function index(Request $request)
     {
@@ -107,7 +111,15 @@ class PesananController extends Controller
         $pembayaranAktif = $this->pembayaranAktif($pesanan);
         $buktiPembayaranTersedia = $pembayaranAktif?->memilikiBuktiPembayaran() ?? false;
 
-        return view('panel.staf.pesanan.detail', compact('pesanan', 'pembayaranAktif', 'buktiPembayaranTersedia'));
+        $rincianItem = $pesanan->itemPesanan->mapWithKeys(function ($item) {
+            return [$item->id => $this->resepItem->rincian(
+                $item->resep_id ? (int) $item->resep_id : null,
+                $item->varian_id ? (int) $item->varian_id : null,
+                is_array($item->detail_mix) ? $item->detail_mix : null,
+            )];
+        });
+
+        return view('panel.staf.pesanan.detail', compact('pesanan', 'pembayaranAktif', 'buktiPembayaranTersedia', 'rincianItem'));
     }
 
     public function scan()

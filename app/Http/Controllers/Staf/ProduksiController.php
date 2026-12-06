@@ -4,23 +4,27 @@ namespace App\Http\Controllers\Staf;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bahan;
+use App\Models\KerugianProduk;
 use App\Models\LogAktivitas;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\RiwayatStok;
+use App\Models\VarianProduk;
 use App\Support\KapasitasMenu;
+use App\Support\ResepItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class ProduksiController extends Controller
 {
-    public function __construct(private KapasitasMenu $kapasitasMenu) {}
+    public function __construct(
+        private KapasitasMenu $kapasitasMenu,
+        private ResepItem $resepItem
+    ) {}
 
-    public function index(Request $request)
+    public function index()
     {
-        $mode = in_array($request->get('mode'), ['kartu', 'kds'], true) ? $request->get('mode') : 'kartu';
-
         $pesananAktif = Pesanan::with(['itemPesanan.produk', 'pembayaran'])
             ->whereIn('status_pesanan', ['diproses', 'dikonfirmasi', 'menunggu_verifikasi'])
             ->where('status_pembayaran', 'lunas')
@@ -29,33 +33,18 @@ class ProduksiController extends Controller
             ->get()
             ->map(function ($pesanan) {
                 $pesanan->durasi_menit = (int) $pesanan->created_at->diffInMinutes(now());
+                $pesanan->rincianItem = $pesanan->itemPesanan->mapWithKeys(function ($item) {
+                    return [$item->id => $this->resepItem->rincian(
+                        $item->resep_id ? (int) $item->resep_id : null,
+                        $item->varian_id ? (int) $item->varian_id : null,
+                        is_array($item->detail_mix) ? $item->detail_mix : null,
+                    )];
+                });
 
                 return $pesanan;
             });
 
         $totalAktifCount = $pesananAktif->count();
-
-        $sedangDibuat = $pesananAktif->first(function ($p) {
-            return $p->status_pesanan === 'diproses';
-        }) ?? $pesananAktif->first();
-
-        $sisaAntrean = $pesananAktif->reject(function ($p) use ($sedangDibuat) {
-            return $sedangDibuat && $p->id === $sedangDibuat->id;
-        })->values();
-
-        $berikutnya = $sisaAntrean->first();
-        $antreanMenunggu = $sisaAntrean->slice(1)->values();
-
-        $siapDiambil = Pesanan::with(['itemPesanan.produk'])
-            ->where('status_pesanan', 'siap_diambil')
-            ->latest('updated_at')
-            ->take(5)
-            ->get()
-            ->map(function ($pesanan) {
-                $pesanan->durasi_menit = (int) $pesanan->created_at->diffInMinutes($pesanan->updated_at ?? now());
-
-                return $pesanan;
-            });
 
         if ($totalAktifCount >= 5) {
             $statusBeban = 'Pagi Ramai';
@@ -72,13 +61,8 @@ class ProduksiController extends Controller
         $daftarBahan = Bahan::where('aktif', 1)->orderBy('nama')->get();
 
         return view('panel.staf.produksi.index', compact(
-            'mode',
             'pesananAktif',
             'totalAktifCount',
-            'sedangDibuat',
-            'berikutnya',
-            'antreanMenunggu',
-            'siapDiambil',
             'statusBeban',
             'bebanWarna',
             'daftarProduk',
@@ -198,6 +182,20 @@ class ProduksiController extends Controller
                         'catatan' => '[Gagal Racik/Waste] '.$alasan,
                     ]);
 
+                    // Produk jadi yang dibuang bukan penjualan, jadi HPP-nya
+                    // dicatat sebagai kerugian non-kas agar masuk laba rugi
+                    // dan Buku Mutasi Kas tanpa mengubah saldo kas.
+                    $nilaiKerugian = (int) round($this->hitungHppProduk($produk) * $jumlah);
+
+                    KerugianProduk::create([
+                        'produk_id' => $produk->id,
+                        'nama_produk' => $produk->nama,
+                        'pengguna_id' => auth()->id(),
+                        'jumlah' => $jumlah,
+                        'nilai' => $nilaiKerugian,
+                        'alasan' => $alasan,
+                    ]);
+
                     $namaItem = $produk->nama;
                 } else {
                     $bahan = Bahan::whereKey($request->item_id)->lockForUpdate()->firstOrFail();
@@ -208,8 +206,9 @@ class ProduksiController extends Controller
                     }
 
                     $stokSesudah = (float) $bahan->stok - $jumlah;
+                    $nilaiKerugian = $jumlah * (float) $bahan->biaya_rata_rata;
                     $bahan->update(['stok' => $stokSesudah]);
-                    $bahan->catatPergerakan('rusak', -$jumlah, $stokSesudah, 'waste', null, auth()->id(), $alasan);
+                    $bahan->catatPergerakan('rusak', -$jumlah, $stokSesudah, 'waste', null, auth()->id(), $alasan, $nilaiKerugian);
                     $namaItem = $bahan->nama;
                 }
 
@@ -232,5 +231,27 @@ class ProduksiController extends Controller
         }
 
         return back()->with('sukses', 'Laporan bahan tumpah/gagal racik berhasil disimpan dan stok otomatis disesuaikan.');
+    }
+
+    /**
+     * HPP satu unit produk diambil dari resep varian aktifnya. Produk jadi
+     * yang dibuang dinilai sebesar biaya bahan + kemasan yang sudah terpakai.
+     */
+    private function hitungHppProduk(Produk $produk): float
+    {
+        $varian = VarianProduk::query()
+            ->where('produk_id', $produk->id)
+            ->whereHas('resepAktif')
+            ->orderByDesc('aktif')
+            ->orderBy('id')
+            ->first();
+
+        if (! $varian instanceof VarianProduk) {
+            return 0.0;
+        }
+
+        $hitungan = $this->resepItem->hitung(null, (int) $varian->id);
+
+        return (float) $hitungan['hpp_bahan'] + (float) $hitungan['hpp_kemasan'];
     }
 }

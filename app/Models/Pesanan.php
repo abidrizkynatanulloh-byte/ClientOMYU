@@ -177,6 +177,7 @@ class Pesanan extends Model
                         'rujukan_id' => $this->id,
                         'pengguna_id' => $stafId,
                         'alasan' => 'Resep pesanan '.$this->kode_pesanan,
+                        'created_at' => now(),
                     ];
                 }
 
@@ -260,6 +261,7 @@ class Pesanan extends Model
                     'rujukan_id' => $this->id,
                     'pengguna_id' => $stafId,
                     'alasan' => 'Pembatalan pesanan '.$this->kode_pesanan,
+                    'created_at' => now(),
                 ]);
             }
 

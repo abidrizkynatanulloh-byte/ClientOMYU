@@ -258,7 +258,7 @@
                             <td class="kanan">{{ number_format((float) $gerakan->jumlah, 2, ',', '.') }} {{ $gerakan->satuan_dasar }}</td>
                             <td class="kanan">{{ number_format((float) $gerakan->stok_setelah, 2, ',', '.') }} {{ $gerakan->satuan_dasar }}</td>
                             <td>{{ $gerakan->alasan ?: '-' }}</td>
-                            <td>{{ \Carbon\Carbon::parse($gerakan->created_at)->format('d M H:i') }}</td>
+                            <td>{{ $gerakan->created_at ? \Carbon\Carbon::parse($gerakan->created_at)->format('d M H:i') : '-' }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="empty">Belum ada pergerakan stok bahan.</td></tr>

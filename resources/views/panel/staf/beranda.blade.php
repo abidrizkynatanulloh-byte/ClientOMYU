@@ -283,18 +283,7 @@
                             <div class="queue-note">Catatan: {{ $pesanan->catatan }}</div>
                         @endif
                         <div class="queue-actions">
-                            @if($pesanan->status_pesanan === 'menunggu_verifikasi')
-                                <form method="POST" action="{{ route('panel.staf.pesanan.update-status', $pesanan->id) }}">
-                                    @csrf
-                                    <input type="hidden" name="status_pesanan" value="dikonfirmasi">
-                                    <button type="submit" class="btn btn-primary"
-                                            data-confirm="Apakah Anda yakin ingin mengaktifkan pesanan #{{ $pesanan->kode_pesanan }} dan melanjutkan ke produksi?"
-                                            data-confirm-title="Konfirmasi Pesanan?"
-                                            data-confirm-code="#{{ $pesanan->kode_pesanan }}"
-                                            data-confirm-btn="Ya, Konfirmasi"
-                                            data-confirm-type="success">Konfirmasi</button>
-                                </form>
-                            @elseif($pesanan->status_pesanan === 'dikonfirmasi')
+                            @if($pesanan->status_pesanan === 'dikonfirmasi')
                                 <form method="POST" action="{{ route('panel.staf.pesanan.update-status', $pesanan->id) }}">
                                     @csrf
                                     <input type="hidden" name="status_pesanan" value="diproses">

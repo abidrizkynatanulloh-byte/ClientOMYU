@@ -13,9 +13,6 @@
     .beban-merah { background: #fee2e2; color: #991b1b; }
     .beban-oranye { background: #ffedd5; color: #9a3412; }
     .beban-hijau { background: #dcfce7; color: #166534; }
-    .segmented { display: flex; gap: 4px; background: #e2e8f0; border-radius: 14px; padding: 4px; }
-    .segmented a { flex: 1; text-decoration: none; text-align: center; border-radius: 10px; padding: 9px 8px; font-size: 12px; font-weight: 900; color: #64748b; }
-    .segmented a.active { background: #fff; color: #0f172a; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
     .prod-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; }
     .prod-card.aktif { border-color: #137333; box-shadow: 0 6px 14px -10px rgba(19,115,51,.6); }
     .prod-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
@@ -30,22 +27,16 @@
     .prod-buyer { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
     .prod-buyer span:last-child { font-size: 11px; font-weight: 700; color: #64748b; }
     .prod-items { display: grid; gap: 6px; background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
-    .prod-item { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
-    .prod-item strong { color: #0f172a; }
+    .prod-item { display: grid; gap: 3px; font-size: 12px; }
+    .prod-item-head { display: flex; justify-content: space-between; gap: 8px; }
+    .prod-item-head strong { color: #0f172a; }
+    .prod-item-head span { font-size: 11px; color: #64748b; }
     .prod-catatan { font-size: 11px; color: #15803d; font-weight: 700; }
     .prod-note { background: #fffbeb; border: 1px solid #fef3c7; color: #78350f; border-radius: 10px; padding: 9px; font-size: 11px; margin-bottom: 10px; }
     .btn { display: block; width: 100%; border: 0; border-radius: 11px; padding: 12px 14px; font-size: 13px; font-weight: 900; cursor: pointer; text-align: center; text-decoration: none; }
     .btn-selesai { background: #198754; color: #fff; }
     .btn-mulai { background: #ea580c; color: #fff; }
-    .btn-ringan { background: #f1f5f9; color: #334155; }
     .prod-empty { background: #fff; border: 1px dashed #cbd5e1; border-radius: 16px; padding: 28px 16px; text-align: center; color: #64748b; font-size: 13px; }
-    .prod-subhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 9px; }
-    .prod-subhead h2 { font-size: 15px; font-weight: 900; color: #0f172a; }
-    .prod-subhead span { font-size: 11px; font-weight: 800; color: #15803d; text-decoration: none; }
-    .pickup-list { display: grid; gap: 8px; }
-    .pickup-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 12px; font-size: 12px; }
-    .pickup-item strong { display: block; color: #0f172a; font-size: 13px; }
-    .pickup-item small { color: #64748b; }
     .kds-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .kds-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .kds-head button { background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; color: #334155; cursor: pointer; }
@@ -79,211 +70,64 @@
         <div class="beban-pill beban-{{ $bebanWarna }}">Beban {{ $statusBeban }}</div>
     </section>
 
-    <div class="segmented">
-        <a href="{{ route('panel.staf.produksi.index', ['mode' => 'kartu']) }}" class="{{ $mode === 'kartu' ? 'active' : '' }}">Tampilan Kartu</a>
-        <a href="{{ route('panel.staf.produksi.index', ['mode' => 'kds']) }}" class="{{ $mode === 'kds' ? 'active' : '' }}">KDS Mode</a>
+    <div class="kds-head">
+        <div style="font-size:12px;font-weight:800;color:#475569;">Kitchen Display System &middot; {{ $pesananAktif->count() }} kartu aktif</div>
+        <button type="button" onclick="window.location.reload()">Refresh Layar</button>
     </div>
-
-    @if($mode === 'kartu')
-        @if(! $sedangDibuat && ! $berikutnya && $antreanMenunggu->isEmpty())
-            <div class="prod-empty">Belum ada pesanan yang perlu diracik saat ini.</div>
-        @endif
-
-        @if($sedangDibuat)
-            <article class="prod-card aktif">
+    <div class="kds-grid">
+        @forelse($pesananAktif as $order)
+            <article class="prod-card {{ $order->status_pesanan === 'diproses' ? 'aktif' : '' }}">
                 <div class="prod-card-head">
-                    <span class="prod-code">#{{ $sedangDibuat->kode_pesanan }}</span>
-                    <span class="prod-badge diproses"><span class="pulse-live-dot"></span> {{ str_replace('_', ' ', $sedangDibuat->status_pesanan) }}</span>
-                    <span class="prod-durasi">Menunggu {{ (int) $sedangDibuat->durasi_menit }} menit</span>
+                    <span class="prod-code">#{{ $order->kode_pesanan }}</span>
+                    <span class="prod-badge {{ $order->status_pesanan }}">{{ str_replace('_', ' ', $order->status_pesanan) }}</span>
+                    <span class="prod-durasi">{{ (int) $order->durasi_menit }} menit</span>
                 </div>
                 <div class="prod-body">
                     <div class="prod-buyer">
-                        <span>{{ $sedangDibuat->nama_pembeli }}</span>
-                        <span>{{ $sedangDibuat->created_at->format('H:i') }}</span>
+                        <span>{{ $order->nama_pembeli }}</span>
+                        <span>{{ $order->created_at->format('H:i') }}</span>
                     </div>
                     <div class="prod-items">
-                        @foreach($sedangDibuat->itemPesanan as $item)
+                        @foreach($order->itemPesanan as $item)
                             <div class="prod-item">
-                                <strong>{{ $item->jumlah }}x {{ $item->nama_produk }}</strong>
-                                @if($item->nama_varian)<span>{{ $item->nama_varian }}</span>@endif
-                            </div>
-                        @endforeach
-                    </div>
-                    @if($sedangDibuat->catatan)
-                        <div class="prod-note">Catatan: {{ $sedangDibuat->catatan }}</div>
-                    @endif
-                    @if(in_array($sedangDibuat->status_pesanan, ['diproses', 'dikonfirmasi'], true))
-                        <form method="POST" action="{{ route('panel.staf.produksi.selesai-racik', $sedangDibuat->id) }}">
-                            @csrf
-                            <button type="submit" class="btn btn-selesai"
-                                    data-confirm="Apakah Anda yakin ingin menutup racikan pesanan #{{ $sedangDibuat->kode_pesanan }} dan menandainya siap diambil?"
-                                    data-confirm-title="Selesaikan Racikan?"
-                                    data-confirm-code="#{{ $sedangDibuat->kode_pesanan }}"
-                                    data-confirm-btn="Ya, Selesai"
-                                    data-confirm-type="success">Selesai Racik &middot; Siap Diambil</button>
-                        </form>
-                    @else
-                        <form method="POST" action="{{ route('panel.staf.produksi.mulai-racik', $sedangDibuat->id) }}">
-                            @csrf
-                            <button type="submit" class="btn btn-mulai"
-                                    data-confirm="Apakah Anda yakin ingin mengaktifkan pesanan #{{ $sedangDibuat->kode_pesanan }} dan mulai meraciknya sekarang?"
-                                    data-confirm-title="Mulai Racik?"
-                                    data-confirm-code="#{{ $sedangDibuat->kode_pesanan }}"
-                                    data-confirm-btn="Ya, Mulai Racik"
-                                    data-confirm-type="success">Mulai Racik Sekarang</button>
-                        </form>
-                    @endif
-                </div>
-            </article>
-        @endif
-
-        @if($berikutnya)
-            <article class="prod-card">
-                <div class="prod-card-head">
-                    <span class="prod-code">#{{ $berikutnya->kode_pesanan }}</span>
-                    <span class="prod-badge {{ $berikutnya->status_pesanan }}">{{ str_replace('_', ' ', $berikutnya->status_pesanan) }}</span>
-                    <span class="prod-durasi">Menunggu {{ (int) $berikutnya->durasi_menit }} menit</span>
-                </div>
-                <div class="prod-body">
-                    <div class="prod-buyer">
-                        <span>{{ $berikutnya->nama_pembeli }}</span>
-                        <span>{{ $berikutnya->created_at->format('H:i') }}</span>
-                    </div>
-                    <div class="prod-items">
-                        @foreach($berikutnya->itemPesanan as $item)
-                            <div class="prod-item">
-                                <strong>{{ $item->jumlah }}x {{ $item->nama_produk }}</strong>
-                                @if($item->nama_varian)<span>{{ $item->nama_varian }}</span>@endif
-                            </div>
-                        @endforeach
-                    </div>
-                    @if($berikutnya->catatan)
-                        <div class="prod-note">Catatan: {{ $berikutnya->catatan }}</div>
-                    @endif
-                    <form method="POST" action="{{ route('panel.staf.produksi.mulai-racik', $berikutnya->id) }}">
-                        @csrf
-                        <button type="submit" class="btn btn-mulai"
-                                data-confirm="Apakah Anda yakin ingin mengaktifkan pesanan #{{ $berikutnya->kode_pesanan }} dan mulai meraciknya sekarang?"
-                                data-confirm-title="Mulai Racik?"
-                                data-confirm-code="#{{ $berikutnya->kode_pesanan }}"
-                                data-confirm-btn="Ya, Mulai Racik"
-                                data-confirm-type="success">Mulai Racik Sekarang</button>
-                    </form>
-                </div>
-            </article>
-        @endif
-
-        @foreach($antreanMenunggu as $menunggu)
-            <article class="prod-card">
-                <div class="prod-card-head">
-                    <span class="prod-code">#{{ $menunggu->kode_pesanan }}</span>
-                    <span class="prod-badge {{ $menunggu->status_pesanan }}">{{ str_replace('_', ' ', $menunggu->status_pesanan) }}</span>
-                    <span class="prod-durasi">Menunggu {{ (int) $menunggu->durasi_menit }} menit</span>
-                </div>
-                <div class="prod-body">
-                    <div class="prod-buyer">
-                        <span>{{ $menunggu->nama_pembeli }}</span>
-                        <span>{{ $menunggu->created_at->format('H:i') }}</span>
-                    </div>
-                    <div class="prod-items">
-                        @foreach($menunggu->itemPesanan as $item)
-                            <div class="prod-item">
-                                <strong>{{ $item->jumlah }}x {{ $item->nama_produk }}</strong>
-                                @if($item->nama_varian)<span>{{ $item->nama_varian }}</span>@endif
-                            </div>
-                        @endforeach
-                    </div>
-                    @if($menunggu->catatan)
-                        <div class="prod-note">Catatan: {{ $menunggu->catatan }}</div>
-                    @endif
-                    <form method="POST" action="{{ route('panel.staf.produksi.mulai-racik', $menunggu->id) }}">
-                        @csrf
-                        <button type="submit" class="btn btn-ringan"
-                                data-confirm="Apakah Anda yakin ingin mengaktifkan pesanan #{{ $menunggu->kode_pesanan }} dan memindahkannya ke blender?"
-                                data-confirm-title="Ambil ke Blender?"
-                                data-confirm-code="#{{ $menunggu->kode_pesanan }}"
-                                data-confirm-btn="Ya, Ambil"
-                                data-confirm-type="success">Ambil ke Blender</button>
-                    </form>
-                </div>
-            </article>
-        @endforeach
-
-        @if($siapDiambil->isNotEmpty())
-            <section>
-                <div class="prod-subhead">
-                    <h2>Siap Diambil ({{ $siapDiambil->count() }})</h2>
-                </div>
-                <div class="pickup-list">
-                    @foreach($siapDiambil as $siap)
-                        <div class="pickup-item">
-                            <div>
-                                <strong>#{{ $siap->kode_pesanan }}</strong>
-                                <small>{{ $siap->nama_pembeli }} &middot; {{ (int) $siap->durasi_menit }} menit produksi</small>
-                            </div>
-                            <a href="{{ route('panel.staf.pesanan.detail', $siap->id) }}" class="btn btn-ringan" style="width:auto;padding:8px 11px;">Detail</a>
-                        </div>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-    @else
-        <div class="kds-head">
-            <div style="font-size:12px;font-weight:800;color:#475569;">Kitchen Display System &middot; {{ $pesananAktif->count() }} kartu aktif</div>
-            <button type="button" onclick="window.location.reload()">Refresh Layar</button>
-        </div>
-        <div class="kds-grid">
-            @forelse($pesananAktif as $order)
-                <article class="prod-card {{ $order->status_pesanan === 'diproses' ? 'aktif' : '' }}">
-                    <div class="prod-card-head">
-                        <span class="prod-code">#{{ $order->kode_pesanan }}</span>
-                        <span class="prod-badge {{ $order->status_pesanan }}">{{ str_replace('_', ' ', $order->status_pesanan) }}</span>
-                        <span class="prod-durasi">{{ (int) $order->durasi_menit }} menit</span>
-                    </div>
-                    <div class="prod-body">
-                        <div class="prod-buyer">
-                            <span>{{ $order->nama_pembeli }}</span>
-                            <span>{{ $order->created_at->format('H:i') }}</span>
-                        </div>
-                        <div class="prod-items">
-                            @foreach($order->itemPesanan as $item)
-                                <div class="prod-item">
+                                <div class="prod-item-head">
                                     <strong>{{ $item->jumlah }}x {{ $item->nama_produk }}</strong>
                                     @if($item->nama_varian)<span>{{ $item->nama_varian }}</span>@endif
                                 </div>
-                            @endforeach
-                        </div>
-                        @if($order->catatan)
-                            <div class="prod-note">Catatan: {{ $order->catatan }}</div>
-                        @endif
-                        @if($order->status_pesanan === 'diproses')
-                            <form method="POST" action="{{ route('panel.staf.produksi.selesai-racik', $order->id) }}">
-                                @csrf
-                                <button type="submit" class="btn btn-selesai"
-                                        data-confirm="Apakah Anda yakin ingin menutup racikan pesanan #{{ $order->kode_pesanan }}?"
-                                        data-confirm-title="Selesaikan Racikan?"
-                                        data-confirm-code="#{{ $order->kode_pesanan }}"
-                                        data-confirm-btn="Ya, Selesai"
-                                        data-confirm-type="success">Selesai Racik</button>
-                            </form>
-                        @else
-                            <form method="POST" action="{{ route('panel.staf.produksi.mulai-racik', $order->id) }}">
-                                @csrf
-                                <button type="submit" class="btn btn-mulai"
-                                        data-confirm="Apakah Anda yakin ingin mengaktifkan pesanan #{{ $order->kode_pesanan }} dan mulai meraciknya sekarang?"
-                                        data-confirm-title="Mulai Racik?"
-                                        data-confirm-code="#{{ $order->kode_pesanan }}"
-                                        data-confirm-btn="Ya, Mulai Racik"
-                                        data-confirm-type="success">Mulai Racik</button>
-                            </form>
-                        @endif
+                                @include('panel.staf.partials.rincian-bahan', ['rincian' => $order->rincianItem[$item->id] ?? [], 'jumlah' => $item->jumlah])
+                            </div>
+                        @endforeach
                     </div>
-                </article>
-            @empty
-                <div class="prod-empty" style="grid-column:1/-1;">Tidak ada pesanan aktif di dapur.</div>
-            @endforelse
-        </div>
-    @endif
+                    @if($order->catatan)
+                        <div class="prod-note">Catatan: {{ $order->catatan }}</div>
+                    @endif
+                    @if($order->status_pesanan === 'diproses')
+                        <form method="POST" action="{{ route('panel.staf.produksi.selesai-racik', $order->id) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-selesai"
+                                    data-confirm="Apakah Anda yakin ingin menutup racikan pesanan #{{ $order->kode_pesanan }}?"
+                                    data-confirm-title="Selesaikan Racikan?"
+                                    data-confirm-code="#{{ $order->kode_pesanan }}"
+                                    data-confirm-btn="Ya, Selesai"
+                                    data-confirm-type="success">Selesai Racik</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('panel.staf.produksi.mulai-racik', $order->id) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-mulai"
+                                    data-confirm="Apakah Anda yakin ingin mengaktifkan pesanan #{{ $order->kode_pesanan }} dan mulai meraciknya sekarang?"
+                                    data-confirm-title="Mulai Racik?"
+                                    data-confirm-code="#{{ $order->kode_pesanan }}"
+                                    data-confirm-btn="Ya, Mulai Racik"
+                                    data-confirm-type="success">Mulai Racik</button>
+                        </form>
+                    @endif
+                </div>
+            </article>
+        @empty
+            <div class="prod-empty" style="grid-column:1/-1;">Tidak ada pesanan aktif di dapur.</div>
+        @endforelse
+    </div>
 
     <button type="button" class="waste-open" id="bukaWaste">Catat gagal racik / bahan tumpah</button>
 </div>

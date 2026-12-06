@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Bahan;
 use App\Models\Pengguna;
+use App\Models\Produk;
+use App\Models\Resep;
+use App\Models\VarianProduk;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
@@ -192,6 +195,60 @@ class LaporanLabaRugiTest extends TestCase
         );
     }
 
+    #[Test]
+    public function gagal_racik_produk_tercatat_sebagai_kerugian_di_laporan_laba_rugi(): void
+    {
+        $admin = $this->admin();
+        $staf = $this->staf();
+        $bahan = $this->bahan(stok: 5000, biayaRataRata: 25);
+        $produk = $this->produkDenganResep($bahan, 100);
+
+        $sebelum = $this->actingAs($admin)
+            ->get(route('panel.admin.keuangan.laba_rugi'))
+            ->assertOk();
+
+        $totalProdukSebelum = (float) $sebelum->viewData('totalKerugianProduk');
+        $labaBersihSebelum = (float) $sebelum->viewData('labaBersih');
+
+        $this->actingAs($staf)
+            ->post(route('panel.staf.produksi.catat-gagal'), [
+                'tipe_item' => 'produk',
+                'item_id' => $produk->id,
+                'jumlah' => 2,
+                'satuan' => 'cup',
+                'alasan' => 'Tumpah saat penuangan',
+            ])
+            ->assertRedirect();
+
+        $catatan = DB::table('kerugian_produk')
+            ->where('produk_id', $produk->id)
+            ->first();
+
+        $this->assertNotNull($catatan, 'Waste produk harus tercatat sebagai kerugian produk.');
+        $this->assertSame(5000, (int) $catatan->nilai, 'HPP 2 cup = 2 x (100 g x Rp 25) = Rp 5.000.');
+
+        $sesudah = $this->actingAs($admin)
+            ->get(route('panel.admin.keuangan.laba_rugi'))
+            ->assertOk()
+            ->assertSee('Kerugian Produk Jadi (Gagal Racik / Waste)')
+            ->assertSee('Tumpah saat penuangan')
+            ->assertSee('Rp 5.000');
+
+        $this->assertEqualsWithDelta(
+            $totalProdukSebelum + 5000,
+            (float) $sesudah->viewData('totalKerugianProduk'),
+            0.01,
+            'Total kerugian produk harus bertambah sebesar nilai HPP waste.'
+        );
+
+        $this->assertEqualsWithDelta(
+            $labaBersihSebelum - 5000,
+            (float) $sesudah->viewData('labaBersih'),
+            0.01,
+            'Laba bersih harus berkurang sebesar kerugian produk.'
+        );
+    }
+
     private function bahan(float $stok, float $biayaRataRata): Bahan
     {
         Bahan::query()->update(['aktif' => 0]);
@@ -208,6 +265,37 @@ class LaporanLabaRugiTest extends TestCase
             'biaya_rata_rata' => $biayaRataRata,
             'aktif' => true,
         ]);
+    }
+
+    private function produkDenganResep(Bahan $bahan, float $takaran): Produk
+    {
+        $nama = 'Jus Waste '.Str::upper(Str::random(6));
+
+        $produk = Produk::create([
+            'nama' => $nama,
+            'slug' => Str::slug($nama).'-'.Str::lower(Str::random(5)),
+            'harga' => 10000,
+            'stok' => 10,
+            'aktif' => true,
+        ]);
+
+        $varian = VarianProduk::create([
+            'produk_id' => $produk->id,
+            'nama' => 'Reguler',
+            'harga' => 10000,
+            'aktif' => true,
+        ]);
+
+        $resep = Resep::create([
+            'varian_id' => $varian->id,
+            'versi' => 1,
+            'berlaku_mulai' => now(),
+            'aktif' => true,
+        ]);
+
+        $resep->bahanList()->sync([$bahan->id => ['takaran' => $takaran]]);
+
+        return $produk;
     }
 
     private function staf(): Pengguna

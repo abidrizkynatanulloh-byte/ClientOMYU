@@ -3,7 +3,7 @@
 @section('title', 'Buku Mutasi Kas Harian')
 @section('page_title', 'Buku Mutasi Kas')
 @section('badge', 'Kas Harian')
-@section('page_subtitle', 'Kas masuk dari pembayaran lunas, kas keluar dari pasokan bahan serta gaji karyawan, plus detail kerugian bahan non-kas (pembuangan & selisih opname).')
+@section('page_subtitle', 'Kas masuk dari pembayaran lunas, kas keluar dari pasokan bahan serta gaji karyawan, plus detail kerugian persediaan non-kas (pembuangan, gagal racik & selisih opname).')
 
 @section('header_actions')
     <a href="{{ route('panel.admin.keuangan.gaji') }}" class="btn-press inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-400 hover:bg-brand-500 text-brand-950 font-bold text-xs transition-colors">
@@ -113,14 +113,14 @@
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div class="min-w-0 flex-1">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Kerugian Bahan (Non-Kas)</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Kerugian Persediaan (Non-Kas)</span>
                 <h3 class="text-xl xl:text-2xl font-extrabold text-amber-700 tracking-tight mt-0.5 counter-value leading-tight break-words"
                     data-counter
                     data-counter-target="{{ $totalKerugianBahanNonKas }}"
                     data-counter-prefix="Rp ">
                     Rp {{ number_format($totalKerugianBahanNonKas, 0, ',', '.') }}
                 </h3>
-                <span class="text-[11px] text-slate-400 block">Pembuangan & selisih opname, tidak mengurangi kas</span>
+                <span class="text-[11px] text-slate-400 block">Pembuangan, gagal racik & selisih opname, tidak mengurangi kas</span>
             </div>
         </div>
 

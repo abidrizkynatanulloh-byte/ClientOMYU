@@ -58,6 +58,40 @@ class ResepItem
         ];
     }
 
+    /**
+     * Rincian bahan per cup untuk ditampilkan ke staf, dipisah antara resep
+     * dasar dan buah mix agar pembagian buah terlihat jelas.
+     *
+     * @param  array<int, array{resep_id?: int|string|null, nama?: string|null}>|null  $detailMix
+     * @return array{dasar: array<int, array{bahan_id: int, nama: string, satuan: string, takaran: float}>, mix: array<int, array{bahan_id: int, nama: string, satuan: string, takaran: float, produk: string}>}
+     */
+    public function rincian(?int $resepId, ?int $varianId, ?array $detailMix = null): array
+    {
+        $adaMix = is_array($detailMix) && $detailMix !== [];
+        $resepDasar = $this->resepDasar($resepId, $varianId);
+
+        $dasar = $resepDasar instanceof Resep
+            ? $this->rincianResep($resepDasar, $adaMix ? self::MODE_TANPA_BUAH : self::MODE_SEMUA)
+            : [];
+
+        $mix = [];
+
+        if ($adaMix) {
+            $daftarResepBuah = $this->resepBuahTerpilih($detailMix);
+            $pembagi = max(1, count($daftarResepBuah));
+            $namaProduk = collect($detailMix)->pluck('nama', 'resep_id');
+
+            foreach ($daftarResepBuah as $resepBuah) {
+                foreach ($this->rincianResep($resepBuah, self::MODE_HANYA_BUAH, $pembagi) as $baris) {
+                    $baris['produk'] = (string) ($namaProduk->get($resepBuah->id) ?? $baris['nama']);
+                    $mix[] = $baris;
+                }
+            }
+        }
+
+        return ['dasar' => $dasar, 'mix' => $mix];
+    }
+
     private function resepDasar(?int $resepId, ?int $varianId): ?Resep
     {
         if ($resepId) {
@@ -144,6 +178,19 @@ class ResepItem
         string $mode = self::MODE_SEMUA,
         float $pembagi = 1
     ): void {
+        foreach ($this->rincianResep($resep, $mode, $pembagi) as $baris) {
+            $bahanId = $baris['bahan_id'];
+            $kebutuhan[$bahanId] = ($kebutuhan[$bahanId] ?? 0) + $baris['takaran'];
+        }
+    }
+
+    /**
+     * @return array<int, array{bahan_id: int, nama: string, satuan: string, takaran: float}>
+     */
+    private function rincianResep(Resep $resep, string $mode = self::MODE_SEMUA, float $pembagi = 1): array
+    {
+        $baris = [];
+
         foreach ($resep->bahanList as $bahan) {
             $jenisBuah = $bahan->jenis === self::JENIS_BUAH;
 
@@ -161,8 +208,14 @@ class ResepItem
                 continue;
             }
 
-            $bahanId = (int) $bahan->id;
-            $kebutuhan[$bahanId] = ($kebutuhan[$bahanId] ?? 0) + $takaran;
+            $baris[] = [
+                'bahan_id' => (int) $bahan->id,
+                'nama' => (string) $bahan->nama,
+                'satuan' => (string) $bahan->satuan_dasar,
+                'takaran' => $takaran,
+            ];
         }
+
+        return $baris;
     }
 }

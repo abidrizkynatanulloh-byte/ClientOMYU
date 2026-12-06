@@ -11,8 +11,10 @@ use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\Resep;
 use App\Models\VarianProduk;
+use App\Support\KapasitasMenu;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -275,6 +277,84 @@ class MixBuahDinamisTest extends TestCase
             ['terpakai', 'terpakai', 'terpakai'],
             CadanganBahan::where('pesanan_id', $pesanan->id)->orderBy('id')->pluck('status')->all()
         );
+
+        $this->assertSame(0, DB::table('pergerakan_stok')
+            ->where('rujukan_tipe', 'pesanan')
+            ->where('rujukan_id', $pesanan->id)
+            ->whereNull('created_at')
+            ->count());
+    }
+
+    #[Test]
+    public function detail_pesanan_dan_kds_menampilkan_rincian_bahan_mix(): void
+    {
+        $pelanggan = $this->pelanggan();
+        $staf = $this->staf();
+        $bahanTimun = $this->bahan('Timun Rincian '.Str::random(4), 'buah', 5000, 10);
+        $bahanJambu = $this->bahan('Jambu Rincian '.Str::random(4), 'buah', 5000, 10);
+        $bahanCup = $this->bahan('Cup Rincian '.Str::random(4), 'kemasan', 5000, 100);
+
+        [$timun] = $this->menu('Timun Mix Rincian '.Str::upper(Str::random(4)), $bahanTimun, 6000);
+        [$jambu] = $this->menu('Jambu Mix Rincian '.Str::upper(Str::random(4)), $bahanJambu, 8000);
+        [$menu] = $this->menu('Menu Mix Rincian '.Str::upper(Str::random(4)), $bahanCup, 9000, 1, true);
+
+        $this->actingAs($pelanggan, 'pelanggan')
+            ->post(route('pelanggan.keranjang.tambah'), [
+                'produk_id' => $menu->id,
+                'varian_id' => $this->varianReguler($menu)->id,
+                'mode_pesan' => 'mix',
+                'buah_ids' => [$timun->id, $jambu->id],
+                'qty' => 1,
+            ])
+            ->assertRedirect();
+
+        $this->post(route('pelanggan.checkout.proses'), [
+            'tanggal_ambil' => now()->toDateString(),
+            'jam_ambil' => '12:00',
+            'metode_bayar' => 'bayar_ditempat',
+            'catatan' => '-',
+        ])->assertRedirect();
+
+        $pesanan = Pesanan::where('pelanggan_id', $pelanggan->id)->firstOrFail();
+        $pesanan->update(['status_pembayaran' => 'lunas', 'status_pesanan' => 'dikonfirmasi']);
+
+        $this->actingAs($staf)
+            ->get(route('panel.staf.pesanan.detail', $pesanan->id))
+            ->assertOk()
+            ->assertSee('Mix buah:')
+            ->assertSee($bahanTimun->nama.' 25 g')
+            ->assertSee($bahanJambu->nama.' 25 g')
+            ->assertSee('1 pcs '.$bahanCup->nama);
+
+        $this->actingAs($staf)
+            ->get(route('panel.staf.produksi.index'))
+            ->assertOk()
+            ->assertSee('Mix buah:')
+            ->assertSee($bahanTimun->nama.' 25 g')
+            ->assertSee($bahanJambu->nama.' 25 g')
+            ->assertSee('1 pcs '.$bahanCup->nama);
+    }
+
+    #[Test]
+    public function stok_menu_mix_turun_mengikuti_stok_buah(): void
+    {
+        $buahSatu = $this->bahan('Buah Satu Stok '.Str::random(4), 'buah', 225000, 5000);
+        $buahDua = $this->bahan('Buah Dua Stok '.Str::random(4), 'buah', 225000, 5000);
+        $bahanCup = $this->bahan('Cup Mix Stok '.Str::random(4), 'kemasan', 5000, 5000);
+
+        $this->menu('Menu Buah Satu Stok '.Str::upper(Str::random(4)), $buahSatu, 6000, 90);
+        $this->menu('Menu Buah Dua Stok '.Str::upper(Str::random(4)), $buahDua, 7000, 90);
+        [$menuMix] = $this->menu('Menu Mix Stok '.Str::upper(Str::random(4)), $bahanCup, 9000, 1, true);
+
+        $kapasitas = app(KapasitasMenu::class)->sinkronkan();
+
+        $this->assertSame(5000, $kapasitas['kapasitas'][$menuMix->id]);
+        $this->assertSame(5000, (int) $menuMix->fresh()->stok);
+
+        $buahSatu->update(['stok' => 224955]);
+        app(KapasitasMenu::class)->sinkronkan();
+
+        $this->assertSame(4999, (int) $menuMix->fresh()->stok);
     }
 
     #[Test]
@@ -321,6 +401,12 @@ class MixBuahDinamisTest extends TestCase
             ['terpakai', 'terpakai', 'terpakai'],
             CadanganBahan::where('pesanan_id', $pesanan->id)->orderBy('id')->pluck('status')->all()
         );
+
+        $this->assertSame(0, DB::table('pergerakan_stok')
+            ->where('rujukan_id', $pesanan->id)
+            ->whereIn('rujukan_tipe', ['pesanan', 'pembatalan_pesanan'])
+            ->whereNull('created_at')
+            ->count());
     }
 
     #[Test]

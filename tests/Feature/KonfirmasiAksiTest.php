@@ -49,7 +49,7 @@ class KonfirmasiAksiTest extends TestCase
     }
 
     #[Test]
-    public function aksi_pesanan_staf_memiliki_konfirmasi(): void
+    public function dashboard_staf_tidak_menampilkan_aksi_konfirmasi_mandiri(): void
     {
         $staf = $this->pengguna('karyawan');
         $pesanan = $this->pesanan('menunggu_verifikasi');
@@ -57,9 +57,9 @@ class KonfirmasiAksiTest extends TestCase
         $this->actingAs($staf)
             ->get(route('panel.beranda'))
             ->assertOk()
-            ->assertSee('data-confirm="Apakah Anda yakin ingin mengaktifkan pesanan #'.$pesanan->kode_pesanan.' dan melanjutkan ke produksi?"', false)
-            ->assertSee('data-confirm-title="Konfirmasi Pesanan?"', false)
-            ->assertSee('data-confirm-btn="Ya, Konfirmasi"', false);
+            ->assertDontSee('data-confirm-title="Konfirmasi Pesanan?"', false)
+            ->assertDontSee('data-confirm-btn="Ya, Konfirmasi"', false)
+            ->assertSee(route('panel.staf.pesanan.detail', $pesanan->id));
 
         $this->actingAs($staf)
             ->get(route('panel.staf.pesanan.index'))

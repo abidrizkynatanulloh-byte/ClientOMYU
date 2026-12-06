@@ -787,7 +787,7 @@
                     <path d="M7 2h10l-2 11a4 4 0 0 1-4 3h0a4 4 0 0 1-4-3L5 2z"></path>
                     <path d="M10 16v4"></path><path d="M7 20h10"></path>
                 </svg>
-                Produksi / KDS
+                Produksi
             </a>
 
             <a href="{{ route('panel.staf.stok.index') }}"

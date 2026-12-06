@@ -100,7 +100,10 @@
                         <tbody>
                             @foreach($pesanan->itemPesanan as $item)
                                 <tr>
-                                    <td><strong>{{ $item->nama_produk }}</strong>@if($item->nama_varian)<br><small>{{ $item->nama_varian }}</small>@endif</td>
+                                    <td>
+                                        <strong>{{ $item->nama_produk }}</strong>@if($item->nama_varian)<br><small>{{ $item->nama_varian }}</small>@endif
+                                        @include('panel.staf.partials.rincian-bahan', ['rincian' => $rincianItem[$item->id] ?? [], 'jumlah' => $item->jumlah])
+                                    </td>
                                     <td class="right">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
                                     <td class="right">× {{ $item->jumlah }}</td>
                                     <td class="right">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
