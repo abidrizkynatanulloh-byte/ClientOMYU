@@ -74,6 +74,58 @@ class Pesanan extends Model
         return $query->where('status_pembayaran', 'lunas');
     }
 
+    public static function kedaluwarsakanYangLewat(): int
+    {
+        $jumlah = 0;
+
+        static::query()
+            ->where('status_pesanan', 'menunggu_pembayaran')
+            ->whereNotNull('kedaluwarsa_pada')
+            ->where('kedaluwarsa_pada', '<=', now())
+            ->orderBy('id')
+            ->pluck('id')
+            ->each(function (int $id) use (&$jumlah): void {
+                $diproses = DB::transaction(function () use ($id): bool {
+                    $pesanan = static::whereKey($id)->lockForUpdate()->first();
+
+                    if (! $pesanan) {
+                        return false;
+                    }
+
+                    if (
+                        $pesanan->status_pesanan !== 'menunggu_pembayaran'
+                        || $pesanan->status_pembayaran === 'lunas'
+                        || ! $pesanan->kedaluwarsa_pada
+                        || $pesanan->kedaluwarsa_pada->isFuture()
+                    ) {
+                        return false;
+                    }
+
+                    CadanganBahan::lepasPesanan($pesanan->id, 'kedaluwarsa');
+
+                    $pesanan->update([
+                        'status_pesanan' => 'kedaluwarsa',
+                    ]);
+
+                    LogAktivitas::create([
+                        'pengguna_id' => null,
+                        'aksi' => 'pesanan_kedaluwarsa',
+                        'tipe_objek' => 'pesanan',
+                        'id_objek' => $pesanan->id,
+                        'deskripsi' => "Pesanan {$pesanan->kode_pesanan} kedaluwarsa karena melewati batas pembayaran.",
+                    ]);
+
+                    return true;
+                });
+
+                if ($diproses) {
+                    $jumlah++;
+                }
+            });
+
+        return $jumlah;
+    }
+
     public function terbitkanTokenAkses(): string
     {
         do {

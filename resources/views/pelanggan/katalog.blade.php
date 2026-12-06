@@ -149,6 +149,20 @@
             color: #86EFAC !important;
             font-weight: 700;
         }
+        #productModal .mix-buah-option.is-habis {
+            background: #0B1220 !important;
+            border-color: #475569 !important;
+            color: #CBD5E1 !important;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        #productModal .mix-buah-option.is-habis input {
+            cursor: not-allowed;
+        }
+        #productModal .mix-buah-habis {
+            color: #FCA5A5 !important;
+            font-weight: 700;
+        }
         #productModal .mix-buah-error {
             margin-top: 8px;
             padding: 8px 10px;

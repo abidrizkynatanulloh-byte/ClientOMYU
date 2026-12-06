@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bahan;
 use App\Models\CadanganBahan;
 use App\Models\ItemPesanan;
 use App\Models\Kategori;
@@ -18,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -37,37 +39,110 @@ class PelangganPesananController extends Controller
     }
 
     /**
-     * Hitung ulang harga dari buah yang tersimpan di sesi agar tampilan dan
-     * checkout tetap memakai aturan mix: buah termahal + biaya mix.
+     * Segarkan item keranjang dari data produk/varian/mix terbaru agar harga
+     * dan ketersediaan yang ditampilkan tidak basi.
      *
      * @param  array<string, array<string, mixed>>  $keranjang
      * @return array<string, array<string, mixed>>
      */
-    private function normalisasiHargaKeranjang(array $keranjang): array
+    private function sinkronkanKeranjang(array $keranjang): array
     {
-        foreach ($keranjang as &$item) {
-            $detailMix = $item['detail_mix'] ?? null;
-
-            if (is_array($detailMix) && $detailMix !== []) {
-                $hargaBuah = collect($detailMix)
-                    ->pluck('harga')
-                    ->filter(fn ($harga): bool => is_numeric($harga))
-                    ->map(fn ($harga): int => (int) $harga);
-
-                if ($hargaBuah->isNotEmpty()) {
-                    $item['harga'] = $hargaBuah->max() + MixBuah::BIAYA_TAMBAHAN;
-                }
-            }
+        if ($keranjang === []) {
+            return [];
         }
 
-        unset($item);
+        $produkIds = collect($keranjang)->pluck('produk_id')->filter()->unique()->values()->all();
+        $produkList = Produk::with(['varian' => fn ($query) => $query->where('aktif', 1)->orderBy('id')])
+            ->whereIn('id', $produkIds)
+            ->get()
+            ->keyBy('id');
+
+        foreach ($keranjang as $kunci => $item) {
+            $produk = $produkList->get($item['produk_id'] ?? null);
+            $item['tersedia'] = true;
+            $item['masalah'] = null;
+            $item['harga_berubah'] = false;
+
+            if (! $produk || ! $produk->aktif) {
+                $item['tersedia'] = false;
+                $item['masalah'] = 'Menu ini sudah tidak tersedia.';
+                $item['gambar_url'] = asset('images/logo_omyu.png');
+                $keranjang[$kunci] = $item;
+
+                continue;
+            }
+
+            $item['nama_produk'] = $produk->nama;
+            $item['gambar_url'] = $produk->gambarUrl(200);
+
+            $varian = null;
+            $varianId = isset($item['varian_id']) && is_numeric($item['varian_id']) ? (int) $item['varian_id'] : null;
+
+            if ($varianId) {
+                $varian = $produk->varian->firstWhere('id', $varianId);
+                if (! $varian) {
+                    $item['tersedia'] = false;
+                    $item['masalah'] = 'Varian menu ini sudah tidak tersedia.';
+                }
+            } else {
+                $varian = $produk->varian->first();
+            }
+
+            $hargaLama = (int) ($item['harga'] ?? 0);
+            $detailMix = is_array($item['detail_mix'] ?? null) ? $item['detail_mix'] : null;
+
+            if ($detailMix !== [] && $detailMix !== null) {
+                try {
+                    $pilihanMix = $this->mixBuah->susun($produk, collect($detailMix)->pluck('produk_id')->all());
+                    $item['detail_mix'] = $pilihanMix['detail'];
+                    $item['nama_varian'] = $pilihanMix['nama_varian'];
+                    $item['harga'] = (int) $pilihanMix['harga'];
+                    $catatanLama = trim((string) ($item['catatan'] ?? ''));
+                    $catatanMixBaru = $pilihanMix['catatan'];
+                    if ($catatanLama !== '' && $catatanLama !== '-' && ! str_starts_with($catatanLama, 'Mix:')) {
+                        $item['catatan'] = Str::limit($catatanMixBaru.' | '.$catatanLama, 150);
+                    } elseif (! str_contains($catatanLama, ' | ')) {
+                        $item['catatan'] = $catatanMixBaru;
+                    } else {
+                        $tambahan = trim((string) Str::after($catatanLama, ' | '));
+                        $item['catatan'] = $tambahan !== ''
+                            ? Str::limit($catatanMixBaru.' | '.$tambahan, 150)
+                            : $catatanMixBaru;
+                    }
+
+                    foreach ($pilihanMix['detail'] as $buah) {
+                        if ((int) $buah['stok'] < (int) ($item['qty'] ?? 1)) {
+                            $item['tersedia'] = false;
+                            $item['masalah'] = "Stok {$buah['nama']} untuk mix tidak mencukupi.";
+                            break;
+                        }
+                    }
+                } catch (ValidationException $exception) {
+                    $item['tersedia'] = false;
+                    $item['masalah'] = collect($exception->errors())->flatten()->first() ?? 'Pilihan mix tidak valid.';
+                }
+            } else {
+                $hargaBaru = (int) ($varian && $varian->harga > 0 ? $varian->harga : $produk->harga);
+                $item['harga'] = $hargaBaru;
+                $item['nama_varian'] = $varian?->nama ?? ($item['nama_varian'] ?? 'Reguler');
+                $item['varian_id'] = $varian?->id;
+
+                if ((int) $produk->stok < (int) ($item['qty'] ?? 1)) {
+                    $item['tersedia'] = false;
+                    $item['masalah'] = "Stok {$produk->nama} tidak mencukupi (sisa {$produk->stok} cup).";
+                }
+            }
+
+            $item['harga_berubah'] = $hargaLama !== 0 && $hargaLama !== (int) $item['harga'];
+            $keranjang[$kunci] = $item;
+        }
 
         return $keranjang;
     }
 
     private function lampirkanGambarProduk(array $keranjang): array
     {
-        $keranjang = $this->normalisasiHargaKeranjang($keranjang);
+        $keranjang = $this->sinkronkanKeranjang($keranjang);
         $produkIds = collect($keranjang)->pluck('produk_id')->filter()->unique()->all();
 
         $daftarGambar = Produk::whereIn('id', $produkIds)
@@ -75,7 +150,8 @@ class PelangganPesananController extends Controller
             ->mapWithKeys(fn (Produk $produk): array => [$produk->id => $produk->gambarUrl(200)]);
 
         foreach ($keranjang as $kunci => $item) {
-            $keranjang[$kunci]['gambar_url'] = $daftarGambar[$item['produk_id'] ?? null]
+            $keranjang[$kunci]['gambar_url'] = $keranjang[$kunci]['gambar_url']
+                ?? $daftarGambar[$item['produk_id'] ?? null]
                 ?? asset('images/logo_omyu.png');
         }
 
@@ -140,9 +216,7 @@ class PelangganPesananController extends Controller
         }
 
         $daftarProduk = $query->orderBy('nama', 'asc')->get();
-        $daftarBuahMix = $this->mixBuah->daftarBuah()
-            ->filter(fn (array $buah): bool => $buah['stok'] > 0)
-            ->values();
+        $daftarBuahMix = $this->mixBuah->daftarBuah();
         $biayaMix = MixBuah::BIAYA_TAMBAHAN;
 
         return view('pelanggan.katalog', compact(
@@ -388,7 +462,7 @@ class PelangganPesananController extends Controller
         ]);
 
         $modeCheckout = $request->input('mode_checkout', 'keranjang');
-        $semuaItem = $this->normalisasiHargaKeranjang($modeCheckout === 'langsung'
+        $semuaItem = $this->sinkronkanKeranjang($modeCheckout === 'langsung'
             ? session()->get('checkout_langsung', [])
             : session()->get('keranjang', []));
 
@@ -416,6 +490,19 @@ class PelangganPesananController extends Controller
             );
         }
 
+        $itemTidakTersedia = collect($keranjang)->first(fn (array $item): bool => ! ($item['tersedia'] ?? true));
+        if (is_array($itemTidakTersedia)) {
+            $pesan = $itemTidakTersedia['masalah'] ?? 'Ada menu yang sudah tidak tersedia.';
+
+            if ($modeCheckout === 'langsung') {
+                session()->forget('checkout_langsung');
+
+                return redirect()->route('pelanggan.katalog')->with('galat', $pesan);
+            }
+
+            return redirect()->route('pelanggan.keranjang')->with('galat', $pesan);
+        }
+
         $subtotal = 0;
         foreach ($keranjang as $item) {
             $subtotal += ($item['harga'] * $item['qty']);
@@ -433,81 +520,118 @@ class PelangganPesananController extends Controller
             return back()->withErrors(['nama_pembeli' => 'Nama dan nomor WhatsApp wajib diisi.'])->withInput();
         }
 
-        DB::transaction(function () use ($request, $keranjang, $subtotal, &$pesananBaru, $pelanggan, $deviceToken, $namaPembeli, $teleponPembeli) {
-            $kodePesanan = 'OMYU-ORD-'.date('Ymd').'-'.strtoupper(Str::random(4));
-            $tokenAkses = hash('sha256', Str::random(40).uniqid());
+        try {
+            DB::transaction(function () use ($request, $keranjang, &$subtotal, &$pesananBaru, $pelanggan, $deviceToken, $namaPembeli, $teleponPembeli) {
+                $kodePesanan = 'OMYU-ORD-'.date('Ymd').'-'.strtoupper(Str::random(4));
+                $tokenAkses = hash('sha256', Str::random(40).uniqid());
+                $subtotal = 0;
 
-            $catatanJadwal = "Jadwal Ambil: {$request->tanggal_ambil} pukul {$request->jam_ambil}";
-            if ($request->filled('catatan')) {
-                $catatanJadwal .= ' | Catatan: '.$request->catatan;
-            }
-
-            $catatanItem = collect($keranjang)
-                ->pluck('catatan')
-                ->filter(fn ($catatan): bool => is_string($catatan) && trim($catatan) !== '' && trim($catatan) !== '-')
-                ->unique()
-                ->implode('; ');
-
-            if ($catatanItem !== '') {
-                $catatanJadwal .= ' | Detail menu: '.$catatanItem;
-            }
-
-            // 1. Simpan Pesanan
-            $pesananBaru = Pesanan::create([
-                'kode_pesanan' => $kodePesanan,
-                'token_akses' => $tokenAkses,
-                'device_token' => $pelanggan ? null : $deviceToken,
-                'pelanggan_id' => $pelanggan?->id,
-                'jenis' => 'online',
-                'nama_pembeli' => $namaPembeli,
-                'telepon_pembeli' => $teleponPembeli,
-                'email_pembeli' => null,
-                'alamat_pengiriman' => 'Ambil Sendiri di Outlet (Self Pickup)',
-                'catatan' => $catatanJadwal,
-                'subtotal' => $subtotal,
-                'ongkir' => 0,
-                'total' => $subtotal,
-                'metode_bayar' => $request->metode_bayar,
-                'status_pembayaran' => 'menunggu',
-                'status_pesanan' => 'menunggu_pembayaran',
-                'kedaluwarsa_pada' => now()->addHours(2), // batas bayar 2 jam
-            ]);
-
-            // 2. Simpan Item Pesanan, Hitung HPP & Cadangkan Bahan Baku (Bab 2.9)
-            foreach ($keranjang as $item) {
-                $produk = Produk::find($item['produk_id']);
-                $qty = (int) $item['qty'];
-                $varianId = ! empty($item['varian_id']) ? (int) $item['varian_id'] : null;
-                $detailMix = is_array($item['detail_mix'] ?? null) ? $item['detail_mix'] : null;
-
-                $hitunganResep = $this->resepItem->hitung(null, $varianId, $detailMix);
-                $kebutuhanCadangan = [];
-
-                foreach ($hitunganResep['kebutuhan'] as $bahanId => $takaran) {
-                    $kebutuhanCadangan[(int) $bahanId] = ($kebutuhanCadangan[(int) $bahanId] ?? 0) + $takaran * $qty;
+                $catatanJadwal = "Jadwal Ambil: {$request->tanggal_ambil} pukul {$request->jam_ambil}";
+                if ($request->filled('catatan')) {
+                    $catatanJadwal .= ' | Catatan: '.$request->catatan;
                 }
 
-                CadanganBahan::catatPesanan($pesananBaru->id, $kebutuhanCadangan);
+                $catatanItem = collect($keranjang)
+                    ->pluck('catatan')
+                    ->filter(fn ($catatan): bool => is_string($catatan) && trim($catatan) !== '' && trim($catatan) !== '-')
+                    ->unique()
+                    ->implode('; ');
 
-                ItemPesanan::create([
-                    'pesanan_id' => $pesananBaru->id,
-                    'produk_id' => $produk?->id,
-                    'varian_id' => $varianId,
-                    'nama_produk' => $item['nama_produk'],
-                    'nama_varian' => $item['nama_varian'],
-                    'harga' => $item['harga'],
-                    'jumlah' => $qty,
-                    'subtotal' => $item['harga'] * $qty,
-                    'resep_id' => $hitunganResep['resep_id'],
-                    'hpp_bahan' => round($hitunganResep['hpp_bahan'], 2),
-                    'hpp_kemasan' => round($hitunganResep['hpp_kemasan'], 2),
-                    'detail_mix' => $detailMix,
+                if ($catatanItem !== '') {
+                    $catatanJadwal .= ' | Detail menu: '.$catatanItem;
+                }
+
+                // 1. Simpan Pesanan
+                $pesananBaru = Pesanan::create([
+                    'kode_pesanan' => $kodePesanan,
+                    'token_akses' => $tokenAkses,
+                    'device_token' => $pelanggan ? null : $deviceToken,
+                    'pelanggan_id' => $pelanggan?->id,
+                    'jenis' => 'online',
+                    'nama_pembeli' => $namaPembeli,
+                    'telepon_pembeli' => $teleponPembeli,
+                    'email_pembeli' => null,
+                    'alamat_pengiriman' => 'Ambil Sendiri di Outlet (Self Pickup)',
+                    'catatan' => $catatanJadwal,
+                    'subtotal' => 0,
+                    'ongkir' => 0,
+                    'total' => 0,
+                    'metode_bayar' => $request->metode_bayar,
+                    'status_pembayaran' => 'menunggu',
+                    'status_pesanan' => 'menunggu_pembayaran',
+                    'kedaluwarsa_pada' => now()->addHours(2), // batas bayar 2 jam
                 ]);
 
-                // Kurangi stok display produk dan catat agar tidak dipotong dua kali saat produksi
-                if ($produk) {
+                // 2. Simpan Item Pesanan, Hitung HPP & Cadangkan Bahan Baku (Bab 2.9)
+                foreach ($keranjang as $item) {
+                    $produk = Produk::whereKey($item['produk_id'])->lockForUpdate()->first();
+                    $qty = (int) $item['qty'];
+                    $varianId = ! empty($item['varian_id']) ? (int) $item['varian_id'] : null;
+                    $detailMix = is_array($item['detail_mix'] ?? null) ? $item['detail_mix'] : null;
+
+                    if (! $produk || ! $produk->aktif) {
+                        throw new \RuntimeException('Menu yang dipilih sudah tidak tersedia.');
+                    }
+
+                    $varian = $varianId
+                        ? $produk->varian()->whereKey($varianId)->where('aktif', 1)->first()
+                        : $produk->varian()->where('aktif', 1)->first();
+
+                    if ($varianId && ! $varian) {
+                        throw new \RuntimeException('Varian menu yang dipilih sudah tidak tersedia.');
+                    }
+
+                    if ($detailMix !== null) {
+                        $pilihanMix = $this->mixBuah->susun($produk, collect($detailMix)->pluck('produk_id')->all());
+                        $detailMix = $pilihanMix['detail'];
+                        $namaVarian = $pilihanMix['nama_varian'];
+                        $harga = (int) $pilihanMix['harga'];
+                    } else {
+                        $namaVarian = $item['nama_varian'] ?? ($varian?->nama ?? 'Reguler');
+                        $harga = (int) ($varian && $varian->harga > 0 ? $varian->harga : $produk->harga);
+                    }
+
+                    $hitunganResep = $this->resepItem->hitung(null, $varian?->id, $detailMix);
+                    $kebutuhanCadangan = [];
+
+                    foreach ($hitunganResep['kebutuhan'] as $bahanId => $takaran) {
+                        $kebutuhanCadangan[(int) $bahanId] = ($kebutuhanCadangan[(int) $bahanId] ?? 0) + $takaran * $qty;
+                    }
+
+                    // Kunci bahan sebelum cek agar checkout bersamaan tidak oversell.
+                    $bahanIds = array_keys($kebutuhanCadangan);
+                    sort($bahanIds);
+
+                    foreach ($bahanIds as $bahanId) {
+                        Bahan::whereKey($bahanId)->lockForUpdate()->first();
+                    }
+
+                    if ((int) $produk->stok < $qty) {
+                        throw new \RuntimeException("Stok {$produk->nama} tidak mencukupi (sisa {$produk->stok} cup).");
+                    }
+
+                    CadanganBahan::catatPesanan($pesananBaru->id, $kebutuhanCadangan);
+
+                    $subtotal += $harga * $qty;
+
+                    ItemPesanan::create([
+                        'pesanan_id' => $pesananBaru->id,
+                        'produk_id' => $produk->id,
+                        'varian_id' => $varian?->id,
+                        'nama_produk' => $produk->nama,
+                        'nama_varian' => $namaVarian,
+                        'harga' => $harga,
+                        'jumlah' => $qty,
+                        'subtotal' => $harga * $qty,
+                        'resep_id' => $hitunganResep['resep_id'],
+                        'hpp_bahan' => round($hitunganResep['hpp_bahan'], 2),
+                        'hpp_kemasan' => round($hitunganResep['hpp_kemasan'], 2),
+                        'detail_mix' => $detailMix,
+                    ]);
+
+                    // Kurangi stok display produk dan catat agar tidak dipotong dua kali saat produksi
                     $stokSesudah = max(0, (int) $produk->stok - $qty);
-                    Produk::whereKey($produk->id)->update(['stok' => $stokSesudah]);
+                    $produk->update(['stok' => $stokSesudah]);
                     RiwayatStok::create([
                         'produk_id' => $produk->id,
                         'pesanan_id' => $pesananBaru->id,
@@ -517,26 +641,35 @@ class PelangganPesananController extends Controller
                         'catatan' => 'Pesanan online '.$kodePesanan,
                     ]);
                 }
-            }
 
-            // 3. Buat Catatan Pembayaran Menunggu
-            Pembayaran::create([
-                'pesanan_id' => $pesananBaru->id,
-                'gerbang' => 'manual',
-                'metode' => $request->metode_bayar,
-                'jumlah' => $subtotal,
-                'status' => 'menunggu',
-            ]);
+                $pesananBaru->update([
+                    'subtotal' => $subtotal,
+                    'total' => $subtotal,
+                ]);
 
-            // 4. Catat Log Aktivitas Sistem (K-14)
-            LogAktivitas::create([
-                'pengguna_id' => null,
-                'aksi' => 'pesanan_online_baru',
-                'tipe_objek' => 'pesanan',
-                'id_objek' => $pesananBaru->id,
-                'deskripsi' => "Pesanan online baru dibuat: {$kodePesanan} oleh {$namaPembeli} total Rp ".number_format($subtotal, 0, ',', '.'),
-            ]);
-        });
+                // 3. Buat Catatan Pembayaran Menunggu
+                Pembayaran::create([
+                    'pesanan_id' => $pesananBaru->id,
+                    'gerbang' => 'manual',
+                    'metode' => $request->metode_bayar,
+                    'jumlah' => $subtotal,
+                    'status' => 'menunggu',
+                ]);
+
+                // 4. Catat Log Aktivitas Sistem (K-14)
+                LogAktivitas::create([
+                    'pengguna_id' => null,
+                    'aksi' => 'pesanan_online_baru',
+                    'tipe_objek' => 'pesanan',
+                    'id_objek' => $pesananBaru->id,
+                    'deskripsi' => "Pesanan online baru dibuat: {$kodePesanan} oleh {$namaPembeli} total Rp ".number_format($subtotal, 0, ',', '.'),
+                ]);
+            });
+        } catch (\RuntimeException $exception) {
+            return back()
+                ->with('galat', $exception->getMessage())
+                ->withInput();
+        }
 
         $this->kapasitasMenu->sinkronkan();
 
@@ -606,34 +739,72 @@ class PelangganPesananController extends Controller
         ]);
 
         $buktiPath = null;
-        if ($request->hasFile('bukti_transfer')) {
-            $buktiPath = $request->file('bukti_transfer')->store('bukti_bayar', 'public');
-        }
 
-        DB::transaction(function () use ($pesanan, $buktiPath) {
-            // Ubah status agar muncul di menu Verifikasi Pembayaran staf (K-05)
-            $pesanan->update([
-                'status_pesanan' => 'menunggu_verifikasi',
-            ]);
+        try {
+            $hasil = DB::transaction(function () use ($request, $pesanan, &$buktiPath): array {
+                $pesananTerkunci = Pesanan::whereKey($pesanan->id)->lockForUpdate()->firstOrFail();
 
-            $updatePembayaran = ['status' => 'menunggu_verifikasi'];
+                if ($pesananTerkunci->status_pembayaran === 'lunas') {
+                    return ['tipe' => 'info', 'pesan' => 'Pembayaran pesanan ini sudah dikonfirmasi.'];
+                }
+
+                if (in_array($pesananTerkunci->status_pesanan, ['dibatalkan', 'kedaluwarsa', 'selesai'], true)) {
+                    return ['tipe' => 'galat', 'pesan' => 'Pesanan ini sudah tidak bisa dikonfirmasi pembayarannya.'];
+                }
+
+                if (! in_array($pesananTerkunci->status_pesanan, ['menunggu_pembayaran', 'menunggu_verifikasi'], true)) {
+                    return ['tipe' => 'galat', 'pesan' => 'Status pesanan ini tidak bisa diubah dari halaman konfirmasi pembayaran.'];
+                }
+
+                if ($request->hasFile('bukti_transfer')) {
+                    $buktiPath = $request->file('bukti_transfer')->store('bukti_bayar', 'public');
+                }
+
+                if ($pesananTerkunci->status_pesanan === 'menunggu_verifikasi') {
+                    $updatePembayaran = [];
+                    if ($buktiPath) {
+                        $updatePembayaran['bukti_path'] = $buktiPath;
+                    }
+
+                    if ($updatePembayaran !== []) {
+                        Pembayaran::where('pesanan_id', $pesananTerkunci->id)->update($updatePembayaran);
+                    }
+
+                    return ['tipe' => 'info', 'pesan' => 'Bukti pembayaran sudah diterima. Pesanan sedang menunggu verifikasi staf.'];
+                }
+
+                // Ubah status agar muncul di menu Verifikasi Pembayaran staf (K-05)
+                $pesananTerkunci->update([
+                    'status_pesanan' => 'menunggu_verifikasi',
+                ]);
+
+                $updatePembayaran = ['status' => 'menunggu_verifikasi'];
+                if ($buktiPath) {
+                    $updatePembayaran['bukti_path'] = $buktiPath;
+                }
+
+                Pembayaran::where('pesanan_id', $pesananTerkunci->id)->update($updatePembayaran);
+
+                LogAktivitas::create([
+                    'pengguna_id' => null,
+                    'aksi' => 'konfirmasi_pembayaran_pembeli',
+                    'tipe_objek' => 'pesanan',
+                    'id_objek' => $pesananTerkunci->id,
+                    'deskripsi' => "Pembeli {$pesananTerkunci->nama_pembeli} mengonfirmasi pembayaran untuk {$pesananTerkunci->kode_pesanan}.",
+                ]);
+
+                return ['tipe' => 'sukses', 'pesan' => 'Pembayaran berhasil dikonfirmasi! Pesanan Anda sedang diverifikasi oleh staf kami.'];
+            });
+        } catch (\Throwable $exception) {
             if ($buktiPath) {
-                $updatePembayaran['bukti_path'] = $buktiPath;
+                Storage::disk('public')->delete($buktiPath);
             }
 
-            Pembayaran::where('pesanan_id', $pesanan->id)->update($updatePembayaran);
-
-            LogAktivitas::create([
-                'pengguna_id' => null,
-                'aksi' => 'konfirmasi_pembayaran_pembeli',
-                'tipe_objek' => 'pesanan',
-                'id_objek' => $pesanan->id,
-                'deskripsi' => "Pembeli {$pesanan->nama_pembeli} mengonfirmasi pembayaran untuk {$pesanan->kode_pesanan}.",
-            ]);
-        });
+            throw $exception;
+        }
 
         return redirect()->route('pelanggan.lacak', ['kode' => $pesanan->kode_pesanan])
-            ->with('sukses', 'Pembayaran berhasil dikonfirmasi! Pesanan Anda sedang diverifikasi oleh staf kami.');
+            ->with($hasil['tipe'], $hasil['pesan']);
     }
 
     /**

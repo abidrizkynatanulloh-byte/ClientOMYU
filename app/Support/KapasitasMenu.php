@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\DB;
 
 class KapasitasMenu
 {
-    public function __construct(private MixBuah $mixBuah) {}
-
     /**
      * Hitung jumlah cup per menu dari resep aktif dan stok bahan yang tersedia.
      *
@@ -27,7 +25,6 @@ class KapasitasMenu
                 ? max(0, (float) $bahan->stok - (float) $bahan->stok_dicadangkan)
                 : 0.0,
         ]);
-        $kombinasiMix = $this->mixBuah->kombinasiTerbaik();
 
         $menu = [];
         $kapasitasAwal = [];
@@ -72,13 +69,7 @@ class KapasitasMenu
             }
 
             $menu[$produk->id] = $kebutuhan;
-            $kapasitasMenu = max(0, $kapasitasMenu ?? 0);
-
-            if ($produk->mix_dinamis) {
-                $kapasitasMenu = min($kapasitasMenu, $kombinasiMix['kapasitas'] ?? 0);
-            }
-
-            $kapasitasAwal[$produk->id] = $kapasitasMenu;
+            $kapasitasAwal[$produk->id] = max(0, $kapasitasMenu ?? 0);
         }
 
         $alokasi = $kapasitasAwal;

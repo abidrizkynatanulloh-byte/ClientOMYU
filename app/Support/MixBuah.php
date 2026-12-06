@@ -19,6 +19,9 @@ class MixBuah
      * Menu aktif (bukan Menu Mix) yang resepnya memakai bahan berjenis buah
      * menjadi pilihan buah saat pelanggan memesan dari Menu Mix.
      *
+     * Buah dengan stok 0 tetap dikembalikan agar tampilan dapat
+     * menonaktifkan pilihannya dan menampilkan status habis.
+     *
      * @return Collection<int, array{id: int, nama: string, harga: int, harga_format: string, stok: int, resep_id: int}>
      */
     public function daftarBuah(): Collection
@@ -33,72 +36,6 @@ class MixBuah
                 'resep_id' => (int) $buah['resep']->id,
             ])
             ->values();
-    }
-
-    /**
-     * Kombinasi 2–3 buah dengan kapasitas cup terbanyak. Dipakai untuk
-     * memperkirakan stok menu mix dari ketersediaan buah, bukan hanya
-     * dari kemasan dasarnya.
-     *
-     * @return array{kapasitas: int, kebutuhan: array<int, float>}|null
-     */
-    public function kombinasiTerbaik(): ?array
-    {
-        $pilihan = $this->menuBuah();
-
-        if ($pilihan->count() < self::MIN_BUAH) {
-            return null;
-        }
-
-        $terbaik = null;
-
-        foreach ($this->kombinasiBuah($pilihan->all()) as $kombinasi) {
-            $pembagi = count($kombinasi);
-            $kapasitas = null;
-            $kebutuhan = [];
-
-            foreach ($kombinasi as $buah) {
-                $kapasitasBuah = null;
-
-                foreach ($buah['resep']->bahanList as $bahan) {
-                    if ($bahan->jenis !== 'buah') {
-                        continue;
-                    }
-
-                    $takaran = (float) $bahan->pivot->takaran;
-
-                    if ($takaran <= 0) {
-                        continue;
-                    }
-
-                    $takaranPerCup = $takaran / $pembagi;
-                    $kapasitasBahan = (int) floor($bahan->stok_tersedia / $takaranPerCup);
-                    $kapasitasBuah = min($kapasitasBuah ?? $kapasitasBahan, $kapasitasBahan);
-
-                    $bahanId = (int) $bahan->id;
-                    $kebutuhan[$bahanId] = ($kebutuhan[$bahanId] ?? 0) + $takaranPerCup;
-                }
-
-                if ($kapasitasBuah === null) {
-                    continue 2;
-                }
-
-                $kapasitas = min($kapasitas ?? $kapasitasBuah, $kapasitasBuah);
-            }
-
-            if ($kapasitas === null) {
-                continue;
-            }
-
-            if ($terbaik === null || $kapasitas > $terbaik['kapasitas']) {
-                $terbaik = [
-                    'kapasitas' => $kapasitas,
-                    'kebutuhan' => $kebutuhan,
-                ];
-            }
-        }
-
-        return $terbaik;
     }
 
     /**
@@ -138,25 +75,6 @@ class MixBuah
             })
             ->filter(fn (?array $buah): bool => $buah !== null)
             ->values();
-    }
-
-    /**
-     * @param  array<int, array{id: int, nama: string, harga: int, resep: Resep}>  $pilihan
-     * @return \Generator<int, array<int, array{id: int, nama: string, harga: int, resep: Resep}>>
-     */
-    private function kombinasiBuah(array $pilihan): \Generator
-    {
-        $jumlah = count($pilihan);
-
-        for ($pertama = 0; $pertama < $jumlah - 1; $pertama++) {
-            for ($kedua = $pertama + 1; $kedua < $jumlah; $kedua++) {
-                yield [$pilihan[$pertama], $pilihan[$kedua]];
-
-                for ($ketiga = $kedua + 1; $ketiga < $jumlah; $ketiga++) {
-                    yield [$pilihan[$pertama], $pilihan[$kedua], $pilihan[$ketiga]];
-                }
-            }
-        }
     }
 
     /**

@@ -336,28 +336,6 @@ class MixBuahDinamisTest extends TestCase
     }
 
     #[Test]
-    public function stok_menu_mix_turun_mengikuti_stok_buah(): void
-    {
-        $buahSatu = $this->bahan('Buah Satu Stok '.Str::random(4), 'buah', 225000, 5000);
-        $buahDua = $this->bahan('Buah Dua Stok '.Str::random(4), 'buah', 225000, 5000);
-        $bahanCup = $this->bahan('Cup Mix Stok '.Str::random(4), 'kemasan', 5000, 5000);
-
-        $this->menu('Menu Buah Satu Stok '.Str::upper(Str::random(4)), $buahSatu, 6000, 90);
-        $this->menu('Menu Buah Dua Stok '.Str::upper(Str::random(4)), $buahDua, 7000, 90);
-        [$menuMix] = $this->menu('Menu Mix Stok '.Str::upper(Str::random(4)), $bahanCup, 9000, 1, true);
-
-        $kapasitas = app(KapasitasMenu::class)->sinkronkan();
-
-        $this->assertSame(5000, $kapasitas['kapasitas'][$menuMix->id]);
-        $this->assertSame(5000, (int) $menuMix->fresh()->stok);
-
-        $buahSatu->update(['stok' => 224955]);
-        app(KapasitasMenu::class)->sinkronkan();
-
-        $this->assertSame(4999, (int) $menuMix->fresh()->stok);
-    }
-
-    #[Test]
     public function pembatalan_mengembalikan_bahan_buah_terpilih(): void
     {
         $pelanggan = $this->pelanggan();
@@ -496,19 +474,51 @@ class MixBuahDinamisTest extends TestCase
     }
 
     #[Test]
-    public function katalog_hanya_menampilkan_buah_yang_stoknya_tersedia(): void
+    public function katalog_menampilkan_buah_habis_dengan_status_tidak_bisa_dipilih(): void
     {
         $namaTersedia = 'Jambu Tersedia '.Str::upper(Str::random(4));
         $namaHabis = 'Jambu Habis '.Str::upper(Str::random(4));
 
-        $this->menu($namaTersedia, $this->bahan('Bahan Jambu Ada '.Str::random(4), 'buah', 5000, 10), 8000);
+        [$menuTersedia] = $this->menu($namaTersedia, $this->bahan('Bahan Jambu Ada '.Str::random(4), 'buah', 5000, 10), 8000);
         $bahanHabis = $this->bahan('Bahan Jambu Habis '.Str::random(4), 'buah', 0, 10);
-        $this->menu($namaHabis, $bahanHabis, 8000);
+        [$menuHabis] = $this->menu($namaHabis, $bahanHabis, 8000);
 
-        $this->get(route('pelanggan.katalog'))
-            ->assertOk()
+        $response = $this->get(route('pelanggan.katalog'));
+
+        $response->assertOk()
             ->assertSee('data-nama="'.$namaTersedia.'"', false)
-            ->assertDontSee('data-nama="'.$namaHabis.'"', false);
+            ->assertSee('data-nama="'.$namaHabis.'"', false)
+            ->assertSee('Buah ini sedang habis');
+
+        $html = $response->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/name="buah_ids\[\]"\s+value="'.$menuHabis->id.'"[^>]*disabled/s',
+            $html
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/name="buah_ids\[\]"\s+value="'.$menuTersedia->id.'"[^>]*disabled/s',
+            $html
+        );
+    }
+
+    #[Test]
+    public function stok_menu_mix_mengikuti_stok_cup_bukan_stok_buah(): void
+    {
+        $this->menu('Buah Naga Stok '.Str::upper(Str::random(4)), $this->bahan('Bahan Naga Stok '.Str::random(4), 'buah', 90, 10), 6000, 90);
+        $this->menu('Buah Sirsak Stok '.Str::upper(Str::random(4)), $this->bahan('Bahan Sirsak Stok '.Str::random(4), 'buah', 90, 10), 7000, 90);
+        $bahanCup = $this->bahan('Cup Mix Stok '.Str::random(4), 'kemasan', 7, 100);
+        [$menuMix] = $this->menu('Menu Mix Stok '.Str::upper(Str::random(4)), $bahanCup, 9000, 1, true);
+
+        $kapasitas = app(KapasitasMenu::class)->sinkronkan();
+
+        $this->assertSame(7, $kapasitas['kapasitas'][$menuMix->id]);
+        $this->assertSame(7, (int) $menuMix->fresh()->stok);
+
+        $bahanCup->update(['stok' => 6]);
+        app(KapasitasMenu::class)->sinkronkan();
+
+        $this->assertSame(6, (int) $menuMix->fresh()->stok);
     }
 
     #[Test]

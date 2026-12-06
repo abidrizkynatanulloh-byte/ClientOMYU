@@ -432,8 +432,16 @@
                             <span>{{ count($keranjang) }} macam</span>
                         </div>
                         @foreach($keranjang as $item)
-                            <div class="summary-row">
-                                <span>{{ $item['nama_produk'] }} (x{{ $item['qty'] }})</span>
+                            <div class="summary-row" style="align-items:flex-start; gap:10px;">
+                                <span>
+                                    {{ $item['nama_produk'] }} (x{{ $item['qty'] }})
+                                    @if(!empty($item['harga_berubah']))
+                                        <span style="display:block; font-size:10px; color:#f59e0b; font-weight:800; margin-top:2px;">Harga diperbarui</span>
+                                    @endif
+                                    @if(!empty($item['masalah']))
+                                        <span style="display:block; font-size:10px; color:#dc2626; font-weight:800; margin-top:2px;">{{ $item['masalah'] }}</span>
+                                    @endif
+                                </span>
                                 <span>Rp {{ number_format($item['harga'] * $item['qty'], 0, ',', '.') }}</span>
                             </div>
                         @endforeach

@@ -40,6 +40,18 @@ class CadanganBahan extends Model
                 continue;
             }
 
+            $bahan = Bahan::whereKey($bahanId)->lockForUpdate()->first();
+
+            if (! $bahan) {
+                throw new \RuntimeException('Bahan untuk pesanan tidak ditemukan.');
+            }
+
+            $stokTersedia = max(0, (float) $bahan->stok - (float) $bahan->stok_dicadangkan);
+
+            if ($stokTersedia + 0.000001 < (float) $jumlah) {
+                throw new \RuntimeException("Stok bahan {$bahan->nama} tidak mencukupi untuk pesanan ini.");
+            }
+
             static::create([
                 'pesanan_id' => $pesananId,
                 'bahan_id' => $bahanId,
@@ -47,7 +59,7 @@ class CadanganBahan extends Model
                 'status' => 'aktif',
             ]);
 
-            Bahan::whereKey($bahanId)->increment('stok_dicadangkan', $jumlah);
+            $bahan->increment('stok_dicadangkan', $jumlah);
         }
     }
 

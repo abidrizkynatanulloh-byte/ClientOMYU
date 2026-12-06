@@ -18,16 +18,24 @@
     @else
         <div class="mix-buah-list">
             @foreach($buahList as $buah)
-                <label class="mix-buah-option">
+                @php
+                    $habis = (int) $buah['stok'] <= 0;
+                @endphp
+                <label class="mix-buah-option {{ $habis ? 'is-habis' : '' }}">
                     <input type="checkbox"
                            class="mix-buah-checkbox"
                            name="buah_ids[]"
                            value="{{ $buah['id'] }}"
                            data-harga="{{ $buah['harga'] }}"
                            data-nama="{{ $buah['nama'] }}"
-                           data-stok="{{ $buah['stok'] }}">
+                           data-stok="{{ $buah['stok'] }}"
+                           @disabled($habis)>
                     <span>{{ $buah['nama'] }}</span>
-                    <span class="mix-buah-harga">{{ $buah['harga_format'] }}</span>
+                    @if($habis)
+                        <span class="mix-buah-habis">Buah ini sedang habis</span>
+                    @else
+                        <span class="mix-buah-harga">{{ $buah['harga_format'] }}</span>
+                    @endif
                 </label>
             @endforeach
         </div>

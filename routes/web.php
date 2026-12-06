@@ -163,28 +163,28 @@ Route::prefix('order')->name('pelanggan.')->group(function () {
 
     // Login/daftar pelanggan (nomor HP + password) - opsional
     Route::get('/login', [PelangganAuthController::class, 'tampilkanLogin'])->name('login');
-    Route::post('/login/cek', [PelangganAuthController::class, 'cekTelepon'])->name('login.cek');
-    Route::post('/login', [PelangganAuthController::class, 'masuk'])->name('login.proses');
-    Route::post('/daftar', [PelangganAuthController::class, 'daftar'])->name('daftar.proses');
+    Route::post('/login/cek', [PelangganAuthController::class, 'cekTelepon'])->middleware('throttle:10,1')->name('login.cek');
+    Route::post('/login', [PelangganAuthController::class, 'masuk'])->middleware('throttle:5,1')->name('login.proses');
+    Route::post('/daftar', [PelangganAuthController::class, 'daftar'])->middleware('throttle:5,10')->name('daftar.proses');
     Route::post('/logout', [PelangganAuthController::class, 'keluar'])->name('logout');
 
     // P-04: Keranjang Belanja (guest boleh, pakai session/device)
-    Route::post('/keranjang/tambah', [PelangganPesananController::class, 'tambahKeranjang'])->name('keranjang.tambah');
-    Route::post('/keranjang/update', [PelangganPesananController::class, 'updateKeranjang'])->name('keranjang.update');
+    Route::post('/keranjang/tambah', [PelangganPesananController::class, 'tambahKeranjang'])->middleware('throttle:40,1')->name('keranjang.tambah');
+    Route::post('/keranjang/update', [PelangganPesananController::class, 'updateKeranjang'])->middleware('throttle:60,1')->name('keranjang.update');
     Route::get('/keranjang', [PelangganPesananController::class, 'lihatKeranjang'])->name('keranjang');
-    Route::delete('/keranjang/{key}', [PelangganPesananController::class, 'hapusKeranjang'])->name('keranjang.hapus');
+    Route::delete('/keranjang/{key}', [PelangganPesananController::class, 'hapusKeranjang'])->middleware('throttle:40,1')->name('keranjang.hapus');
 
     // P-05: Checkout (guest boleh)
     Route::get('/checkout', [PelangganPesananController::class, 'checkout'])->name('checkout');
-    Route::post('/checkout', [PelangganPesananController::class, 'prosesCheckout'])->name('checkout.proses');
+    Route::post('/checkout', [PelangganPesananController::class, 'prosesCheckout'])->middleware('throttle:10,1')->name('checkout.proses');
 
     // P-06 & P-07: Pembayaran & Konfirmasi
     Route::get('/pembayaran/{kode}', [PelangganPesananController::class, 'halamanPembayaran'])->name('pembayaran');
-    Route::post('/pembayaran/{kode}/konfirmasi', [PelangganPesananController::class, 'konfirmasiBayar'])->name('pembayaran.konfirmasi');
+    Route::post('/pembayaran/{kode}/konfirmasi', [PelangganPesananController::class, 'konfirmasiBayar'])->middleware('throttle:10,1')->name('pembayaran.konfirmasi');
 
     // P-08: Cek Status Pesanan Real-time (guest by device token, login by akun)
     Route::get('/lacak', [PelangganPesananController::class, 'lacakStatus'])->name('lacak');
 
     // Penilaian bintang untuk menu dari pesanan yang sudah selesai
-    Route::post('/ulasan', [PelangganUlasanController::class, 'simpan'])->name('ulasan.simpan');
+    Route::post('/ulasan', [PelangganUlasanController::class, 'simpan'])->middleware('throttle:20,1')->name('ulasan.simpan');
 });

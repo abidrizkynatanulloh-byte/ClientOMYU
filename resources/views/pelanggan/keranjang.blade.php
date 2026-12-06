@@ -125,6 +125,12 @@
                                 <div class="cart-item-title">{{ $item['nama_produk'] }}</div>
                                 <div class="cart-item-sub">{{ $item['catatan'] ?: 'Fresh jus alami pilihan.' }}</div>
                                 <div class="cart-item-price">Rp {{ number_format($item['harga'], 0, ',', '.') }}</div>
+                                @if(!empty($item['harga_berubah']))
+                                    <div style="font-size:11px;color:#b45309;font-weight:800;margin-top:4px;">Harga diperbarui mengikuti menu terbaru.</div>
+                                @endif
+                                @if(!empty($item['masalah']))
+                                    <div style="font-size:11px;color:#dc2626;font-weight:800;margin-top:4px;">{{ $item['masalah'] }}</div>
+                                @endif
                             </div>
                             
                             <!-- Stepper Control -->
