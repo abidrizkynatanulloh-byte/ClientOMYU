@@ -57,6 +57,7 @@ class PelangganPesananController extends Controller
             ->keyBy('id');
 
         foreach ($keranjang as $kunci => $item) {
+            /** @var Produk|null $produk */
             $produk = $produkList->get($item['produk_id'] ?? null);
             $item['tersedia'] = true;
             $item['masalah'] = null;
@@ -141,17 +142,14 @@ class PelangganPesananController extends Controller
 
     private function lampirkanGambarProduk(array $keranjang): array
     {
+        // sinkronkanKeranjang sudah mengisi gambar_url untuk setiap item, termasuk
+        // menu yang sudah tidak tersedia. Di sini hanya disiapkan cadangan gambar.
         $keranjang = $this->sinkronkanKeranjang($keranjang);
-        $produkIds = collect($keranjang)->pluck('produk_id')->filter()->unique()->all();
-
-        $daftarGambar = Produk::whereIn('id', $produkIds)
-            ->get()
-            ->mapWithKeys(fn (Produk $produk): array => [$produk->id => $produk->gambarUrl(200)]);
 
         foreach ($keranjang as $kunci => $item) {
-            $keranjang[$kunci]['gambar_url'] = $keranjang[$kunci]['gambar_url']
-                ?? $daftarGambar[$item['produk_id'] ?? null]
-                ?? asset('images/logo_omyu.png');
+            if (empty($item['gambar_url'])) {
+                $keranjang[$kunci]['gambar_url'] = asset('images/logo_omyu.png');
+            }
         }
 
         return $keranjang;
@@ -558,7 +556,7 @@ class PelangganPesananController extends Controller
                     'metode_bayar' => $request->metode_bayar,
                     'status_pembayaran' => 'menunggu',
                     'status_pesanan' => 'menunggu_pembayaran',
-                    'kedaluwarsa_pada' => now()->addHours(2), // batas bayar 2 jam
+                    'kedaluwarsa_pada' => now()->addMinutes(2), // batas bayar 2 menit
                 ]);
 
                 // 2. Simpan Item Pesanan, Hitung HPP & Cadangkan Bahan Baku (Bab 2.9)

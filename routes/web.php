@@ -44,7 +44,7 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'tampilkanLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'masuk'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:3,1')
         ->name('login.proses');
 });
 
@@ -166,8 +166,8 @@ Route::prefix('order')->name('pelanggan.')->group(function () {
     // Login/daftar pelanggan (nomor HP + password) - opsional
     Route::get('/login', [PelangganAuthController::class, 'tampilkanLogin'])->name('login');
     Route::post('/login/cek', [PelangganAuthController::class, 'cekTelepon'])->middleware('throttle:10,1')->name('login.cek');
-    Route::post('/login', [PelangganAuthController::class, 'masuk'])->middleware('throttle:5,1')->name('login.proses');
-    Route::post('/daftar', [PelangganAuthController::class, 'daftar'])->middleware('throttle:5,10')->name('daftar.proses');
+    Route::post('/login', [PelangganAuthController::class, 'masuk'])->middleware('throttle:3,1')->name('login.proses');
+    Route::post('/daftar', [PelangganAuthController::class, 'daftar'])->middleware('throttle:3,10')->name('daftar.proses');
     Route::post('/logout', [PelangganAuthController::class, 'keluar'])->name('logout');
 
     // P-04: Keranjang Belanja (guest boleh, pakai session/device)
