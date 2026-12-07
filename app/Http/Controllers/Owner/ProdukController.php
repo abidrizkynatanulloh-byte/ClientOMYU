@@ -16,6 +16,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -186,11 +187,25 @@ class ProdukController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $produk = Produk::findOrFail($id);
+        $namaProduk = $produk->nama;
         $produk->delete();
         $this->kapasitasMenu->sinkronkan();
 
         return redirect()->route('panel.admin.menu.index')
-            ->with('sukses', "Menu {$produk->nama} berhasil dinonaktifkan. Stok menu lain diperbarui.");
+            ->with('sukses', "Menu {$namaProduk} berhasil dihapus dari daftar. Data riwayatnya tetap tersimpan di database.");
+    }
+
+    public function toggleStatus(int $id): RedirectResponse
+    {
+        $produk = Produk::findOrFail($id);
+        $produk->aktif = ! $produk->aktif;
+        $produk->diubah_oleh = auth()->id();
+        $produk->save();
+        $this->kapasitasMenu->sinkronkan();
+
+        $statusTeks = $produk->aktif ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with('sukses', "Menu {$produk->nama} berhasil {$statusTeks}.");
     }
 
     public function hitungUlang(): RedirectResponse
@@ -206,7 +221,10 @@ class ProdukController extends Controller
      */
     private function validasi(Request $request, ?int $produkId = null): array
     {
-        $unikNama = 'unique:produk,nama'.($produkId ? ','.$produkId : '');
+        $unikNama = Rule::unique('produk', 'nama')->whereNull('deleted_at');
+        if ($produkId) {
+            $unikNama = $unikNama->ignore($produkId);
+        }
 
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:150', $unikNama],

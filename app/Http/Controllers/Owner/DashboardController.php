@@ -67,11 +67,11 @@ class DashboardController extends Controller
             ? round(($labaKotorBulanIni / $omzetBulanIni) * 100, 1)
             : 0;
 
-        // 4. Bahan yang Stoknya Kritis (stok tersedia <= batas_minimum)
+        // 4. Bahan yang Stoknya Kritis (stok <= batas_minimum)
         // Fitur O-01: Owner langsung melihat bahan apa yang perlu dibeli
         $bahanKritis = Bahan::where('aktif', 1)
-            ->whereRaw('(stok - stok_dicadangkan) <= batas_minimum')
-            ->orderByRaw('(stok - stok_dicadangkan) ASC')
+            ->whereRaw('stok <= batas_minimum')
+            ->orderByRaw('stok ASC')
             ->take(5)
             ->get();
 

@@ -123,7 +123,7 @@
                                 <td class="py-2.5 px-2 text-slate-600">{{ $gaji->pencatat?->nama ?? 'Sistem' }}</td>
                                 <td class="py-2.5 px-2 text-right">
                                     <form method="POST" action="{{ route('panel.admin.keuangan.gaji.destroy', $gaji) }}"
-                                          data-confirm="Hapus catatan gaji periode ini? Beban dan kas keluar akan ikut berkurang."
+                                          data-confirm="Hapus catatan gaji periode ini dari daftar? Data tetap tersimpan di database, tetapi beban/kas keluar periode ini tidak dihitung."
                                           data-confirm-title="Hapus Gaji?"
                                           data-confirm-btn="Ya, Hapus"
                                           data-confirm-type="danger">

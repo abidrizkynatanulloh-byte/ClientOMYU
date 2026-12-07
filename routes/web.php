@@ -130,6 +130,7 @@ Route::middleware(['auth', 'peran:admin,karyawan'])
                 Route::post('/menu', [ProdukController::class, 'store'])->name('menu.store');
                 Route::get('/menu/{id}/edit', [ProdukController::class, 'edit'])->name('menu.edit');
                 Route::put('/menu/{id}', [ProdukController::class, 'update'])->name('menu.update');
+                Route::patch('/menu/{id}/toggle-status', [ProdukController::class, 'toggleStatus'])->name('menu.toggle_status');
                 Route::delete('/menu/{id}', [ProdukController::class, 'destroy'])->name('menu.destroy');
                 Route::post('/menu/hitung-ulang', [ProdukController::class, 'hitungUlang'])->name('menu.hitung-ulang');
                 Route::get('/bahan', [BahanController::class, 'index'])->name('bahan.index');
@@ -137,6 +138,7 @@ Route::middleware(['auth', 'peran:admin,karyawan'])
                 Route::post('/bahan', [BahanController::class, 'store'])->name('bahan.store');
                 Route::get('/bahan/{id}/edit', [BahanController::class, 'edit'])->name('bahan.edit');
                 Route::put('/bahan/{id}', [BahanController::class, 'update'])->name('bahan.update');
+                Route::patch('/bahan/{id}/toggle-status', [BahanController::class, 'toggleStatus'])->name('bahan.toggle_status');
                 Route::delete('/bahan/{id}', [BahanController::class, 'destroy'])->name('bahan.destroy');
                 // O-05: Modul Keuangan & Laporan Laba Rugi
                 Route::get('/keuangan/laba-rugi', [KeuanganController::class, 'labaRugi'])->name('keuangan.laba_rugi');

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bahan;
-use App\Models\CadanganBahan;
 use App\Models\ItemPesanan;
 use App\Models\Kategori;
 use App\Models\LogAktivitas;
@@ -592,25 +591,34 @@ class PelangganPesananController extends Controller
                     }
 
                     $hitunganResep = $this->resepItem->hitung(null, $varian?->id, $detailMix);
-                    $kebutuhanCadangan = [];
+                    $kebutuhanBahan = [];
 
                     foreach ($hitunganResep['kebutuhan'] as $bahanId => $takaran) {
-                        $kebutuhanCadangan[(int) $bahanId] = ($kebutuhanCadangan[(int) $bahanId] ?? 0) + $takaran * $qty;
+                        $kebutuhanBahan[(int) $bahanId] = ($kebutuhanBahan[(int) $bahanId] ?? 0) + $takaran * $qty;
                     }
 
                     // Kunci bahan sebelum cek agar checkout bersamaan tidak oversell.
-                    $bahanIds = array_keys($kebutuhanCadangan);
+                    $bahanIds = array_keys($kebutuhanBahan);
                     sort($bahanIds);
 
+                    $bahanTerkunci = [];
                     foreach ($bahanIds as $bahanId) {
-                        Bahan::whereKey($bahanId)->lockForUpdate()->first();
+                        $bahanTerkunci[$bahanId] = Bahan::whereKey($bahanId)->lockForUpdate()->first();
                     }
 
                     if ((int) $produk->stok < $qty) {
                         throw new \RuntimeException("Stok {$produk->nama} tidak mencukupi (sisa {$produk->stok} cup).");
                     }
 
-                    CadanganBahan::catatPesanan($pesananBaru->id, $kebutuhanCadangan);
+                    foreach ($kebutuhanBahan as $bahanId => $kebutuhan) {
+                        $bahan = $bahanTerkunci[$bahanId] ?? null;
+                        if (! $bahan) {
+                            throw new \RuntimeException('Bahan untuk pesanan tidak ditemukan.');
+                        }
+                        if ((float) $bahan->stok < $kebutuhan) {
+                            throw new \RuntimeException("Stok bahan {$bahan->nama} tidak mencukupi untuk pesanan ini.");
+                        }
+                    }
 
                     $subtotal += $harga * $qty;
 
@@ -640,6 +648,29 @@ class PelangganPesananController extends Controller
                         'stok_setelah' => $stokSesudah,
                         'catatan' => 'Pesanan online '.$kodePesanan,
                     ]);
+
+                    // Kurangi stok bahan langsung saat pesanan masuk (tanpa cadangan).
+                    foreach ($kebutuhanBahan as $bahanId => $kebutuhan) {
+                        $bahan = Bahan::whereKey($bahanId)->lockForUpdate()->firstOrFail();
+                        $biayaSatuan = (float) $bahan->biaya_rata_rata;
+                        $biaya = $kebutuhan * $biayaSatuan;
+                        $stokBahanSesudah = (float) $bahan->stok - $kebutuhan;
+                        $bahan->update(['stok' => $stokBahanSesudah]);
+
+                        DB::table('pergerakan_stok')->insert([
+                            'bahan_id' => $bahan->id,
+                            'jenis' => 'pemakaian_resep',
+                            'jumlah' => -$kebutuhan,
+                            'nilai' => $biaya,
+                            'stok_setelah' => $stokBahanSesudah,
+                            'biaya_rata_rata_setelah' => $biayaSatuan,
+                            'rujukan_tipe' => 'pesanan',
+                            'rujukan_id' => $pesananBaru->id,
+                            'pengguna_id' => null,
+                            'alasan' => 'Pesanan online '.$kodePesanan,
+                            'created_at' => now(),
+                        ]);
+                    }
                 }
 
                 $pesananBaru->update([

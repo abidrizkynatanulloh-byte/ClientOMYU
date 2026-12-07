@@ -22,7 +22,7 @@ class KapasitasMenu
         $bahanList = Bahan::query()->lockForUpdate()->get()->keyBy('id');
         $tersedia = $bahanList->mapWithKeys(fn (Bahan $bahan): array => [
             $bahan->id => $bahan->aktif
-                ? max(0, (float) $bahan->stok - (float) $bahan->stok_dicadangkan)
+                ? max(0, (float) $bahan->stok)
                 : 0.0,
         ]);
 

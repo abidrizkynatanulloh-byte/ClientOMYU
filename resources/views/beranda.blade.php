@@ -1528,7 +1528,7 @@
     <main class="wd-main">
 
         <!-- ===== 1. CINEMATIC HERO SCROLLYTELLING ===== -->
-        <section class="hero-scroll-container" id="hero" data-soft-refresh-skip>
+        <section class="hero-scroll-container" id="hero">
             <div class="hero-sticky-stage">
                 <div class="hero-stage-bg" aria-hidden="true"></div>
                 <canvas id="heroCanvas" class="hero-canvas" data-frame-base="{{ asset('images/web3d/sequence') }}" aria-hidden="true"></canvas>
@@ -1756,10 +1756,10 @@
         <!-- ===== 6. STATISTIK ===== -->
         <section class="stats-section" id="statsSection">
             <div class="section-inner stats-grid">
-                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="100" data-soft-refresh-skip>100</span><small>%</small></div><p>Buah Asli</p><span>Tanpa konsentrat buatan.</span></div>
-                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="3" data-soft-refresh-skip>3</span></div><p>Tingkat Manis</p><span>Atur sesuai seleramu.</span></div>
-                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="6" data-soft-refresh-skip>6</span></div><p>Menu Rekomendasi</p><span>Pilihan terlaris pelanggan.</span></div>
-                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="15" data-soft-refresh-skip>15</span><small>menit</small></div><p>Ambil Kilat</p><span>Pesan, bayar, lalu ambil.</span></div>
+                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="100">100</span><small>%</small></div><p>Buah Asli</p><span>Tanpa konsentrat buatan.</span></div>
+                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="3">3</span></div><p>Tingkat Manis</p><span>Atur sesuai seleramu.</span></div>
+                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="6">6</span></div><p>Menu Rekomendasi</p><span>Pilihan terlaris pelanggan.</span></div>
+                <div class="stat-item wd-reveal"><div class="stat-number"><span class="stat-counter" data-target="15">15</span><small>menit</small></div><p>Ambil Kilat</p><span>Pesan, bayar, lalu ambil.</span></div>
             </div>
         </section>
 
@@ -1841,7 +1841,7 @@
         </section>
 
         <!-- ===== 9. LOKASI ===== -->
-        <section class="contact-section location-section" id="lokasi" data-soft-refresh-skip>
+        <section class="contact-section location-section" id="lokasi">
             <div class="section-inner">
                 <div class="section-head wd-reveal">
                     <div>
@@ -1895,7 +1895,6 @@
     </nav>
     <script src="{{ asset('js/pelanggan-web3d.js') }}?v={{ filemtime(public_path('js/pelanggan-web3d.js')) }}"></script>
     <script src="{{ asset('js/pelanggan-anim.js') }}?v={{ filemtime(public_path('js/pelanggan-anim.js')) }}"></script>
-    <script src="{{ asset('js/soft-refresh.js') }}?v={{ filemtime(public_path('js/soft-refresh.js')) }}"></script>
     <script>
         (function () {
             const track = document.getElementById('promoTrack');

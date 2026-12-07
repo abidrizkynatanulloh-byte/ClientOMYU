@@ -181,11 +181,26 @@
                                        class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-brand-400 hover:text-brand-950 text-slate-600 flex items-center justify-center transition-colors">
                                         <i class="fa-regular fa-pen-to-square text-xs"></i>
                                     </a>
+                                    <form method="POST" action="{{ route('panel.admin.menu.toggle_status', $p->id) }}"
+                                          data-confirm="{{ $p->aktif ? 'Nonaktifkan menu '.$p->nama.'? Menu akan disembunyikan dari staf/pelanggan, tapi tetap bisa dilihat admin.' : 'Aktifkan kembali menu '.$p->nama.'?' }}"
+                                          data-confirm-title="{{ $p->aktif ? 'Nonaktifkan Menu?' : 'Aktifkan Menu?' }}"
+                                          data-confirm-btn="{{ $p->aktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}"
+                                          data-confirm-type="{{ $p->aktif ? 'warning' : 'success' }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" title="{{ $p->aktif ? 'Nonaktifkan Menu' : 'Aktifkan Menu' }}"
+                                                class="w-8 h-8 rounded-xl {{ $p->aktif ? 'bg-amber-50 hover:bg-amber-400 hover:text-amber-950 text-amber-700 border border-amber-200' : 'bg-emerald-50 hover:bg-emerald-500 hover:text-white text-emerald-700 border border-emerald-200' }} flex items-center justify-center transition-colors">
+                                            <i class="fa-solid {{ $p->aktif ? 'fa-eye-slash' : 'fa-eye' }} text-xs"></i>
+                                        </button>
+                                    </form>
                                     <form method="POST" action="{{ route('panel.admin.menu.destroy', $p->id) }}"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menonaktifkan menu {{ $p->nama }}?')">
+                                          data-confirm="Hapus menu {{ $p->nama }} dari daftar? Data tetap tersimpan di database (soft delete) agar riwayat penjualan aman."
+                                          data-confirm-title="Hapus Menu?"
+                                          data-confirm-btn="Ya, Hapus"
+                                          data-confirm-type="danger">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" title="Hapus / Nonaktifkan"
+                                        <button type="submit" title="Hapus Menu"
                                                 class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-500 hover:text-white text-slate-600 flex items-center justify-center transition-colors">
                                             <i class="fa-regular fa-trash-can text-xs"></i>
                                         </button>

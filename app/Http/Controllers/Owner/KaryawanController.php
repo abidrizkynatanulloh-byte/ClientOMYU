@@ -97,6 +97,13 @@ class KaryawanController extends Controller
             'bisa_lihat_hpp' => ['nullable', 'boolean'],
         ]);
 
+        // Pengaman: Owner tidak boleh menonaktifkan akunnya sendiri lewat form edit.
+        if (auth()->id() === $karyawan->id && ! (bool) $data['aktif']) {
+            return back()
+                ->withInput()
+                ->with('galat', 'Anda tidak bisa menonaktifkan akun Anda sendiri!');
+        }
+
         $updateData = [
             'nama' => $data['nama'],
             'email' => $data['email'],

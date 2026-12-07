@@ -827,9 +827,20 @@
 
             document.querySelectorAll('.product-open-detail').forEach((card) => {
                 card.addEventListener('click', function (e) {
-                    if (e.target.closest('button, a, input, select, textarea, .variant-chips-container, .card-qty-pill')) return;
+                    if (e.target.closest('button, a, input, select, textarea, .variant-chips-container, .card-qty-pill, .product-img-overlay-btn')) return;
                     const raw = this.getAttribute('data-produk');
                     if (!raw) return;
+
+                    const mobileTap = window.matchMedia('(max-width: 768px)').matches;
+                    if (mobileTap && !this.classList.contains('is-tapped')) {
+                        e.preventDefault();
+                        document.querySelectorAll('.product-open-detail.is-tapped').forEach((item) => {
+                            if (item !== this) item.classList.remove('is-tapped');
+                        });
+                        this.classList.add('is-tapped');
+                        return;
+                    }
+
                     try {
                         const data = JSON.parse(raw);
                         if (Number(data.stok ?? 0) <= 0) return;
@@ -850,6 +861,11 @@
                 });
             });
 
+            document.addEventListener('click', function (e) {
+                if (e.target.closest('.product-open-detail')) return;
+                document.querySelectorAll('.product-open-detail.is-tapped').forEach((item) => item.classList.remove('is-tapped'));
+            });
+
             closeBtn.addEventListener('click', closeModal);
             modal.addEventListener('click', function (e) {
                 if (e.target === modal) closeModal();
@@ -861,6 +877,5 @@
     </script>
     <script src="{{ asset('js/pelanggan-web3d.js') }}?v={{ filemtime(public_path('js/pelanggan-web3d.js')) }}"></script>
     <script src="{{ asset('js/pelanggan-anim.js') }}?v={{ filemtime(public_path('js/pelanggan-anim.js')) }}"></script>
-    <script src="{{ asset('js/soft-refresh.js') }}?v={{ filemtime(public_path('js/soft-refresh.js')) }}"></script>
 </body>
 </html>

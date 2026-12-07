@@ -42,14 +42,22 @@ class GajiController extends Controller
         ]);
 
         $namaPeriode = Carbon::create($data['tahun'], $data['bulan'], 1)->translatedFormat('F Y');
-        $gaji = GajiKaryawan::updateOrCreate(
-            ['bulan' => $data['bulan'], 'tahun' => $data['tahun']],
-            [
-                'jumlah' => $data['jumlah'],
-                'keterangan' => $data['keterangan'] ?: 'Gaji karyawan '.$namaPeriode,
-                'dicatat_oleh' => auth()->id(),
-            ]
-        );
+        $gaji = GajiKaryawan::withTrashed()->firstOrNew([
+            'bulan' => $data['bulan'],
+            'tahun' => $data['tahun'],
+        ]);
+
+        $gaji->fill([
+            'jumlah' => $data['jumlah'],
+            'keterangan' => $data['keterangan'] ?: 'Gaji karyawan '.$namaPeriode,
+            'dicatat_oleh' => auth()->id(),
+        ]);
+
+        if ($gaji->trashed()) {
+            $gaji->restore();
+        } else {
+            $gaji->save();
+        }
 
         LogAktivitas::create([
             'pengguna_id' => auth()->id(),
@@ -69,8 +77,8 @@ class GajiController extends Controller
     public function destroy(GajiKaryawan $gajiKaryawan): RedirectResponse
     {
         $namaPeriode = Carbon::create($gajiKaryawan->tahun, $gajiKaryawan->bulan, 1)->translatedFormat('F Y');
-        $gajiKaryawan->delete();
+        $gajiKaryawan->delete(); // Soft delete agar riwayat gaji tetap tersimpan di database.
 
-        return back()->with('sukses', "Catatan gaji karyawan {$namaPeriode} berhasil dihapus.");
+        return back()->with('sukses', "Catatan gaji karyawan {$namaPeriode} berhasil dihapus dari daftar. Data tetap tersimpan di database.");
     }
 }

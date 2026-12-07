@@ -25,9 +25,9 @@ class BahanController extends Controller
 
         // Filter status stok (kritis / aman)
         if ($request->status === 'kritis') {
-            $query->whereRaw('(stok - stok_dicadangkan) <= batas_minimum');
+            $query->whereRaw('stok <= batas_minimum');
         } elseif ($request->status === 'aman') {
-            $query->whereRaw('(stok - stok_dicadangkan) > batas_minimum');
+            $query->whereRaw('stok > batas_minimum');
         }
 
         // Hitung Ringkasan Aset Persediaan (Bab 6 Buku Panduan)
@@ -90,7 +90,6 @@ class BahanController extends Controller
             'rendemen_standar' => $data['rendemen_standar'],
             'batas_minimum' => $data['batas_minimum'],
             'stok' => Bahan::konversiRendemen($stokFisik, (float) $data['rendemen_standar']),
-            'stok_dicadangkan' => 0,
             'biaya_rata_rata' => $hargaBeli / ($konversi * $rendemen),
             'aktif' => 1,
         ]);
@@ -143,6 +142,17 @@ class BahanController extends Controller
 
         return redirect()->route('panel.admin.bahan.index')
             ->with('sukses', "Data bahan {$bahan->nama} berhasil diperbarui!");
+    }
+
+    public function toggleStatus(int $id)
+    {
+        $bahan = Bahan::findOrFail($id);
+        $bahan->aktif = ! $bahan->aktif;
+        $bahan->save();
+
+        $statusTeks = $bahan->aktif ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with('sukses', "Bahan {$bahan->nama} berhasil {$statusTeks}.");
     }
 
     public function destroy($id)

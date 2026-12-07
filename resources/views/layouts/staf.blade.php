@@ -1301,7 +1301,7 @@
     </div>
 
     <!-- OMYU Modern Interactive Confirmation Modal -->
-    <div id="omyuConfirmModal" class="omyu-confirm-modal" aria-hidden="true" role="dialog" aria-modal="true" data-soft-refresh-skip>
+    <div id="omyuConfirmModal" class="omyu-confirm-modal" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="omyu-confirm-backdrop" onclick="window.tutupKonfirmasiModal()"></div>
         <div class="omyu-confirm-box" role="document">
             <button type="button" class="omyu-confirm-close" onclick="window.tutupKonfirmasiModal()" aria-label="Tutup popup">&times;</button>
@@ -1339,7 +1339,6 @@
     @yield('scripts')
     @stack('scripts')
     @unless(request()->routeIs('panel.staf.pesanan.scan'))
-        <script src="{{ asset('js/soft-refresh.js') }}?v={{ filemtime(public_path('js/soft-refresh.js')) }}"></script>
     @endunless
 </body>
 </html>

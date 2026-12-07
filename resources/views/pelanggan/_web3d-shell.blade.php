@@ -1,9 +1,9 @@
 {{-- Shell visual web3d bersama untuk seluruh halaman pelanggan. --}}
 {{-- Hanya markup tampilan: navigasi memakai route & halaman yang sudah ada. --}}
 
-<div class="grain-overlay" data-soft-refresh-skip aria-hidden="true"></div>
+<div class="grain-overlay" aria-hidden="true"></div>
 
-<div id="preloader" data-soft-refresh-skip role="progressbar" aria-label="Memuat OMYU">
+<div id="preloader" role="progressbar" aria-label="Memuat OMYU">
     <div class="preloader-inner">
         <div class="preloader-mark" aria-hidden="true">
             <span class="preloader-ring"></span>
@@ -17,7 +17,7 @@
     </div>
 </div>
 
-<div id="navOverlay" data-soft-refresh-skip role="dialog" aria-modal="true" aria-label="Menu navigasi OMYU">
+<div id="navOverlay" role="dialog" aria-modal="true" aria-label="Menu navigasi OMYU">
     <div class="nav-overlay-top">
         <div class="nav-overlay-brand">
             <strong>OMYU</strong>
@@ -57,7 +57,7 @@
     </div>
 </div>
 
-<div id="wdToast" class="wd-toast" data-soft-refresh-skip role="status" aria-live="polite"></div>
+<div id="wdToast" class="wd-toast" role="status" aria-live="polite"></div>
 
 <noscript>
     <style>

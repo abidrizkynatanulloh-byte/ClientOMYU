@@ -42,7 +42,7 @@
     $namaStaf = $pesanan->penangan?->nama ?: 'Staf OMYU';
 @endphp
 
-<div class="struk-page" data-soft-refresh-skip>
+<div class="struk-page">
     <div class="struk-actions">
         <a href="{{ route('panel.staf.pesanan.index') }}" class="btn-kembali">&larr; Kembali ke Pesanan</a>
         <button type="button" id="cetakStrukPenyerahan" class="btn-cetak">Cetak Struk</button>

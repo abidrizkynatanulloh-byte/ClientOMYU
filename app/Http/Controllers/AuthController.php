@@ -19,7 +19,7 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        // hanya akun aktif yang boleh login (akun yang di-soft delete otomatis ditolak)
+        // hanya akun aktif yang boleh login (akun yang di delete otomatis ditolak)
         $kredensial = $data + ['aktif' => 1];
 
         if (! Auth::attempt($kredensial, $request->boolean('ingat'))) {

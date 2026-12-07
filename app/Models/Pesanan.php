@@ -101,7 +101,7 @@ class Pesanan extends Model
                         return false;
                     }
 
-                    CadanganBahan::lepasPesanan($pesanan->id, 'kedaluwarsa');
+                    $pesanan->kembalikanStokPesanan(0, 'pesanan_kedaluwarsa');
 
                     $pesanan->update([
                         'status_pesanan' => 'kedaluwarsa',
@@ -211,7 +211,7 @@ class Pesanan extends Model
                     $biayaSatuan = (float) $bahan->biaya_rata_rata;
                     $biaya = $kebutuhan * $biayaSatuan;
 
-                    if ($bahan->stok_tersedia < $kebutuhan) {
+                    if ((float) $bahan->stok < $kebutuhan) {
                         throw new RuntimeException("Stok bahan {$bahan->nama} tidak mencukupi untuk pesanan {$this->kode_pesanan}.");
                     }
 
@@ -244,18 +244,15 @@ class Pesanan extends Model
                 ]);
             }
 
-            if (! $stokBahanDicatat) {
-                CadanganBahan::lepasPesanan($this->id, 'terpakai');
-            }
         });
 
         return true;
     }
 
-    public function kembalikanStokPesanan(int $stafId): bool
+    public function kembalikanStokPesanan(int $stafId, string $rujukanTipe = 'pembatalan_pesanan'): bool
     {
         $sudahDikembalikan = DB::table('pergerakan_stok')
-            ->where('rujukan_tipe', 'pembatalan_pesanan')
+            ->whereIn('rujukan_tipe', ['pembatalan_pesanan', 'pesanan_kedaluwarsa'])
             ->where('rujukan_id', $this->id)
             ->exists();
 
@@ -281,7 +278,9 @@ class Pesanan extends Model
                     'jenis' => 'masuk',
                     'jumlah' => abs($riwayat->jumlah),
                     'stok_setelah' => $stokSesudah,
-                    'catatan' => 'Pembatalan pesanan '.$this->kode_pesanan,
+                    'catatan' => $rujukanTipe === 'pesanan_kedaluwarsa'
+                        ? 'Pesanan kedaluwarsa '.$this->kode_pesanan
+                        : 'Pembatalan pesanan '.$this->kode_pesanan,
                 ]);
             }
 
@@ -309,15 +308,15 @@ class Pesanan extends Model
                     'nilai' => abs((float) $catatan->nilai),
                     'stok_setelah' => $stokSesudah,
                     'biaya_rata_rata_setelah' => $catatan->biaya_rata_rata_setelah,
-                    'rujukan_tipe' => 'pembatalan_pesanan',
+                    'rujukan_tipe' => $rujukanTipe,
                     'rujukan_id' => $this->id,
-                    'pengguna_id' => $stafId,
-                    'alasan' => 'Pembatalan pesanan '.$this->kode_pesanan,
+                    'pengguna_id' => $stafId ?: null,
+                    'alasan' => $rujukanTipe === 'pesanan_kedaluwarsa'
+                        ? 'Pesanan kedaluwarsa '.$this->kode_pesanan
+                        : 'Pembatalan pesanan '.$this->kode_pesanan,
                     'created_at' => now(),
                 ]);
             }
-
-            CadanganBahan::lepasPesanan($this->id, 'dilepas');
         });
 
         return true;

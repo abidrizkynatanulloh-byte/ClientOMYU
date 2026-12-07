@@ -509,6 +509,15 @@
   .product-img-overlay-btn,
   .product-card .product-img-overlay-btn,
   .favorit-card .product-img-overlay-btn {
+    opacity: 0 !important;
+    transform: translateY(14px) scale(0.96) !important;
+    pointer-events: none !important;
+  }
+
+  .product-card.is-tapped .product-img-overlay-btn,
+  .product-card:focus-within .product-img-overlay-btn,
+  .favorit-card.is-tapped .product-img-overlay-btn,
+  .favorit-card:focus-within .product-img-overlay-btn {
     opacity: 1 !important;
     transform: translateY(0) scale(1) !important;
     pointer-events: auto !important;

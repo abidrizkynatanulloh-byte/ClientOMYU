@@ -47,7 +47,7 @@ class ResepHppController extends Controller
                         $hppBahan += ($takaran * $biayaPerSatuan);
 
                         // Hitung kapasitas cup dari bahan ini
-                        $stokTersedia = max(0, (float) $b->stok - (float) $b->stok_dicadangkan);
+                        $stokTersedia = max(0, (float) $b->stok);
                         if ($takaran > 0) {
                             $kapasitasPerBahan[] = floor($stokTersedia / $takaran);
                         }
@@ -102,7 +102,7 @@ class ResepHppController extends Controller
                 $biayaPerCup = $takaran * $biayaPerSatuan;
                 $totalHpp += $biayaPerCup;
 
-                $stokTersedia = max(0, (float) $b->stok - (float) $b->stok_dicadangkan);
+                $stokTersedia = max(0, (float) $b->stok);
                 $kapasitas = $takaran > 0 ? floor($stokTersedia / $takaran) : 0;
 
                 if ($kapasitas < $minKapasitas) {

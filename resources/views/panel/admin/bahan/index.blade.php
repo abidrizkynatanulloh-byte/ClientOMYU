@@ -164,11 +164,7 @@
                                     {{ (float) $b->stok_tersedia }}
                                 </span> 
                                 <span class="text-xs text-slate-500">{{ $b->satuan_dasar }}</span>
-                                @if((float) $b->stok_dicadangkan > 0)
-                                    <span class="block text-[10px] text-amber-600 font-medium">
-                                        (Cadangan: {{ (float) $b->stok_dicadangkan }})
-                                    </span>
-                                @endif
+
                             </td>
                             <td class="py-4 px-4 text-center text-slate-600 text-xs">
                                 {{ (float) $b->batas_minimum }} {{ $b->satuan_dasar }}
@@ -195,18 +191,31 @@
                             </td>
                             <td class="py-4 px-6 text-center">
                                 <div class="inline-flex items-center gap-1.5">
+                                    <form method="POST" action="{{ route('panel.admin.bahan.toggle_status', $b->id) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                                title="{{ $b->aktif ? 'Nonaktifkan Bahan' : 'Aktifkan Bahan' }}"
+                                                class="w-8 h-8 rounded-xl {{ $b->aktif ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' }} flex items-center justify-center transition-colors">
+                                            <i class="fa-solid {{ $b->aktif ? 'fa-toggle-on' : 'fa-toggle-off' }} text-xs"></i>
+                                        </button>
+                                    </form>
+
                                     <a href="{{ route('panel.admin.bahan.edit', $b->id) }}" 
                                        title="Edit Bahan"
                                        class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-brand-400 hover:text-brand-950 text-slate-600 flex items-center justify-center transition-colors">
                                         <i class="fa-regular fa-pen-to-square text-xs"></i>
                                     </a>
 
-                                    <form method="POST" action="{{ route('panel.admin.bahan.destroy', $b->id) }}" 
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus bahan {{ $b->nama }}? Riwayat transaksinya tetap disimpan.')">
+                                    <form method="POST" action="{{ route('panel.admin.bahan.destroy', $b->id) }}"
+                                          data-confirm="Hapus bahan {{ $b->nama }} dari daftar? Data riwayat transaksi tetap tersimpan di database."
+                                          data-confirm-title="Hapus Bahan?"
+                                          data-confirm-btn="Ya, Hapus"
+                                          data-confirm-type="danger">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" 
-                                                title="Hapus / Nonaktifkan"
+                                        <button type="submit"
+                                                title="Hapus Bahan"
                                                 class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-500 hover:text-white text-slate-600 flex items-center justify-center transition-colors">
                                             <i class="fa-regular fa-trash-can text-xs"></i>
                                         </button>

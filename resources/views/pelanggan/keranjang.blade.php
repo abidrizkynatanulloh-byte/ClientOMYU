@@ -93,7 +93,7 @@
                         Menu di Keranjang ({{ count($keranjang) }})
                     </h2>
 
-                    <div class="cart-pilih-bar" data-soft-refresh-skip>
+                    <div class="cart-pilih-bar">
                         <label class="cart-pilih-semua" for="pilihSemuaCart">
                             <input type="checkbox" id="pilihSemuaCart" class="cart-pilih-input" data-cart-select-all>
                             <span>Pilih semua menu</span>
@@ -156,7 +156,7 @@
                 </div>
 
                 <!-- Right: Summary Sidebar -->
-                <div class="summary-card" data-soft-refresh-skip>
+                <div class="summary-card">
                     <div class="summary-header">Rincian Pembayaran</div>
                     <div class="summary-line">
                         <span>Jumlah Variasi Menu:</span>
@@ -232,7 +232,6 @@
 
     <script src="{{ asset('js/pelanggan-web3d.js') }}?v={{ filemtime(public_path('js/pelanggan-web3d.js')) }}"></script>
     <script src="{{ asset('js/pelanggan-anim.js') }}?v={{ filemtime(public_path('js/pelanggan-anim.js')) }}"></script>
-    <script src="{{ asset('js/soft-refresh.js') }}?v={{ filemtime(public_path('js/soft-refresh.js')) }}"></script>
     <script>
         (function () {
             'use strict';

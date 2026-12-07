@@ -163,7 +163,7 @@
                     <div class="stok-utama">{{ number_format($tersedia, 2, ',', '.') }} <small>{{ $satuan }}</small></div>
                     <div class="stok-rinci">
                         <span>Fisik: <b>{{ number_format((float) $bahan->stok, 2, ',', '.') }} {{ $satuan }}</b></span>
-                        <span>Cadangan: <b>{{ number_format((float) $bahan->stok_dicadangkan, 2, ',', '.') }} {{ $satuan }}</b></span>
+
                         <span>Minimum: <b>{{ number_format((float) $bahan->batas_minimum, 2, ',', '.') }} {{ $satuan }}</b></span>
                     </div>
                     @if($bahan->satuan_beli && strtolower((string) $bahan->satuan_beli) !== strtolower((string) $satuan))

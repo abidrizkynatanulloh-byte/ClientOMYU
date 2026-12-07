@@ -38,9 +38,9 @@ class StokController extends Controller
         })->count();
 
         if ($statusFilter === 'kritis') {
-            $queryBahan->whereRaw('(stok - stok_dicadangkan) > 0 AND (stok - stok_dicadangkan) <= batas_minimum');
+            $queryBahan->whereRaw('stok > 0 AND stok <= batas_minimum');
         } elseif ($statusFilter === 'habis') {
-            $queryBahan->whereRaw('(stok - stok_dicadangkan) <= 0');
+            $queryBahan->whereRaw('stok <= 0');
         }
 
         $daftarBahan = $queryBahan->orderByRaw("FIELD(jenis, 'buah', 'bahan_lain', 'kemasan') ASC")

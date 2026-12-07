@@ -22,7 +22,6 @@ class Bahan extends Model
         'rendemen_standar',
         'batas_minimum',
         'stok',
-        'stok_dicadangkan',
         'biaya_rata_rata',
         'aktif',
     ];
@@ -32,15 +31,14 @@ class Bahan extends Model
         'rendemen_standar' => 'decimal:2',
         'batas_minimum' => 'decimal:3',
         'stok' => 'decimal:3',
-        'stok_dicadangkan' => 'decimal:3',
         'biaya_rata_rata' => 'decimal:4',
         'aktif' => 'boolean',
     ];
 
-    // Helper: menghitung stok yang benar-benar siap dipakai (stok fisik - cadangan pesanan)
+    // Helper: stok siap pakai (tanpa sistem cadangan; stok langsung berkurang saat pesanan masuk)
     public function getStokTersediaAttribute(): float
     {
-        return max(0, (float) $this->stok - (float) $this->stok_dicadangkan);
+        return max(0, (float) $this->stok);
     }
 
     // Helper: mengecek apakah stok sudah di bawah batas minimum
