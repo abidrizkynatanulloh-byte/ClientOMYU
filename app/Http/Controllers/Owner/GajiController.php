@@ -22,7 +22,7 @@ class GajiController extends Controller
             ->orderByDesc('bulan')
             ->get();
 
-        $gajiTerpilih = $daftarGaji->first(fn (GajiKaryawan $gaji): bool => $gaji->bulan === $bulan && $gaji->tahun === $tahun);
+        $gajiTerpilih = $daftarGaji->first(fn ($gaji): bool => (int) $gaji->bulan === $bulan && (int) $gaji->tahun === $tahun);
 
         return view('panel.admin.keuangan.gaji', compact(
             'daftarGaji',
@@ -42,22 +42,14 @@ class GajiController extends Controller
         ]);
 
         $namaPeriode = Carbon::create($data['tahun'], $data['bulan'], 1)->translatedFormat('F Y');
-        $gaji = GajiKaryawan::withTrashed()->firstOrNew([
-            'bulan' => $data['bulan'],
-            'tahun' => $data['tahun'],
-        ]);
-
-        $gaji->fill([
-            'jumlah' => $data['jumlah'],
-            'keterangan' => $data['keterangan'] ?: 'Gaji karyawan '.$namaPeriode,
-            'dicatat_oleh' => auth()->id(),
-        ]);
-
-        if ($gaji->trashed()) {
-            $gaji->restore();
-        } else {
-            $gaji->save();
-        }
+        $gaji = GajiKaryawan::updateOrCreate(
+            ['bulan' => $data['bulan'], 'tahun' => $data['tahun']],
+            [
+                'jumlah' => $data['jumlah'],
+                'keterangan' => $data['keterangan'] ?: 'Gaji karyawan '.$namaPeriode,
+                'dicatat_oleh' => auth()->id(),
+            ]
+        );
 
         LogAktivitas::create([
             'pengguna_id' => auth()->id(),

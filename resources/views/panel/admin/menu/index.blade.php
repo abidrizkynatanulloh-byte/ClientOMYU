@@ -175,17 +175,18 @@
                                 @endif
                             </td>
                             <td class="py-4 px-6 text-center">
-                                <div class="inline-flex items-center gap-1.5">
+                            <div class="inline-flex items-center gap-1.5">
                                     <a href="{{ route('panel.admin.menu.edit', $p->id) }}"
-                                       title="Edit Menu"
-                                       class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-brand-400 hover:text-brand-950 text-slate-600 flex items-center justify-center transition-colors">
+                                    title="Edit Menu"
+                                    class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-brand-400 hover:text-brand-950 text-slate-600 flex items-center justify-center transition-colors">
                                         <i class="fa-regular fa-pen-to-square text-xs"></i>
                                     </a>
+
                                     <form method="POST" action="{{ route('panel.admin.menu.toggle_status', $p->id) }}"
-                                          data-confirm="{{ $p->aktif ? 'Nonaktifkan menu '.$p->nama.'? Menu akan disembunyikan dari staf/pelanggan, tapi tetap bisa dilihat admin.' : 'Aktifkan kembali menu '.$p->nama.'?' }}"
-                                          data-confirm-title="{{ $p->aktif ? 'Nonaktifkan Menu?' : 'Aktifkan Menu?' }}"
-                                          data-confirm-btn="{{ $p->aktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}"
-                                          data-confirm-type="{{ $p->aktif ? 'warning' : 'success' }}">
+                                        data-confirm="{{ $p->aktif ? 'Nonaktifkan menu '.$p->nama.'? Menu akan disembunyikan dari staf/pelanggan, tapi tetap bisa dilihat admin.' : 'Aktifkan kembali menu '.$p->nama.'?' }}"
+                                        data-confirm-title="{{ $p->aktif ? 'Nonaktifkan Menu?' : 'Aktifkan Menu?' }}"
+                                        data-confirm-btn="{{ $p->aktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}"
+                                        data-confirm-type="{{ $p->aktif ? 'warning' : 'success' }}">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" title="{{ $p->aktif ? 'Nonaktifkan Menu' : 'Aktifkan Menu' }}"
@@ -193,11 +194,12 @@
                                             <i class="fa-solid {{ $p->aktif ? 'fa-eye-slash' : 'fa-eye' }} text-xs"></i>
                                         </button>
                                     </form>
+
                                     <form method="POST" action="{{ route('panel.admin.menu.destroy', $p->id) }}"
-                                          data-confirm="Hapus menu {{ $p->nama }} dari daftar? Data tetap tersimpan di database (soft delete) agar riwayat penjualan aman."
-                                          data-confirm-title="Hapus Menu?"
-                                          data-confirm-btn="Ya, Hapus"
-                                          data-confirm-type="danger">
+                                        data-confirm="Hapus menu {{ $p->nama }} dari daftar? Data tetap tersimpan di database (soft delete) agar riwayat penjualan aman."
+                                        data-confirm-title="Hapus Menu?"
+                                        data-confirm-btn="Ya, Hapus"
+                                        data-confirm-type="danger">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" title="Hapus Menu"
@@ -205,8 +207,8 @@
                                             <i class="fa-regular fa-trash-can text-xs"></i>
                                         </button>
                                     </form>
-                                </div>
-                            </td>
+                            </div>
+                        </td>
                         </tr>
                     @empty
                         <tr>
@@ -214,13 +216,17 @@
                                 <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-300 text-2xl mx-auto mb-3">
                                     <i class="fa-solid fa-glass-water"></i>
                                 </div>
-                                <p class="text-sm font-bold text-slate-700">Belum Ada Menu</p>
-                                <p class="text-xs text-slate-400 mt-1">Tambahkan menu baru lewat tombol "Tambah Menu Baru".</p>
-                                <a href="{{ route('panel.admin.menu.create') }}"
-                                   class="btn-press inline-flex items-center justify-center gap-2 mt-4 px-4 py-2 rounded-xl bg-brand-400 hover:bg-brand-500 text-brand-950 font-extrabold text-xs shadow-xs">
-                                    <i class="fa-solid fa-plus"></i>
-                                    <span>Tambah Menu Baru</span>
-                                </a>
+                                @if(request('status') === 'nonaktif')
+                                    <p class="text-sm font-bold text-slate-700">Belum Ada Menu yang Terhapus</p>
+                                @else
+                                    <p class="text-sm font-bold text-slate-700">Belum Ada Menu</p>
+                                    <p class="text-xs text-slate-400 mt-1">Tambahkan menu baru lewat tombol "Tambah Menu Baru".</p>
+                                    <a href="{{ route('panel.admin.menu.create') }}"
+                                       class="btn-press inline-flex items-center justify-center gap-2 mt-4 px-4 py-2 rounded-xl bg-brand-400 hover:bg-brand-500 text-brand-950 font-extrabold text-xs shadow-xs">
+                                        <i class="fa-solid fa-plus"></i>
+                                        <span>Tambah Menu Baru</span>
+                                    </a>
+                                @endif
                             </td>
                         </tr>
                     @endforelse
