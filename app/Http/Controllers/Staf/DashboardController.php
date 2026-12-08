@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Staf;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
+use App\Support\KapasitasMenu;
 use App\Support\Shift;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,10 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        if (Pesanan::selesaikanYangLewatJadwal() > 0) {
+            app(KapasitasMenu::class)->sinkronkan();
+        }
+
         $hariIni = Carbon::today()->toDateString();
 
         $ringkasan = Pesanan::selectRaw("

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Dec 01, 2026 at 04:06 AM
+-- Generation Time: Dec 08, 2026 at 01:10 AM
 -- Server version: 13.0.2-MariaDB
 -- PHP Version: 8.5.13
 
@@ -105,20 +105,22 @@ CREATE TABLE `bahan` (
 
 INSERT INTO `bahan` (`id`, `nama`, `jenis`, `satuan_dasar`, `satuan_beli`, `konversi`, `rendemen_standar`, `batas_minimum`, `stok`, `stok_dicadangkan`, `biaya_rata_rata`, `aktif`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (14, 'gula', 'bahan_lain', 'g', 'kg', 1000.000, 100.00, 500.000, 10000.000, 0.000, 20.0000, 1, '2026-11-26 03:04:44', '2026-11-26 03:04:44', NULL),
-(15, 'cup', 'kemasan', 'pcs', 'pack', 50.000, 100.00, 20.000, 197.000, 0.000, 200.0000, 1, '2026-11-26 03:06:35', '2026-12-01 03:54:47', NULL),
-(16, 'es batu', 'bahan_lain', 'g', 'kg', 1000.000, 100.00, 1000.000, 4970.000, 0.000, 5.0000, 1, '2026-11-26 03:07:44', '2026-12-01 03:54:47', NULL),
-(30, 'semangka', 'buah', 'g', 'kg', 1000.000, 60.00, 500.000, 14910.000, 0.000, 15.0000, 1, '2026-11-26 03:09:24', '2026-12-01 03:54:47', NULL),
-(44, 'sedotan', 'kemasan', 'pcs', 'pack', 250.000, 100.00, 50.000, 247.000, 0.000, 80.0000, 1, '2026-11-26 03:11:25', '2026-12-01 03:54:47', NULL),
-(105, 'nanas', 'buah', 'g', 'kg', 1000.000, 50.00, 500.000, 5000.000, 0.000, 15.0000, 1, '2026-11-30 03:20:14', '2026-11-30 03:20:14', NULL),
-(109, 'jambu biji', 'buah', 'g', 'kg', 1000.000, 60.00, 500.000, 4000.000, 0.000, 20.0000, 1, '2026-11-30 03:21:05', '2026-11-30 03:21:05', NULL),
-(113, 'jeruk nipis', 'buah', 'g', 'kg', 1000.000, 45.00, 500.000, 4000.000, 0.000, 12.0000, 1, '2026-11-30 03:22:13', '2026-11-30 03:22:13', NULL),
-(114, 'tomat', 'buah', 'g', 'kg', 1000.000, 65.00, 500.000, 4000.000, 0.000, 10.0000, 1, '2026-11-30 03:25:29', '2026-11-30 03:25:29', NULL),
-(115, 'sirsak', 'buah', 'g', 'kg', 1000.000, 45.00, 500.000, 3000.000, 0.000, 20.0000, 1, '2026-11-30 03:26:17', '2026-11-30 03:26:17', NULL),
-(120, 'wortel', 'buah', 'g', 'kg', 1000.000, 55.00, 500.000, 4000.000, 0.000, 15.0000, 1, '2026-11-30 03:27:36', '2026-11-30 03:27:36', NULL),
-(121, 'timun', 'buah', 'g', 'kg', 1000.000, 65.00, 500.000, 3000.000, 0.000, 10.0000, 1, '2026-11-30 03:28:30', '2026-11-30 03:28:30', NULL),
-(122, 'buah naga', 'buah', 'g', 'kg', 1000.000, 65.00, 500.000, 4000.000, 0.000, 25.0000, 1, '2026-11-30 03:29:17', '2026-11-30 03:29:17', NULL),
-(123, 'melon', 'buah', 'g', 'kg', 1000.000, 45.00, 500.000, 4000.000, 0.000, 25.0000, 1, '2026-11-30 03:41:16', '2026-11-30 03:41:16', NULL),
-(155, 'mangga', 'buah', 'g', 'kg', 1000.000, 50.00, 500.000, 3820.000, 0.000, 20.0000, 1, '2026-11-30 03:42:23', '2026-12-01 03:54:47', NULL);
+(15, 'cup', 'kemasan', 'pcs', 'pack', 50.000, 100.00, 20.000, 188.000, 0.000, 200.0000, 1, '2026-11-26 03:06:35', '2026-12-08 00:50:23', NULL),
+(16, 'es batu', 'bahan_lain', 'g', 'kg', 1000.000, 100.00, 1000.000, 4880.000, 0.000, 5.0000, 1, '2026-11-26 03:07:44', '2026-12-08 00:50:23', NULL),
+(30, 'semangka', 'buah', 'g', 'kg', 1000.000, 60.00, 500.000, 7701.000, 0.000, 25.0000, 1, '2026-11-26 03:09:24', '2026-12-06 05:45:49', NULL),
+(44, 'sedotan', 'kemasan', 'pcs', 'pack', 250.000, 100.00, 50.000, 238.000, 0.000, 80.0000, 1, '2026-11-26 03:11:25', '2026-12-08 00:50:23', NULL),
+(105, 'nanas', 'buah', 'g', 'kg', 1000.000, 50.00, 500.000, 2500.000, 0.000, 30.0000, 1, '2026-11-30 03:20:14', '2026-12-05 12:44:27', NULL),
+(109, 'jambu biji', 'buah', 'g', 'kg', 1000.000, 60.00, 500.000, 2400.000, 0.000, 33.3333, 1, '2026-11-30 03:21:05', '2026-12-05 12:44:27', NULL),
+(113, 'jeruk nipis', 'buah', 'g', 'kg', 1000.000, 45.00, 500.000, 1530.000, 0.000, 26.6667, 1, '2026-11-30 03:22:13', '2026-12-08 00:50:23', NULL),
+(114, 'tomat', 'buah', 'g', 'kg', 1000.000, 65.00, 500.000, 2600.000, 0.000, 15.3846, 1, '2026-11-30 03:25:29', '2026-12-05 12:44:27', NULL),
+(115, 'sirsak', 'buah', 'g', 'kg', 1000.000, 45.00, 500.000, 1125.000, 0.000, 44.4444, 1, '2026-11-30 03:26:17', '2026-12-06 05:45:49', NULL),
+(120, 'wortel', 'buah', 'g', 'kg', 1000.000, 55.00, 500.000, 2200.000, 0.000, 27.2727, 1, '2026-11-30 03:27:36', '2026-12-05 12:44:27', NULL),
+(121, 'timun', 'buah', 'g', 'kg', 1000.000, 65.00, 500.000, 1950.000, 0.000, 15.3846, 1, '2026-11-30 03:28:30', '2026-12-05 12:44:27', NULL),
+(122, 'buah naga', 'buah', 'g', 'kg', 1000.000, 65.00, 500.000, 2510.000, 0.000, 38.4615, 1, '2026-11-30 03:29:17', '2026-12-06 05:25:55', NULL),
+(123, 'melon', 'buah', 'g', 'kg', 1000.000, 45.00, 500.000, 1800.000, 0.000, 55.5556, 1, '2026-11-30 03:41:16', '2026-12-05 12:44:27', NULL),
+(155, 'mangga', 'buah', 'g', 'kg', 1000.000, 50.00, 500.000, 1775.000, 0.000, 40.0000, 1, '2026-11-30 03:42:23', '2026-12-06 05:29:14', NULL),
+(1780, 'jeruk', 'buah', 'g', 'kg', 1000.000, 60.00, 500.000, 1800.000, 0.000, 41.6667, 1, '2026-12-05 12:39:59', '2026-12-05 12:39:59', NULL),
+(2289, 'belimbing', 'buah', 'g', 'kg', 1000.000, 60.00, 500.000, 3000.000, 0.000, 8.3333, 1, '2026-12-05 13:51:15', '2026-12-05 13:51:15', NULL);
 
 -- --------------------------------------------------------
 
@@ -137,8 +139,10 @@ CREATE TABLE `cache` (
 --
 
 INSERT INTO `cache` (`key`, `value`, `expiration`) VALUES
-('laravel-cache-5c785c036466adea360111aa28563bfd556b5fba', 'i:1;', 1796097213),
-('laravel-cache-5c785c036466adea360111aa28563bfd556b5fba:timer', 'i:1796097213;', 1796097213);
+('laravel-cache-38d16a85c54f26f70201ada732a050c52933e86e', 'i:1;', 1796171870),
+('laravel-cache-38d16a85c54f26f70201ada732a050c52933e86e:timer', 'i:1796171870;', 1796171870),
+('laravel-cache-5c785c036466adea360111aa28563bfd556b5fba', 'i:1;', 1796692188),
+('laravel-cache-5c785c036466adea360111aa28563bfd556b5fba:timer', 'i:1796692188;', 1796692188);
 
 -- --------------------------------------------------------
 
@@ -184,7 +188,42 @@ INSERT INTO `cadangan_bahan` (`id`, `pesanan_id`, `bahan_id`, `jumlah`, `status`
 (365, 729, 15, 1.000, 'terpakai', '2026-12-01 03:53:42', '2026-12-01 03:54:47'),
 (366, 729, 16, 10.000, 'terpakai', '2026-12-01 03:53:42', '2026-12-01 03:54:47'),
 (367, 729, 30, 90.000, 'terpakai', '2026-12-01 03:53:42', '2026-12-01 03:54:47'),
-(368, 729, 44, 1.000, 'terpakai', '2026-12-01 03:53:42', '2026-12-01 03:54:47');
+(368, 729, 44, 1.000, 'terpakai', '2026-12-01 03:53:42', '2026-12-01 03:54:47'),
+(369, 730, 15, 1.000, 'terpakai', '2026-12-02 00:38:04', '2026-12-02 00:39:16'),
+(370, 730, 16, 10.000, 'terpakai', '2026-12-02 00:38:04', '2026-12-02 00:39:16'),
+(371, 730, 44, 1.000, 'terpakai', '2026-12-02 00:38:04', '2026-12-02 00:39:16'),
+(372, 730, 155, 90.000, 'terpakai', '2026-12-02 00:38:04', '2026-12-02 00:39:16'),
+(502, 865, 15, 1.000, 'dilepas', '2026-12-02 08:30:46', '2026-12-05 13:20:56'),
+(503, 865, 16, 10.000, 'dilepas', '2026-12-02 08:30:46', '2026-12-05 13:20:56'),
+(504, 865, 30, 90.000, 'dilepas', '2026-12-02 08:30:46', '2026-12-05 13:20:56'),
+(505, 865, 44, 1.000, 'dilepas', '2026-12-02 08:30:46', '2026-12-05 13:20:56'),
+(715, 1331, 15, 1.000, 'dilepas', '2026-12-06 04:45:03', '2026-12-06 04:48:53'),
+(716, 1331, 16, 10.000, 'dilepas', '2026-12-06 04:45:03', '2026-12-06 04:48:53'),
+(717, 1331, 44, 1.000, 'dilepas', '2026-12-06 04:45:03', '2026-12-06 04:48:53'),
+(718, 1331, 122, 90.000, 'dilepas', '2026-12-06 04:45:03', '2026-12-06 04:48:53'),
+(719, 1332, 15, 1.000, 'terpakai', '2026-12-06 04:51:09', '2026-12-06 05:09:48'),
+(720, 1332, 16, 10.000, 'terpakai', '2026-12-06 04:51:09', '2026-12-06 05:09:48'),
+(721, 1332, 44, 1.000, 'terpakai', '2026-12-06 04:51:09', '2026-12-06 05:09:48'),
+(722, 1332, 115, 90.000, 'terpakai', '2026-12-06 04:51:09', '2026-12-06 05:09:48'),
+(818, 1602, 15, 1.000, 'terpakai', '2026-12-06 05:16:57', '2026-12-06 05:19:14'),
+(819, 1602, 16, 10.000, 'terpakai', '2026-12-06 05:16:57', '2026-12-06 05:19:14'),
+(820, 1602, 44, 1.000, 'terpakai', '2026-12-06 05:16:57', '2026-12-06 05:19:14'),
+(821, 1602, 115, 45.000, 'terpakai', '2026-12-06 05:16:57', '2026-12-06 05:19:14'),
+(822, 1602, 122, 45.000, 'terpakai', '2026-12-06 05:16:57', '2026-12-06 05:19:14'),
+(823, 1603, 15, 1.000, 'terpakai', '2026-12-06 05:22:14', '2026-12-06 05:25:55'),
+(824, 1603, 16, 10.000, 'terpakai', '2026-12-06 05:22:14', '2026-12-06 05:25:55'),
+(825, 1603, 44, 1.000, 'terpakai', '2026-12-06 05:22:14', '2026-12-06 05:25:55'),
+(826, 1603, 115, 45.000, 'terpakai', '2026-12-06 05:22:14', '2026-12-06 05:25:55'),
+(827, 1603, 122, 45.000, 'terpakai', '2026-12-06 05:22:14', '2026-12-06 05:25:55'),
+(828, 1604, 15, 1.000, 'terpakai', '2026-12-06 05:28:35', '2026-12-06 05:29:14'),
+(829, 1604, 16, 10.000, 'terpakai', '2026-12-06 05:28:35', '2026-12-06 05:29:14'),
+(830, 1604, 44, 1.000, 'terpakai', '2026-12-06 05:28:35', '2026-12-06 05:29:14'),
+(831, 1604, 155, 90.000, 'terpakai', '2026-12-06 05:28:35', '2026-12-06 05:29:14'),
+(927, 1744, 15, 1.000, 'terpakai', '2026-12-06 05:45:10', '2026-12-06 05:45:49'),
+(928, 1744, 16, 10.000, 'terpakai', '2026-12-06 05:45:10', '2026-12-06 05:45:49'),
+(929, 1744, 44, 1.000, 'terpakai', '2026-12-06 05:45:10', '2026-12-06 05:45:49'),
+(930, 1744, 30, 45.000, 'terpakai', '2026-12-06 05:45:10', '2026-12-06 05:45:49'),
+(931, 1744, 115, 45.000, 'terpakai', '2026-12-06 05:45:10', '2026-12-06 05:45:49');
 
 -- --------------------------------------------------------
 
@@ -216,15 +255,16 @@ CREATE TABLE `gaji_karyawan` (
   `keterangan` varchar(255) DEFAULT NULL,
   `dicatat_oleh` bigint(20) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `gaji_karyawan`
 --
 
-INSERT INTO `gaji_karyawan` (`id`, `bulan`, `tahun`, `jumlah`, `keterangan`, `dicatat_oleh`, `created_at`, `updated_at`) VALUES
-(62, 12, 2026, 2000000, 'Gaji karyawan December 2026', 1, '2026-12-01 04:01:00', '2026-12-01 04:01:00');
+INSERT INTO `gaji_karyawan` (`id`, `bulan`, `tahun`, `jumlah`, `keterangan`, `dicatat_oleh`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(62, 12, 2026, 2000000, 'Gaji karyawan December 2026', 1, '2026-12-01 04:01:00', '2026-12-07 21:08:39', '2026-12-07 21:08:39');
 
 -- --------------------------------------------------------
 
@@ -274,7 +314,18 @@ CREATE TABLE `item_pesanan` (
 INSERT INTO `item_pesanan` (`id`, `pesanan_id`, `produk_id`, `varian_id`, `nama_produk`, `nama_varian`, `harga`, `jumlah`, `subtotal`, `created_at`, `updated_at`, `deleted_at`, `resep_id`, `hpp_bahan`, `hpp_kemasan`, `detail_mix`) VALUES
 (318, 728, 1237, 1238, 'jus mangga', 'Reguler', 8000, 1, 8000, '2026-11-30 12:20:20', '2026-11-30 12:20:20', NULL, 1268, 1850.00, 280.00, NULL),
 (319, 729, 1237, 1238, 'jus mangga', 'Reguler', 8000, 1, 8000, '2026-12-01 03:53:42', '2026-12-01 03:53:42', NULL, 1268, 1850.00, 280.00, NULL),
-(320, 729, 1238, 1239, 'jus semangka', 'Reguler', 7000, 1, 7000, '2026-12-01 03:53:42', '2026-12-01 03:53:42', NULL, 1269, 1400.00, 280.00, NULL);
+(320, 729, 1238, 1239, 'jus semangka', 'Reguler', 7000, 1, 7000, '2026-12-01 03:53:42', '2026-12-01 03:53:42', NULL, 1269, 1400.00, 280.00, NULL),
+(321, 730, 1237, 1238, 'jus mangga', 'Reguler', 8000, 1, 8000, '2026-12-02 00:38:04', '2026-12-02 00:38:04', NULL, 1268, 1850.00, 280.00, NULL),
+(402, 865, 1238, 1239, 'jus semangka', 'Reguler', 7000, 1, 7000, '2026-12-02 08:30:46', '2026-12-02 08:30:46', NULL, 1269, 1400.00, 280.00, NULL),
+(595, 1331, 1624, 1647, 'jus buah naga', 'Reguler', 7000, 1, 7000, '2026-12-06 04:45:03', '2026-12-06 04:45:03', NULL, 1686, 3511.54, 280.00, NULL),
+(596, 1332, 1622, 1645, 'jus sirsak', 'Reguler', 6000, 1, 6000, '2026-12-06 04:51:09', '2026-12-06 04:51:09', NULL, 1683, 4050.00, 280.00, NULL),
+(697, 1602, 1623, 1646, 'mix', 'Mix', 10000, 1, 10000, '2026-12-06 05:16:57', '2026-12-06 05:16:57', NULL, 1685, 3780.77, 280.00, '[{\"produk_id\":1622,\"nama\":\"jus sirsak\",\"harga\":6000,\"resep_id\":1683,\"stok\":28},{\"produk_id\":1624,\"nama\":\"jus buah naga\",\"harga\":7000,\"resep_id\":1686,\"stok\":57}]'),
+(698, 1603, 1623, 1646, 'mix', 'Mix', 10000, 1, 10000, '2026-12-06 05:22:14', '2026-12-06 05:22:14', NULL, 1685, 3780.77, 280.00, '[{\"produk_id\":1622,\"nama\":\"jus sirsak\",\"harga\":6000,\"resep_id\":1683,\"stok\":27},{\"produk_id\":1624,\"nama\":\"jus buah naga\",\"harga\":7000,\"resep_id\":1686,\"stok\":56}]'),
+(699, 1604, 1237, 1238, 'jus mangga', 'Reguler', 8000, 1, 8000, '2026-12-06 05:28:35', '2026-12-06 05:28:35', NULL, 1268, 3650.00, 280.00, NULL),
+(761, 1744, 1623, 1646, 'mix', 'Mix', 10000, 1, 10000, '2026-12-06 05:45:10', '2026-12-06 05:45:10', NULL, 1685, 3175.00, 280.00, '[{\"produk_id\":1238,\"nama\":\"jus semangka\",\"harga\":7000,\"resep_id\":1269,\"stok\":172},{\"produk_id\":1622,\"nama\":\"jus sirsak\",\"harga\":6000,\"resep_id\":1683,\"stok\":26}]'),
+(830, 1890, 3450, 3271, 'jus jeruk nipis', 'Hot', 6000, 1, 6000, '2026-12-08 00:42:00', '2026-12-08 00:42:00', NULL, 3349, 2450.00, 280.00, NULL),
+(852, 1911, 3450, 3270, 'jus jeruk nipis', 'Reguler', 5000, 1, 5000, '2026-12-08 00:48:20', '2026-12-08 00:48:20', NULL, 3348, 2450.00, 280.00, NULL),
+(853, 1912, 3450, 3271, 'jus jeruk nipis', 'Hot', 6000, 1, 6000, '2026-12-08 00:50:23', '2026-12-08 00:50:23', NULL, 3349, 2450.00, 280.00, NULL);
 
 -- --------------------------------------------------------
 
@@ -387,6 +438,31 @@ INSERT INTO `kategori` (`id`, `nama`, `slug`, `aktif`, `created_at`, `updated_at
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `kerugian_produk`
+--
+
+CREATE TABLE `kerugian_produk` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `produk_id` bigint(20) UNSIGNED NOT NULL,
+  `nama_produk` varchar(255) NOT NULL,
+  `pengguna_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `jumlah` int(10) UNSIGNED NOT NULL,
+  `nilai` bigint(20) UNSIGNED NOT NULL,
+  `alasan` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `kerugian_produk`
+--
+
+INSERT INTO `kerugian_produk` (`id`, `produk_id`, `nama_produk`, `pengguna_id`, `jumlah`, `nilai`, `alasan`, `created_at`) VALUES
+(3, 1622, 'jus sirsak', 2, 1, 4330, 'tumpah jusnya', '2026-12-06 04:52:43'),
+(4, 1622, 'jus sirsak', 2, 1, 4330, 'kutah', '2026-12-06 04:53:39');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `log_aktivitas`
 --
 
@@ -422,7 +498,55 @@ INSERT INTO `log_aktivitas` (`id`, `pengguna_id`, `aksi`, `tipe_objek`, `id_obje
 (312, 2, 'update_status_pesanan', 'pesanan', 729, 'Mengubah status pesanan OMYU-ORD-20261201-ENVF dari diproses ke siap_diambil', '{\"status_pesanan\":\"diproses\"}', '{\"status_pesanan\":\"siap_diambil\"}', NULL, '127.0.0.1', '2026-12-01 03:54:40'),
 (313, 2, 'penyelesaian_pesanan', 'pesanan', 729, 'Mengubah status pesanan OMYU-ORD-20261201-ENVF dari siap_diambil ke selesai', '{\"status_pesanan\":\"siap_diambil\"}', '{\"status_pesanan\":\"selesai\"}', NULL, '127.0.0.1', '2026-12-01 03:54:47'),
 (314, 1, 'gaji_karyawan_input', 'gaji_karyawan', 61, 'Admin Admin OMYU mencatat gaji karyawan December 2026 sebesar Rp 2.000', NULL, NULL, NULL, '127.0.0.1', '2026-12-01 04:00:02'),
-(315, 1, 'gaji_karyawan_input', 'gaji_karyawan', 62, 'Admin Admin OMYU mencatat gaji karyawan December 2026 sebesar Rp 2.000.000', NULL, NULL, NULL, '127.0.0.1', '2026-12-01 04:01:00');
+(315, 1, 'gaji_karyawan_input', 'gaji_karyawan', 62, 'Admin Admin OMYU mencatat gaji karyawan December 2026 sebesar Rp 2.000.000', NULL, NULL, NULL, '127.0.0.1', '2026-12-01 04:01:00'),
+(316, NULL, 'pesanan_online_baru', 'pesanan', 730, 'Pesanan online baru dibuat: OMYU-ORD-20261202-5K51 oleh Fach total Rp 8.000', NULL, NULL, NULL, NULL, '2026-12-02 00:38:04'),
+(317, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 730, 'Pembeli Fach mengonfirmasi pembayaran untuk OMYU-ORD-20261202-5K51.', NULL, NULL, NULL, NULL, '2026-12-02 00:38:29'),
+(318, 2, 'verifikasi_pembayaran', 'pesanan', 730, 'Staf Budi mengonfirmasi pembayaran pesanan OMYU-ORD-20261202-5K51', '{\"status_pembayaran\":\"menunggu\",\"status_pesanan\":\"menunggu_verifikasi\"}', '{\"status_pembayaran\":\"lunas\",\"status_pesanan\":\"dikonfirmasi\"}', NULL, '103.31.118.13', '2026-12-02 00:38:44'),
+(319, 2, 'update_status_pesanan', 'pesanan', 730, 'Mengubah status pesanan OMYU-ORD-20261202-5K51 dari dikonfirmasi ke diproses', '{\"status_pesanan\":\"dikonfirmasi\"}', '{\"status_pesanan\":\"diproses\"}', NULL, '103.31.118.13', '2026-12-02 00:38:51'),
+(320, 2, 'update_status_pesanan', 'pesanan', 730, 'Mengubah status pesanan OMYU-ORD-20261202-5K51 dari diproses ke siap_diambil', '{\"status_pesanan\":\"diproses\"}', '{\"status_pesanan\":\"siap_diambil\"}', NULL, '103.31.118.13', '2026-12-02 00:39:02'),
+(321, 2, 'penyelesaian_pesanan', 'pesanan', 730, 'Mengubah status pesanan OMYU-ORD-20261202-5K51 dari siap_diambil ke selesai', '{\"status_pesanan\":\"siap_diambil\"}', '{\"status_pesanan\":\"selesai\"}', NULL, '103.31.118.13', '2026-12-02 00:39:16'),
+(401, NULL, 'pesanan_online_baru', 'pesanan', 865, 'Pesanan online baru dibuat: OMYU-ORD-20261202-FDAY oleh abid total Rp 7.000', NULL, NULL, NULL, NULL, '2026-12-02 08:30:46'),
+(402, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 865, 'Pembeli abid mengonfirmasi pembayaran untuk OMYU-ORD-20261202-FDAY.', NULL, NULL, NULL, NULL, '2026-12-02 08:31:03'),
+(523, 2, 'pembuangan_bahan_rusak', 'bahan', 30, 'Pembuangan semangka sebanyak 2 kg. Alasan: busuk', NULL, NULL, 'busuk', '127.0.0.1', '2026-12-05 13:20:44'),
+(524, 2, 'batalkan_pesanan', 'pesanan', 865, 'Membatalkan / menolak pesanan OMYU-ORD-20261202-FDAY: Nominal pembayaran tidak sesuai, mohon verifikasi ulang', NULL, NULL, 'Nominal pembayaran tidak sesuai, mohon verifikasi ulang', '127.0.0.1', '2026-12-05 13:20:56'),
+(698, NULL, 'pesanan_online_baru', 'pesanan', 1331, 'Pesanan online baru dibuat: OMYU-ORD-20261206-7A1Z oleh abis total Rp 7.000', NULL, NULL, NULL, NULL, '2026-12-06 04:45:03'),
+(699, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 1331, 'Pembeli abis mengonfirmasi pembayaran untuk OMYU-ORD-20261206-7A1Z.', NULL, NULL, NULL, NULL, '2026-12-06 04:45:09'),
+(700, 2, 'batalkan_pesanan', 'pesanan', 1331, 'Membatalkan / menolak pesanan OMYU-ORD-20261206-7A1Z: kamu boonk', NULL, NULL, 'kamu boonk', '127.0.0.1', '2026-12-06 04:48:53'),
+(701, NULL, 'pesanan_online_baru', 'pesanan', 1332, 'Pesanan online baru dibuat: OMYU-ORD-20261206-FVIY oleh qok total Rp 6.000', NULL, NULL, NULL, NULL, '2026-12-06 04:51:09'),
+(702, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 1332, 'Pembeli qok mengonfirmasi pembayaran untuk OMYU-ORD-20261206-FVIY.', NULL, NULL, NULL, NULL, '2026-12-06 04:51:15'),
+(703, 2, 'verifikasi_pembayaran', 'pesanan', 1332, 'Staf Budi mengonfirmasi pembayaran pesanan OMYU-ORD-20261206-FVIY', '{\"status_pembayaran\":\"menunggu\",\"status_pesanan\":\"menunggu_verifikasi\"}', '{\"status_pembayaran\":\"lunas\",\"status_pesanan\":\"dikonfirmasi\"}', NULL, '127.0.0.1', '2026-12-06 04:51:39'),
+(704, 2, 'update_status_pesanan', 'pesanan', 1332, 'Mengubah status pesanan OMYU-ORD-20261206-FVIY dari dikonfirmasi ke diproses', '{\"status_pesanan\":\"dikonfirmasi\"}', '{\"status_pesanan\":\"diproses\"}', NULL, '127.0.0.1', '2026-12-06 04:51:49'),
+(705, 2, 'catat_waste_gagal_racik', 'produk', 1622, 'Barista Budi mencatat gagal racik/tumpah jus sirsak sebanyak 1: tumpah jusnya', NULL, NULL, 'tumpah jusnya', '127.0.0.1', '2026-12-06 04:52:43'),
+(706, 2, 'catat_waste_gagal_racik', 'produk', 1622, 'Barista Budi mencatat gagal racik/tumpah jus sirsak sebanyak 1: kutah', NULL, NULL, 'kutah', '127.0.0.1', '2026-12-06 04:53:39'),
+(845, 2, 'selesai_racik_produksi', 'pesanan', 1332, 'Barista Budi menyelesaikan racikan pesanan #OMYU-ORD-20261206-FVIY (Siap Diambil)', NULL, '{\"status_pesanan\":\"siap_diambil\"}', NULL, '127.0.0.1', '2026-12-06 05:09:48'),
+(875, NULL, 'pesanan_online_baru', 'pesanan', 1602, 'Pesanan online baru dibuat: OMYU-ORD-20261206-OQOK oleh elga total Rp 10.000', NULL, NULL, NULL, NULL, '2026-12-06 05:16:57'),
+(876, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 1602, 'Pembeli elga mengonfirmasi pembayaran untuk OMYU-ORD-20261206-OQOK.', NULL, NULL, NULL, NULL, '2026-12-06 05:17:04'),
+(877, 2, 'verifikasi_pembayaran', 'pesanan', 1602, 'Staf Budi mengonfirmasi pembayaran pesanan OMYU-ORD-20261206-OQOK', '{\"status_pembayaran\":\"menunggu\",\"status_pesanan\":\"menunggu_verifikasi\"}', '{\"status_pembayaran\":\"lunas\",\"status_pesanan\":\"dikonfirmasi\"}', NULL, '127.0.0.1', '2026-12-06 05:18:55'),
+(878, 2, 'mulai_racik_produksi', 'pesanan', 1602, 'Barista Budi mulai meracik pesanan #OMYU-ORD-20261206-OQOK', NULL, '{\"status_pesanan\":\"diproses\"}', NULL, '127.0.0.1', '2026-12-06 05:19:11'),
+(879, 2, 'selesai_racik_produksi', 'pesanan', 1602, 'Barista Budi menyelesaikan racikan pesanan #OMYU-ORD-20261206-OQOK (Siap Diambil)', NULL, '{\"status_pesanan\":\"siap_diambil\"}', NULL, '127.0.0.1', '2026-12-06 05:19:14'),
+(880, NULL, 'pesanan_online_baru', 'pesanan', 1603, 'Pesanan online baru dibuat: OMYU-ORD-20261206-5OFL oleh qw total Rp 10.000', NULL, NULL, NULL, NULL, '2026-12-06 05:22:14'),
+(881, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 1603, 'Pembeli qw mengonfirmasi pembayaran untuk OMYU-ORD-20261206-5OFL.', NULL, NULL, NULL, NULL, '2026-12-06 05:22:26'),
+(882, 2, 'verifikasi_pembayaran', 'pesanan', 1603, 'Staf Budi mengonfirmasi pembayaran pesanan OMYU-ORD-20261206-5OFL', '{\"status_pembayaran\":\"menunggu\",\"status_pesanan\":\"menunggu_verifikasi\"}', '{\"status_pembayaran\":\"lunas\",\"status_pesanan\":\"dikonfirmasi\"}', NULL, '127.0.0.1', '2026-12-06 05:25:45'),
+(883, 2, 'mulai_racik_produksi', 'pesanan', 1603, 'Barista Budi mulai meracik pesanan #OMYU-ORD-20261206-5OFL', NULL, '{\"status_pesanan\":\"diproses\"}', NULL, '127.0.0.1', '2026-12-06 05:25:51'),
+(884, 2, 'selesai_racik_produksi', 'pesanan', 1603, 'Barista Budi menyelesaikan racikan pesanan #OMYU-ORD-20261206-5OFL (Siap Diambil)', NULL, '{\"status_pesanan\":\"siap_diambil\"}', NULL, '127.0.0.1', '2026-12-06 05:25:55'),
+(885, 2, 'penyelesaian_pesanan', 'pesanan', 1602, 'Mengubah status pesanan OMYU-ORD-20261206-OQOK dari siap_diambil ke selesai', '{\"status_pesanan\":\"siap_diambil\"}', '{\"status_pesanan\":\"selesai\"}', NULL, '127.0.0.1', '2026-12-06 05:26:16'),
+(886, NULL, 'pesanan_online_baru', 'pesanan', 1604, 'Pesanan online baru dibuat: OMYU-ORD-20261206-SKXW oleh hg total Rp 8.000', NULL, NULL, NULL, NULL, '2026-12-06 05:28:35'),
+(887, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 1604, 'Pembeli hg mengonfirmasi pembayaran untuk OMYU-ORD-20261206-SKXW.', NULL, NULL, NULL, NULL, '2026-12-06 05:28:41'),
+(888, 2, 'verifikasi_pembayaran', 'pesanan', 1604, 'Staf Budi mengonfirmasi pembayaran pesanan OMYU-ORD-20261206-SKXW', '{\"status_pembayaran\":\"menunggu\",\"status_pesanan\":\"menunggu_verifikasi\"}', '{\"status_pembayaran\":\"lunas\",\"status_pesanan\":\"dikonfirmasi\"}', NULL, '127.0.0.1', '2026-12-06 05:29:03'),
+(889, 2, 'update_status_pesanan', 'pesanan', 1604, 'Mengubah status pesanan OMYU-ORD-20261206-SKXW dari dikonfirmasi ke diproses', '{\"status_pesanan\":\"dikonfirmasi\"}', '{\"status_pesanan\":\"diproses\"}', NULL, '127.0.0.1', '2026-12-06 05:29:05'),
+(890, 2, 'update_status_pesanan', 'pesanan', 1604, 'Mengubah status pesanan OMYU-ORD-20261206-SKXW dari diproses ke siap_diambil', '{\"status_pesanan\":\"diproses\"}', '{\"status_pesanan\":\"siap_diambil\"}', NULL, '127.0.0.1', '2026-12-06 05:29:08'),
+(891, 2, 'penyelesaian_pesanan', 'pesanan', 1604, 'Mengubah status pesanan OMYU-ORD-20261206-SKXW dari siap_diambil ke selesai', '{\"status_pesanan\":\"siap_diambil\"}', '{\"status_pesanan\":\"selesai\"}', NULL, '127.0.0.1', '2026-12-06 05:29:14'),
+(986, NULL, 'pesanan_online_baru', 'pesanan', 1744, 'Pesanan online baru dibuat: OMYU-ORD-20261206-BMWF oleh qu1 total Rp 10.000', NULL, NULL, NULL, NULL, '2026-12-06 05:45:10'),
+(987, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 1744, 'Pembeli qu1 mengonfirmasi pembayaran untuk OMYU-ORD-20261206-BMWF.', NULL, NULL, NULL, NULL, '2026-12-06 05:45:17'),
+(988, 2, 'verifikasi_pembayaran', 'pesanan', 1744, 'Staf Budi mengonfirmasi pembayaran pesanan OMYU-ORD-20261206-BMWF', '{\"status_pembayaran\":\"menunggu\",\"status_pesanan\":\"menunggu_verifikasi\"}', '{\"status_pembayaran\":\"lunas\",\"status_pesanan\":\"dikonfirmasi\"}', NULL, '127.0.0.1', '2026-12-06 05:45:38'),
+(989, 2, 'update_status_pesanan', 'pesanan', 1744, 'Mengubah status pesanan OMYU-ORD-20261206-BMWF dari dikonfirmasi ke diproses', '{\"status_pesanan\":\"dikonfirmasi\"}', '{\"status_pesanan\":\"diproses\"}', NULL, '127.0.0.1', '2026-12-06 05:45:43'),
+(990, 2, 'update_status_pesanan', 'pesanan', 1744, 'Mengubah status pesanan OMYU-ORD-20261206-BMWF dari diproses ke siap_diambil', '{\"status_pesanan\":\"diproses\"}', '{\"status_pesanan\":\"siap_diambil\"}', NULL, '127.0.0.1', '2026-12-06 05:45:46'),
+(991, 2, 'penyelesaian_pesanan', 'pesanan', 1744, 'Mengubah status pesanan OMYU-ORD-20261206-BMWF dari siap_diambil ke selesai', '{\"status_pesanan\":\"siap_diambil\"}', '{\"status_pesanan\":\"selesai\"}', NULL, '127.0.0.1', '2026-12-06 05:45:49'),
+(1086, NULL, 'pesanan_online_baru', 'pesanan', 1890, 'Pesanan online baru dibuat: OMYU-ORD-20261208-MTCD oleh abii total Rp 6.000', NULL, NULL, NULL, NULL, '2026-12-08 00:42:00'),
+(1107, NULL, 'pesanan_online_baru', 'pesanan', 1911, 'Pesanan online baru dibuat: OMYU-ORD-20261208-CDND oleh hj total Rp 5.000', NULL, NULL, NULL, NULL, '2026-12-08 00:48:20'),
+(1108, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 1911, 'Pembeli hj mengonfirmasi pembayaran untuk OMYU-ORD-20261208-CDND.', NULL, NULL, NULL, NULL, '2026-12-08 00:48:26'),
+(1109, NULL, 'pesanan_online_baru', 'pesanan', 1912, 'Pesanan online baru dibuat: OMYU-ORD-20261208-AZ9U oleh hg total Rp 6.000', NULL, NULL, NULL, NULL, '2026-12-08 00:50:23'),
+(1110, NULL, 'konfirmasi_pembayaran_pembeli', 'pesanan', 1912, 'Pembeli hg mengonfirmasi pembayaran untuk OMYU-ORD-20261208-AZ9U.', NULL, NULL, NULL, NULL, '2026-12-08 00:50:28');
 
 -- --------------------------------------------------------
 
@@ -455,7 +579,13 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (12, '2026_11_29_065952_create_gaji_karyawan_table', 6),
 (13, '2026_11_30_103402_add_flags_to_produk_table', 7),
 (14, '2026_11_30_103403_add_detail_mix_to_item_pesanan_table', 7),
-(15, '2026_11_30_105413_add_mode_buah_to_varian_produk_table', 8);
+(15, '2026_11_30_105413_add_mode_buah_to_varian_produk_table', 8),
+(16, '2026_12_05_194406_konversi_stok_bahan_lama_ke_siap_pakai', 9),
+(17, '2026_12_06_120025_create_kerugian_produk_table', 10),
+(18, '2026_12_06_120147_backfill_kerugian_produk_dari_riwayat_stok', 11),
+(19, '2026_12_06_130500_backfill_created_at_pergerakan_stok', 12),
+(20, '2026_12_07_132323_add_deleted_at_to_gaji_karyawan_table', 13),
+(21, '2026_12_07_235724_add_stok_manual_to_produk_table', 14);
 
 -- --------------------------------------------------------
 
@@ -566,7 +696,18 @@ CREATE TABLE `pembayaran` (
 
 INSERT INTO `pembayaran` (`id`, `pesanan_id`, `gerbang`, `referensi_gerbang`, `metode`, `bukti_path`, `jumlah`, `status`, `dibayar_pada`, `data_mentah`, `created_at`, `updated_at`, `deleted_at`, `biaya_transaksi`, `diverifikasi_oleh`, `diverifikasi_pada`, `catatan_verifikasi`) VALUES
 (259, 728, 'manual', NULL, 'qris', 'bukti_bayar/BSFupxjHgA8nfqS12DtoopBQt4mf6VijWa6uKVG0.jpg', 8000, 'lunas', '2026-11-30 19:24:41', NULL, '2026-11-30 12:20:20', '2026-11-30 12:24:41', NULL, 0, 2, '2026-11-30 19:24:41', 'Diverifikasi oleh staf'),
-(260, 729, 'manual', NULL, 'qris', 'bukti_bayar/RMSoquur7T5cC7z6tg8UaC4BBimB2l53BddpzM4s.jpg', 15000, 'lunas', '2026-12-01 10:54:25', NULL, '2026-12-01 03:53:42', '2026-12-01 03:54:25', NULL, 0, 2, '2026-12-01 10:54:25', 'Diverifikasi oleh staf');
+(260, 729, 'manual', NULL, 'qris', 'bukti_bayar/RMSoquur7T5cC7z6tg8UaC4BBimB2l53BddpzM4s.jpg', 15000, 'lunas', '2026-12-01 10:54:25', NULL, '2026-12-01 03:53:42', '2026-12-01 03:54:25', NULL, 0, 2, '2026-12-01 10:54:25', 'Diverifikasi oleh staf'),
+(261, 730, 'manual', NULL, 'qris', 'bukti_bayar/fg2IHH3VPtrjGOccQZX2I9lt5nHWmyreJREERoGM.png', 8000, 'lunas', '2026-12-02 07:38:44', NULL, '2026-12-02 00:38:04', '2026-12-02 00:38:44', NULL, 0, 2, '2026-12-02 07:38:44', 'Diverifikasi oleh staf'),
+(333, 865, 'manual', NULL, 'qris', 'bukti_bayar/nGlDCZfgVCtHqntmUQESHKQAxPTB01aopbL3zkCi.jpg', 7000, 'menunggu_verifikasi', NULL, NULL, '2026-12-02 08:30:46', '2026-12-02 08:31:03', NULL, 0, NULL, NULL, NULL),
+(548, 1331, 'manual', NULL, 'qris', 'bukti_bayar/GRcbmpegaW05z9Ki7wdyudDSqtpslKvT1hAoQcmu.jpg', 7000, 'menunggu_verifikasi', NULL, NULL, '2026-12-06 04:45:03', '2026-12-06 04:45:09', NULL, 0, NULL, NULL, NULL),
+(549, 1332, 'manual', NULL, 'qris', 'bukti_bayar/IEmHrDVTtaZhhfmtOslIfdp05L4VtS4IPoOEwy5x.jpg', 6000, 'lunas', '2026-12-06 11:51:39', NULL, '2026-12-06 04:51:09', '2026-12-06 04:51:39', NULL, 0, 2, '2026-12-06 11:51:39', 'Diverifikasi oleh staf'),
+(655, 1602, 'manual', NULL, 'qris', 'bukti_bayar/DbO4Mp8EHpQV5v9Lm14H9aZagWNf700DnFSJ5Hf7.jpg', 10000, 'lunas', '2026-12-06 12:18:55', NULL, '2026-12-06 05:16:57', '2026-12-06 05:18:55', NULL, 0, 2, '2026-12-06 12:18:55', 'Diverifikasi oleh staf'),
+(656, 1603, 'manual', NULL, 'qris', 'bukti_bayar/bEl5Uync9nNvr49ULCCVL6BAukEqMrvyTPQ9pOxg.jpg', 10000, 'lunas', '2026-12-06 12:25:45', NULL, '2026-12-06 05:22:14', '2026-12-06 05:25:45', NULL, 0, 2, '2026-12-06 12:25:45', 'Diverifikasi oleh staf'),
+(657, 1604, 'manual', NULL, 'qris', 'bukti_bayar/PtkLcte962i69gXX4RXcIVkFK17zg2fkRiLiTyqY.jpg', 8000, 'lunas', '2026-12-06 12:29:03', NULL, '2026-12-06 05:28:35', '2026-12-06 05:29:03', NULL, 0, 2, '2026-12-06 12:29:03', 'Diverifikasi oleh staf'),
+(719, 1744, 'manual', NULL, 'qris', 'bukti_bayar/kAnaSFBOtaAXdczxo8OZliCzSjn9qAdwdzcOtaWg.jpg', 10000, 'lunas', '2026-12-06 12:45:38', NULL, '2026-12-06 05:45:10', '2026-12-06 05:45:38', NULL, 0, 2, '2026-12-06 12:45:38', 'Diverifikasi oleh staf'),
+(781, 1890, 'manual', NULL, 'qris', NULL, 6000, 'menunggu', NULL, NULL, '2026-12-08 00:42:00', '2026-12-08 00:42:00', NULL, 0, NULL, NULL, NULL),
+(802, 1911, 'manual', NULL, 'qris', 'bukti_bayar/wNuEvzH2fkv2kVZcb64CRGTfBLJplSxSc8TjwpOZ.png', 5000, 'menunggu_verifikasi', NULL, NULL, '2026-12-08 00:48:20', '2026-12-08 00:48:26', NULL, 0, NULL, NULL, NULL),
+(803, 1912, 'manual', NULL, 'qris', 'bukti_bayar/tyhdLltgY51GVlbabamtOwiM5ZhsXDWOL1b5GiXo.jpg', 6000, 'menunggu_verifikasi', NULL, NULL, '2026-12-08 00:50:23', '2026-12-08 00:50:28', NULL, 0, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -659,7 +800,7 @@ CREATE TABLE `pengguna` (
 --
 
 INSERT INTO `pengguna` (`id`, `nama`, `email`, `password`, `peran`, `aktif`, `bisa_lihat_hpp`, `telepon`, `foto`, `remember_token`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'Admin OMYU', 'admin@omyu.test', '$2y$12$4z5vlWXSeBm9gDIqsL71N.zCH9rXsAG0zHj0Mne/vPXL8ZBuSAb9e', 'admin', 1, 0, '085807106570', NULL, 'HXRpBKYS8V07XabZ2JNf2PI2Oge50Smt1L8fFMq1NgoXJbEMd9Jidg3evGv5', '2026-11-01 07:54:03', '2026-11-22 02:06:00', NULL),
+(1, 'Admin OMYU', 'admin@omyu.test', '$2y$12$4z5vlWXSeBm9gDIqsL71N.zCH9rXsAG0zHj0Mne/vPXL8ZBuSAb9e', 'admin', 1, 0, '085807106570', NULL, 'AExCBPKFSO8qudZsISyNCRCY2a82ieaarFEPD4wKYU6TKoYamc8jqhtyuCtl', '2026-11-01 07:54:03', '2026-11-22 02:06:00', NULL),
 (2, 'Budi', 'budi@omyu.test', '$2y$12$YM87AsU/W4VyrM/ljLEgxeaxu62Q8oWs7bwTvt3tUaSp8LBsvZ9XS', 'karyawan', 1, 0, '081234567890', NULL, '4RVnfYEc3L7LXF588afZAe16s5BUf0Bs0Xw1xZKvuReEDKSk5T3bZrBzML5n', '2026-11-09 03:23:35', '2026-11-09 03:23:35', NULL),
 (3, 'Siti', 'siti@omyu.test', '$2y$12$Eg63F494Cnwtc/q1FnDqCOiKeSIA/cEyG2MydxiFjd20KFA4JMyK6', 'karyawan', 1, 0, NULL, NULL, NULL, '2026-11-09 03:23:35', '2026-11-09 03:23:35', NULL);
 
@@ -689,18 +830,58 @@ CREATE TABLE `pergerakan_stok` (
 --
 
 INSERT INTO `pergerakan_stok` (`id`, `bahan_id`, `jenis`, `jumlah`, `nilai`, `stok_setelah`, `biaya_rata_rata_setelah`, `rujukan_tipe`, `rujukan_id`, `pengguna_id`, `alasan`, `created_at`) VALUES
-(305, 15, 'pemakaian_resep', -1.000, 200.00, 199.000, 200.0000, 'pesanan', 728, 2, 'Resep pesanan OMYU-ORD-20261130-TZC1', NULL),
-(306, 16, 'pemakaian_resep', -10.000, 50.00, 4990.000, 5.0000, 'pesanan', 728, 2, 'Resep pesanan OMYU-ORD-20261130-TZC1', NULL),
-(307, 44, 'pemakaian_resep', -1.000, 80.00, 249.000, 80.0000, 'pesanan', 728, 2, 'Resep pesanan OMYU-ORD-20261130-TZC1', NULL),
-(308, 155, 'pemakaian_resep', -90.000, 1800.00, 3910.000, 20.0000, 'pesanan', 728, 2, 'Resep pesanan OMYU-ORD-20261130-TZC1', NULL),
-(309, 15, 'pemakaian_resep', -1.000, 200.00, 198.000, 200.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', NULL),
-(310, 16, 'pemakaian_resep', -10.000, 50.00, 4980.000, 5.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', NULL),
-(311, 44, 'pemakaian_resep', -1.000, 80.00, 248.000, 80.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', NULL),
-(312, 155, 'pemakaian_resep', -90.000, 1800.00, 3820.000, 20.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', NULL),
-(313, 15, 'pemakaian_resep', -1.000, 200.00, 197.000, 200.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', NULL),
-(314, 16, 'pemakaian_resep', -10.000, 50.00, 4970.000, 5.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', NULL),
-(315, 30, 'pemakaian_resep', -90.000, 1350.00, 14910.000, 15.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', NULL),
-(316, 44, 'pemakaian_resep', -1.000, 80.00, 247.000, 80.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', NULL);
+(305, 15, 'pemakaian_resep', -1.000, 200.00, 199.000, 200.0000, 'pesanan', 728, 2, 'Resep pesanan OMYU-ORD-20261130-TZC1', '2026-11-30 12:24:54'),
+(306, 16, 'pemakaian_resep', -10.000, 50.00, 4990.000, 5.0000, 'pesanan', 728, 2, 'Resep pesanan OMYU-ORD-20261130-TZC1', '2026-11-30 12:24:54'),
+(307, 44, 'pemakaian_resep', -1.000, 80.00, 249.000, 80.0000, 'pesanan', 728, 2, 'Resep pesanan OMYU-ORD-20261130-TZC1', '2026-11-30 12:24:54'),
+(308, 155, 'pemakaian_resep', -90.000, 1800.00, 3910.000, 20.0000, 'pesanan', 728, 2, 'Resep pesanan OMYU-ORD-20261130-TZC1', '2026-11-30 12:24:54'),
+(309, 15, 'pemakaian_resep', -1.000, 200.00, 198.000, 200.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', '2026-12-01 03:54:47'),
+(310, 16, 'pemakaian_resep', -10.000, 50.00, 4980.000, 5.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', '2026-12-01 03:54:47'),
+(311, 44, 'pemakaian_resep', -1.000, 80.00, 248.000, 80.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', '2026-12-01 03:54:47'),
+(312, 155, 'pemakaian_resep', -90.000, 1800.00, 3820.000, 20.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', '2026-12-01 03:54:47'),
+(313, 15, 'pemakaian_resep', -1.000, 200.00, 197.000, 200.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', '2026-12-01 03:54:47'),
+(314, 16, 'pemakaian_resep', -10.000, 50.00, 4970.000, 5.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', '2026-12-01 03:54:47'),
+(315, 30, 'pemakaian_resep', -90.000, 1350.00, 14910.000, 15.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', '2026-12-01 03:54:47'),
+(316, 44, 'pemakaian_resep', -1.000, 80.00, 247.000, 80.0000, 'pesanan', 729, 2, 'Resep pesanan OMYU-ORD-20261201-ENVF', '2026-12-01 03:54:47'),
+(317, 15, 'pemakaian_resep', -1.000, 200.00, 196.000, 200.0000, 'pesanan', 730, 2, 'Resep pesanan OMYU-ORD-20261202-5K51', '2026-12-02 00:39:16'),
+(318, 16, 'pemakaian_resep', -10.000, 50.00, 4960.000, 5.0000, 'pesanan', 730, 2, 'Resep pesanan OMYU-ORD-20261202-5K51', '2026-12-02 00:39:16'),
+(319, 44, 'pemakaian_resep', -1.000, 80.00, 246.000, 80.0000, 'pesanan', 730, 2, 'Resep pesanan OMYU-ORD-20261202-5K51', '2026-12-02 00:39:16'),
+(320, 155, 'pemakaian_resep', -90.000, 1800.00, 3730.000, 20.0000, 'pesanan', 730, 2, 'Resep pesanan OMYU-ORD-20261202-5K51', '2026-12-02 00:39:16'),
+(516, 30, 'rusak', -1200.000, 0.00, 7746.000, 25.0000, 'pembuangan', NULL, 2, 'busuk', '2026-12-05 13:20:44'),
+(819, 15, 'pemakaian_resep', -1.000, 200.00, 195.000, 200.0000, 'pesanan', 1332, 2, 'Resep pesanan OMYU-ORD-20261206-FVIY', '2026-12-06 05:09:48'),
+(820, 16, 'pemakaian_resep', -10.000, 50.00, 4950.000, 5.0000, 'pesanan', 1332, 2, 'Resep pesanan OMYU-ORD-20261206-FVIY', '2026-12-06 05:09:48'),
+(821, 44, 'pemakaian_resep', -1.000, 80.00, 245.000, 80.0000, 'pesanan', 1332, 2, 'Resep pesanan OMYU-ORD-20261206-FVIY', '2026-12-06 05:09:48'),
+(822, 115, 'pemakaian_resep', -90.000, 4000.00, 1260.000, 44.4444, 'pesanan', 1332, 2, 'Resep pesanan OMYU-ORD-20261206-FVIY', '2026-12-06 05:09:48'),
+(849, 15, 'pemakaian_resep', -1.000, 200.00, 194.000, 200.0000, 'pesanan', 1602, 2, 'Resep pesanan OMYU-ORD-20261206-OQOK', '2026-12-06 05:19:14'),
+(850, 16, 'pemakaian_resep', -10.000, 50.00, 4940.000, 5.0000, 'pesanan', 1602, 2, 'Resep pesanan OMYU-ORD-20261206-OQOK', '2026-12-06 05:19:14'),
+(851, 44, 'pemakaian_resep', -1.000, 80.00, 244.000, 80.0000, 'pesanan', 1602, 2, 'Resep pesanan OMYU-ORD-20261206-OQOK', '2026-12-06 05:19:14'),
+(852, 115, 'pemakaian_resep', -45.000, 2000.00, 1215.000, 44.4444, 'pesanan', 1602, 2, 'Resep pesanan OMYU-ORD-20261206-OQOK', '2026-12-06 05:19:14'),
+(853, 122, 'pemakaian_resep', -45.000, 1730.77, 2555.000, 38.4615, 'pesanan', 1602, 2, 'Resep pesanan OMYU-ORD-20261206-OQOK', '2026-12-06 05:19:14'),
+(854, 15, 'pemakaian_resep', -1.000, 200.00, 193.000, 200.0000, 'pesanan', 1603, 2, 'Resep pesanan OMYU-ORD-20261206-5OFL', '2026-12-06 05:25:54'),
+(855, 16, 'pemakaian_resep', -10.000, 50.00, 4930.000, 5.0000, 'pesanan', 1603, 2, 'Resep pesanan OMYU-ORD-20261206-5OFL', '2026-12-06 05:25:54'),
+(856, 44, 'pemakaian_resep', -1.000, 80.00, 243.000, 80.0000, 'pesanan', 1603, 2, 'Resep pesanan OMYU-ORD-20261206-5OFL', '2026-12-06 05:25:55'),
+(857, 115, 'pemakaian_resep', -45.000, 2000.00, 1170.000, 44.4444, 'pesanan', 1603, 2, 'Resep pesanan OMYU-ORD-20261206-5OFL', '2026-12-06 05:25:55'),
+(858, 122, 'pemakaian_resep', -45.000, 1730.77, 2510.000, 38.4615, 'pesanan', 1603, 2, 'Resep pesanan OMYU-ORD-20261206-5OFL', '2026-12-06 05:25:55'),
+(859, 15, 'pemakaian_resep', -1.000, 200.00, 192.000, 200.0000, 'pesanan', 1604, 2, 'Resep pesanan OMYU-ORD-20261206-SKXW', '2026-12-06 05:29:14'),
+(860, 16, 'pemakaian_resep', -10.000, 50.00, 4920.000, 5.0000, 'pesanan', 1604, 2, 'Resep pesanan OMYU-ORD-20261206-SKXW', '2026-12-06 05:29:14'),
+(861, 44, 'pemakaian_resep', -1.000, 80.00, 242.000, 80.0000, 'pesanan', 1604, 2, 'Resep pesanan OMYU-ORD-20261206-SKXW', '2026-12-06 05:29:14'),
+(862, 155, 'pemakaian_resep', -90.000, 3600.00, 1775.000, 40.0000, 'pesanan', 1604, 2, 'Resep pesanan OMYU-ORD-20261206-SKXW', '2026-12-06 05:29:14'),
+(957, 15, 'pemakaian_resep', -1.000, 200.00, 191.000, 200.0000, 'pesanan', 1744, 2, 'Resep pesanan OMYU-ORD-20261206-BMWF', '2026-12-06 05:45:49'),
+(958, 16, 'pemakaian_resep', -10.000, 50.00, 4910.000, 5.0000, 'pesanan', 1744, 2, 'Resep pesanan OMYU-ORD-20261206-BMWF', '2026-12-06 05:45:49'),
+(959, 44, 'pemakaian_resep', -1.000, 80.00, 241.000, 80.0000, 'pesanan', 1744, 2, 'Resep pesanan OMYU-ORD-20261206-BMWF', '2026-12-06 05:45:49'),
+(960, 30, 'pemakaian_resep', -45.000, 1125.00, 7701.000, 25.0000, 'pesanan', 1744, 2, 'Resep pesanan OMYU-ORD-20261206-BMWF', '2026-12-06 05:45:49'),
+(961, 115, 'pemakaian_resep', -45.000, 2000.00, 1125.000, 44.4444, 'pesanan', 1744, 2, 'Resep pesanan OMYU-ORD-20261206-BMWF', '2026-12-06 05:45:49'),
+(1044, 15, 'pemakaian_resep', -1.000, 200.00, 190.000, 200.0000, 'pesanan', 1890, NULL, 'Pesanan online OMYU-ORD-20261208-MTCD', '2026-12-08 00:42:00'),
+(1045, 16, 'pemakaian_resep', -10.000, 50.00, 4900.000, 5.0000, 'pesanan', 1890, NULL, 'Pesanan online OMYU-ORD-20261208-MTCD', '2026-12-08 00:42:00'),
+(1046, 44, 'pemakaian_resep', -1.000, 80.00, 240.000, 80.0000, 'pesanan', 1890, NULL, 'Pesanan online OMYU-ORD-20261208-MTCD', '2026-12-08 00:42:00'),
+(1047, 113, 'pemakaian_resep', -90.000, 2400.00, 1710.000, 26.6667, 'pesanan', 1890, NULL, 'Pesanan online OMYU-ORD-20261208-MTCD', '2026-12-08 00:42:00'),
+(1095, 15, 'pemakaian_resep', -1.000, 200.00, 189.000, 200.0000, 'pesanan', 1911, NULL, 'Pesanan online OMYU-ORD-20261208-CDND', '2026-12-08 00:48:20'),
+(1096, 16, 'pemakaian_resep', -10.000, 50.00, 4890.000, 5.0000, 'pesanan', 1911, NULL, 'Pesanan online OMYU-ORD-20261208-CDND', '2026-12-08 00:48:20'),
+(1097, 44, 'pemakaian_resep', -1.000, 80.00, 239.000, 80.0000, 'pesanan', 1911, NULL, 'Pesanan online OMYU-ORD-20261208-CDND', '2026-12-08 00:48:20'),
+(1098, 113, 'pemakaian_resep', -90.000, 2400.00, 1620.000, 26.6667, 'pesanan', 1911, NULL, 'Pesanan online OMYU-ORD-20261208-CDND', '2026-12-08 00:48:20'),
+(1099, 15, 'pemakaian_resep', -1.000, 200.00, 188.000, 200.0000, 'pesanan', 1912, NULL, 'Pesanan online OMYU-ORD-20261208-AZ9U', '2026-12-08 00:50:23'),
+(1100, 16, 'pemakaian_resep', -10.000, 50.00, 4880.000, 5.0000, 'pesanan', 1912, NULL, 'Pesanan online OMYU-ORD-20261208-AZ9U', '2026-12-08 00:50:23'),
+(1101, 44, 'pemakaian_resep', -1.000, 80.00, 238.000, 80.0000, 'pesanan', 1912, NULL, 'Pesanan online OMYU-ORD-20261208-AZ9U', '2026-12-08 00:50:23'),
+(1102, 113, 'pemakaian_resep', -90.000, 2400.00, 1530.000, 26.6667, 'pesanan', 1912, NULL, 'Pesanan online OMYU-ORD-20261208-AZ9U', '2026-12-08 00:50:23');
 
 -- --------------------------------------------------------
 
@@ -765,7 +946,18 @@ CREATE TABLE `pesanan` (
 
 INSERT INTO `pesanan` (`id`, `kode_pesanan`, `token_akses`, `device_token`, `pelanggan_id`, `jenis`, `nama_pembeli`, `telepon_pembeli`, `email_pembeli`, `alamat_pengiriman`, `catatan`, `subtotal`, `ongkir`, `total`, `metode_bayar`, `kode_unik`, `status_pembayaran`, `status_pesanan`, `kedaluwarsa_pada`, `dibayar_pada`, `ditangani_oleh`, `nomor_resi`, `created_at`, `updated_at`, `deleted_at`, `jadwal_ambil_mulai`, `jadwal_ambil_selesai`, `uang_diterima`, `kembalian`, `shift_id`, `alasan_batal`, `diselesaikan_pada`) VALUES
 (728, 'OMYU-ORD-20261130-TZC1', '78b8bf99a9e0ba1c5849ef3869beeb52201d4f7a095127d05798d6634754923e', '0ca857aeaa6f19c673b93ef58aad1a4882f7ca65c2c13dc37ebe4af0757e66bd', NULL, 'online', 'abid', '0979', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-11-30 pukul 15.30-16.00 WIB', 8000, 0, 8000, 'qris', 0, 'lunas', 'selesai', '2026-11-30 21:20:20', '2026-11-30 19:24:41', 2, NULL, '2026-11-30 12:20:20', '2026-11-30 12:24:54', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-30 19:24:54'),
-(729, 'OMYU-ORD-20261201-ENVF', 'a59e1d4411ff1e0edea172c8f9c16fb0f8e39f2a58d82a34cb4802fee54a6596', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'abid', '080181', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-01 pukul 15.30-16.00 WIB', 15000, 0, 15000, 'qris', 0, 'lunas', 'selesai', '2026-12-01 12:53:42', '2026-12-01 10:54:25', 2, NULL, '2026-12-01 03:53:42', '2026-12-01 03:54:47', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-12-01 10:54:47');
+(729, 'OMYU-ORD-20261201-ENVF', 'a59e1d4411ff1e0edea172c8f9c16fb0f8e39f2a58d82a34cb4802fee54a6596', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'abid', '080181', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-01 pukul 15.30-16.00 WIB', 15000, 0, 15000, 'qris', 0, 'lunas', 'selesai', '2026-12-01 12:53:42', '2026-12-01 10:54:25', 2, NULL, '2026-12-01 03:53:42', '2026-12-01 03:54:47', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-12-01 10:54:47'),
+(730, 'OMYU-ORD-20261202-5K51', '5009244d471037b01b9ea67bcdb87354a5dc39e3b83d8d7222e9c0d64bf297a6', '8a642342ff23ccb36dfc172265a79c7212829c089fac8ce6659627672d083be5', NULL, 'online', 'Fach', '123456789', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-02 pukul 15.30-16.00 WIB', 8000, 0, 8000, 'qris', 0, 'lunas', 'selesai', '2026-12-02 09:38:04', '2026-12-02 07:38:44', 2, NULL, '2026-12-02 00:38:04', '2026-12-02 00:39:16', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-12-02 07:39:16'),
+(865, 'OMYU-ORD-20261202-FDAY', '7d15bb11b4674cd9dd0128925ebd2cd6dc43334ae6f331d74a42509d6c33bdee', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'abid', '0888888888888', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-02 pukul 15.30-16.00 WIB | [Ditolak: Nominal pembayaran tidak sesuai, mohon verifikasi ulang]', 7000, 0, 7000, 'qris', 0, 'menunggu', 'dibatalkan', '2026-12-02 17:30:46', NULL, 2, NULL, '2026-12-02 08:30:46', '2026-12-05 13:20:56', NULL, NULL, NULL, NULL, NULL, NULL, 'Nominal pembayaran tidak sesuai, mohon verifikasi ulang', NULL),
+(1331, 'OMYU-ORD-20261206-7A1Z', '92cffc4a9940e0b31a8de71d1fbbf4166c4adb770c2f844118b40670dc54497c', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'abis', '0897', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-06 pukul 15.30-16.00 WIB | [Ditolak: kamu boonk]', 7000, 0, 7000, 'qris', 0, 'menunggu', 'dibatalkan', '2026-12-06 13:45:03', NULL, 2, NULL, '2026-12-06 04:45:03', '2026-12-06 04:48:53', NULL, NULL, NULL, NULL, NULL, NULL, 'kamu boonk', NULL),
+(1332, 'OMYU-ORD-20261206-FVIY', '085586c98bf4e3c901b2262653d816655459e320671013527dae3f3f54b9c0e7', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'qok', '0987', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-06 pukul 15.30-16.00 WIB', 6000, 0, 6000, 'qris', 0, 'lunas', 'siap_diambil', '2026-12-06 13:51:09', '2026-12-06 11:51:39', 2, NULL, '2026-12-06 04:51:09', '2026-12-06 05:09:48', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(1602, 'OMYU-ORD-20261206-OQOK', '931c93c27085c7d4033a5b01f800c1c97f5c8edc78aaa219bc486a21201974d2', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'elga', '098783', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-06 pukul 15.30-16.00 WIB | Detail menu: Mix: jus sirsak + jus buah naga', 10000, 0, 10000, 'qris', 0, 'lunas', 'selesai', '2026-12-06 14:16:57', '2026-12-06 12:18:55', 2, NULL, '2026-12-06 05:16:57', '2026-12-06 05:26:16', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-12-06 12:26:16'),
+(1603, 'OMYU-ORD-20261206-5OFL', '4ccd56710ef2cc1fd2d319e99017617bc22f9da1ceac2722893ab5d193589150', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'qw', '06979', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-06 pukul 15.30-16.00 WIB | Detail menu: Mix: jus sirsak + jus buah naga', 10000, 0, 10000, 'qris', 0, 'lunas', 'siap_diambil', '2026-12-06 14:22:14', '2026-12-06 12:25:45', 2, NULL, '2026-12-06 05:22:14', '2026-12-06 05:25:55', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(1604, 'OMYU-ORD-20261206-SKXW', 'dd00479e37eba4897917fac694d7c911e268f410ad747c91689ac6b0c4811e9b', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'hg', '098', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-06 pukul 15.30-16.00 WIB', 8000, 0, 8000, 'qris', 0, 'lunas', 'selesai', '2026-12-06 14:28:35', '2026-12-06 12:29:03', 2, NULL, '2026-12-06 05:28:35', '2026-12-06 05:29:14', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-12-06 12:29:14'),
+(1744, 'OMYU-ORD-20261206-BMWF', '7db8973634e7065ed658c3d3a7942265ffe305842fdf0b01f54a5be49681f2f0', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'qu1', '09483', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-06 pukul 15.30-16.00 WIB | Detail menu: Mix: jus semangka + jus sirsak', 10000, 0, 10000, 'qris', 0, 'lunas', 'selesai', '2026-12-06 14:45:10', '2026-12-06 12:45:38', 2, NULL, '2026-12-06 05:45:10', '2026-12-06 05:45:49', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-12-06 12:45:49'),
+(1890, 'OMYU-ORD-20261208-MTCD', 'c34cb4d8388087bb128d38897cddba28c3d452ef9fb5b3dc63b8cf36aa52a928', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'abii', '0908719', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-08 pukul 15.30-16.00 WIB', 6000, 0, 6000, 'qris', 0, 'menunggu', 'menunggu_pembayaran', '2026-12-08 07:44:00', NULL, NULL, NULL, '2026-12-08 00:42:00', '2026-12-08 00:42:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(1911, 'OMYU-ORD-20261208-CDND', 'bbf4e8fb5598eb467c283d08b86d072eebf78b31f0f6431f949cc29430f916e6', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'hj', '98087', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-08 pukul 15.30-16.00 WIB', 5000, 0, 5000, 'qris', 0, 'menunggu', 'menunggu_verifikasi', '2026-12-08 07:50:20', NULL, NULL, NULL, '2026-12-08 00:48:20', '2026-12-08 00:48:26', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(1912, 'OMYU-ORD-20261208-AZ9U', 'fc895f5df012e227f7c4b11db4cd9e7066ccba0468ccee35b96347a46bcc867d', '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', NULL, 'online', 'hg', '13545', NULL, 'Ambil Sendiri di Outlet (Self Pickup)', 'Jadwal Ambil: 2026-12-08 pukul 15.30-16.00 WIB', 6000, 0, 6000, 'qris', 0, 'menunggu', 'menunggu_verifikasi', '2026-12-08 07:52:23', NULL, NULL, NULL, '2026-12-08 00:50:23', '2026-12-08 00:50:28', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -782,6 +974,7 @@ CREATE TABLE `produk` (
   `deskripsi` text DEFAULT NULL,
   `harga` bigint(20) UNSIGNED NOT NULL,
   `stok` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `stok_manual` int(11) NOT NULL DEFAULT 0,
   `berat_gram` int(10) UNSIGNED DEFAULT NULL,
   `gambar` varchar(255) DEFAULT NULL,
   `aktif` tinyint(1) NOT NULL DEFAULT 1,
@@ -798,9 +991,13 @@ CREATE TABLE `produk` (
 -- Dumping data for table `produk`
 --
 
-INSERT INTO `produk` (`id`, `kategori_id`, `nama`, `slug`, `barcode`, `deskripsi`, `harga`, `stok`, `berat_gram`, `gambar`, `aktif`, `bisa_dicampur`, `mix_dinamis`, `dibuat_oleh`, `diubah_oleh`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1237, 216, 'jus mangga', 'jus-mangga-gn6yqq', NULL, NULL, 8000, 39, 100, 'menu/jus-mangga-gn6yqq-1ixxih6yhd.webp', 1, 0, 0, 1, 1, '2026-11-30 12:19:16', '2026-12-01 03:54:47', NULL),
-(1238, 216, 'jus semangka', 'jus-semangka-di6npj', NULL, NULL, 7000, 157, 100, 'menu/jus-semangka-di6npj-azejkhrsyr.webp', 1, 0, 0, 1, 1, '2026-11-30 12:22:12', '2026-12-01 03:54:47', NULL);
+INSERT INTO `produk` (`id`, `kategori_id`, `nama`, `slug`, `barcode`, `deskripsi`, `harga`, `stok`, `stok_manual`, `berat_gram`, `gambar`, `aktif`, `bisa_dicampur`, `mix_dinamis`, `dibuat_oleh`, `diubah_oleh`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(1237, 216, 'jus mangga', 'jus-mangga-gn6yqq', NULL, NULL, 8000, 11, 0, 100, 'menu/jus-mangga-gn6yqq-1ixxih6yhd.webp', 1, 0, 0, 1, 1, '2026-11-30 12:19:16', '2026-12-08 00:50:23', NULL),
+(1238, 216, 'jus semangka', 'jus-semangka-di6npj', NULL, NULL, 7000, 49, 0, 100, 'menu/jus-semangka-di6npj-azejkhrsyr.webp', 1, 0, 0, 1, 1, '2026-11-30 12:22:12', '2026-12-08 00:50:23', NULL),
+(1622, 216, 'jus sirsak', 'jus-sirsak-3bixdl', NULL, NULL, 6000, 7, 0, 100, 'menu/jus-sirsak-3bixdl-vavg4ujshe.webp', 1, 0, 0, 1, 1, '2026-12-03 00:10:32', '2026-12-08 00:50:23', NULL),
+(1623, 216, 'mix', 'mix-d3hxyi', NULL, 'campur minumanmu dengan buah yang lain', 5000, 110, 0, 100, 'menu/mix-d3hxyi-w9844ziyen.webp', 1, 0, 1, 1, 1, '2026-12-03 00:11:58', '2026-12-08 00:50:23', NULL),
+(1624, 216, 'jus buah naga', 'jus-buah-naga-lldbsk', NULL, NULL, 7000, 15, 0, 100, 'menu/jus-buah-naga-lldbsk-bduxytcrmw.webp', 1, 0, 0, 1, 1, '2026-12-03 00:15:11', '2026-12-07 21:41:13', '2026-12-07 21:41:13'),
+(3450, 216, 'jus jeruk nipis', 'jus-jeruk-nipis-5ajtob', NULL, NULL, 5000, 9, 0, NULL, 'menu/jus-jeruk-nipis-5ajtob-itmu2vx1hx.webp', 1, 0, 0, 1, 1, '2026-12-08 00:36:00', '2026-12-08 00:50:23', NULL);
 
 -- --------------------------------------------------------
 
@@ -826,7 +1023,14 @@ CREATE TABLE `resep` (
 
 INSERT INTO `resep` (`id`, `varian_id`, `versi`, `berlaku_mulai`, `aktif`, `alasan_perubahan`, `dibuat_oleh`, `created_at`, `updated_at`) VALUES
 (1268, 1238, 1, '2026-11-30 19:19:17', 1, 'Resep diperbarui dari panel admin', 1, '2026-11-30 12:19:17', '2026-11-30 12:19:17'),
-(1269, 1239, 1, '2026-11-30 19:22:12', 1, 'Resep diperbarui dari panel admin', 1, '2026-11-30 12:22:12', '2026-11-30 12:22:12');
+(1269, 1239, 1, '2026-11-30 19:22:12', 1, 'Resep diperbarui dari panel admin', 1, '2026-11-30 12:22:12', '2026-11-30 12:22:12'),
+(1683, 1645, 1, '2026-12-03 07:10:32', 1, 'Resep diperbarui dari panel admin', 1, '2026-12-03 00:10:32', '2026-12-03 00:10:32'),
+(1684, 1646, 1, '2026-12-03 07:11:58', 0, 'Resep diperbarui dari panel admin', 1, '2026-12-03 00:11:58', '2026-12-03 00:13:44'),
+(1685, 1646, 2, '2026-12-03 07:13:44', 0, 'Resep diperbarui dari panel admin', 1, '2026-12-03 00:13:44', '2026-12-06 05:47:10'),
+(1686, 1647, 1, '2026-12-03 07:15:11', 1, 'Resep diperbarui dari panel admin', 1, '2026-12-03 00:15:11', '2026-12-03 00:15:11'),
+(3063, 1646, 3, '2026-12-06 12:47:10', 1, 'Resep diperbarui dari panel admin', 1, '2026-12-06 05:47:10', '2026-12-06 05:47:10'),
+(3348, 3270, 1, '2026-12-08 07:36:00', 1, 'Resep diperbarui dari panel admin', 1, '2026-12-08 00:36:00', '2026-12-08 00:36:00'),
+(3349, 3271, 1, '2026-12-08 07:36:00', 1, 'Resep diperbarui dari panel admin', 1, '2026-12-08 00:36:00', '2026-12-08 00:36:00');
 
 -- --------------------------------------------------------
 
@@ -854,7 +1058,32 @@ INSERT INTO `resep_bahan` (`id`, `resep_id`, `bahan_id`, `takaran`, `keterangan`
 (1288, 1269, 15, 1.000, NULL),
 (1289, 1269, 16, 10.000, NULL),
 (1290, 1269, 44, 1.000, NULL),
-(1291, 1269, 30, 90.000, NULL);
+(1291, 1269, 30, 90.000, NULL),
+(1712, 1683, 15, 1.000, NULL),
+(1713, 1683, 44, 1.000, NULL),
+(1714, 1683, 16, 10.000, NULL),
+(1715, 1683, 115, 90.000, NULL),
+(1716, 1684, 15, 1.000, NULL),
+(1717, 1684, 16, 10.000, NULL),
+(1718, 1684, 44, 1.000, NULL),
+(1719, 1685, 15, 1.000, NULL),
+(1720, 1685, 16, 10.000, NULL),
+(1721, 1685, 44, 1.000, NULL),
+(1722, 1686, 15, 1.000, NULL),
+(1723, 1686, 16, 10.000, NULL),
+(1724, 1686, 44, 1.000, NULL),
+(1725, 1686, 122, 90.000, NULL),
+(3123, 3063, 15, 1.000, NULL),
+(3124, 3063, 16, 10.000, NULL),
+(3125, 3063, 44, 1.000, NULL),
+(3414, 3348, 113, 90.000, NULL),
+(3415, 3348, 15, 1.000, NULL),
+(3416, 3348, 16, 10.000, NULL),
+(3417, 3348, 44, 1.000, NULL),
+(3418, 3349, 113, 90.000, NULL),
+(3419, 3349, 15, 1.000, NULL),
+(3420, 3349, 16, 10.000, NULL),
+(3421, 3349, 44, 1.000, NULL);
 
 -- --------------------------------------------------------
 
@@ -882,7 +1111,22 @@ CREATE TABLE `riwayat_stok` (
 INSERT INTO `riwayat_stok` (`id`, `produk_id`, `pengguna_id`, `pesanan_id`, `jenis`, `jumlah`, `stok_setelah`, `catatan`, `created_at`, `deleted_at`) VALUES
 (220, 1237, NULL, 728, 'keluar_pesanan', -1, 43, 'Pesanan online OMYU-ORD-20261130-TZC1', '2026-11-30 12:20:20', NULL),
 (221, 1237, NULL, 729, 'keluar_pesanan', -1, 39, 'Pesanan online OMYU-ORD-20261201-ENVF', '2026-12-01 03:53:42', NULL),
-(222, 1238, NULL, 729, 'keluar_pesanan', -1, 157, 'Pesanan online OMYU-ORD-20261201-ENVF', '2026-12-01 03:53:42', NULL);
+(222, 1238, NULL, 729, 'keluar_pesanan', -1, 157, 'Pesanan online OMYU-ORD-20261201-ENVF', '2026-12-01 03:53:42', NULL),
+(223, 1237, NULL, 730, 'keluar_pesanan', -1, 38, 'Pesanan online OMYU-ORD-20261202-5K51', '2026-12-02 00:38:04', NULL),
+(295, 1238, NULL, 865, 'keluar_pesanan', -1, 155, 'Pesanan online OMYU-ORD-20261202-FDAY', '2026-12-02 08:30:46', NULL),
+(370, 1238, 2, 865, 'masuk', 1, 49, 'Pembatalan pesanan OMYU-ORD-20261202-FDAY', '2026-12-05 13:20:56', NULL),
+(436, 1624, NULL, 1331, 'keluar_pesanan', -1, 14, 'Pesanan online OMYU-ORD-20261206-7A1Z', '2026-12-06 04:45:03', NULL),
+(437, 1624, 2, 1331, 'masuk', 1, 16, 'Pembatalan pesanan OMYU-ORD-20261206-7A1Z', '2026-12-06 04:48:53', NULL),
+(438, 1622, NULL, 1332, 'keluar_pesanan', -1, 7, 'Pesanan online OMYU-ORD-20261206-FVIY', '2026-12-06 04:51:09', NULL),
+(439, 1622, 2, NULL, 'penyesuaian', -1, 6, '[Gagal Racik/Waste] tumpah jusnya', '2026-12-06 04:52:43', NULL),
+(440, 1622, 2, NULL, 'penyesuaian', -1, 5, '[Gagal Racik/Waste] kutah', '2026-12-06 04:53:39', NULL),
+(520, 1623, NULL, 1602, 'keluar_pesanan', -1, 109, 'Pesanan online OMYU-ORD-20261206-OQOK', '2026-12-06 05:16:57', NULL),
+(521, 1623, NULL, 1603, 'keluar_pesanan', -1, 109, 'Pesanan online OMYU-ORD-20261206-5OFL', '2026-12-06 05:22:14', NULL),
+(522, 1237, NULL, 1604, 'keluar_pesanan', -1, 10, 'Pesanan online OMYU-ORD-20261206-SKXW', '2026-12-06 05:28:35', NULL),
+(579, 1623, NULL, 1744, 'keluar_pesanan', -1, 108, 'Pesanan online OMYU-ORD-20261206-BMWF', '2026-12-06 05:45:10', NULL),
+(640, 3450, NULL, 1890, 'keluar_pesanan', -1, 10, 'Pesanan online OMYU-ORD-20261208-MTCD', '2026-12-08 00:42:00', NULL),
+(663, 3450, NULL, 1911, 'keluar_pesanan', -1, 9, 'Pesanan online OMYU-ORD-20261208-CDND', '2026-12-08 00:48:20', NULL),
+(664, 3450, NULL, 1912, 'keluar_pesanan', -1, 9, 'Pesanan online OMYU-ORD-20261208-AZ9U', '2026-12-08 00:50:23', NULL);
 
 -- --------------------------------------------------------
 
@@ -904,10 +1148,9 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('aPEkvTI7dylMZPXboDLgaJhGLVsZ8bkQXMEQHaKt', 1, '127.0.0.1', 'Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0', 'eyJfdG9rZW4iOiJmTGZ0cFRieTdlUHliZXp4ZU1wV2FESTBDMEdGaGE5N2FiVkxLclRMIiwidXJsIjpbXSwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9wYW5lbFwvYWRtaW5cL2tldWFuZ2FuXC9idWt1LWthcyIsInJvdXRlIjoicGFuZWwuYWRtaW4ua2V1YW5nYW4uYnVrdV9rYXMifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI6MSwicGFzc3dvcmRfaGFzaF93ZWIiOiI3Yzg4NzZjNjQ5MDg5YzI0MDYzYmZlOTE4MDgwY2RmMjU3YmIyNWZkZTI5ODY3OTVjZDM1MTBjODVjM2ZiMThlIn0=', 1796097711),
-('m9ZG0tf92xKcOl5YPeAXJZvUUMVXVCH9D1tqXeOM', 2, '127.0.0.1', 'Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0', 'eyJfdG9rZW4iOiJid2loSTlOaUV6Nzhxa0FyNmFEUDNnQ0haVkFodmRRUW5MWWVONzZtIiwidXJsIjpbXSwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9wYW5lbFwvcGVzYW5hblwvc3RydWtcLzcyOSIsInJvdXRlIjoicGFuZWwuc3RhZi5wZXNhbmFuLnN0cnVrIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfSwibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiOjIsInBhc3N3b3JkX2hhc2hfd2ViIjoiYTczMGZlMTEyNmUyYWMzZGMyMDVkNjVjNzViNWRmMjFlZDQzN2FjYjI3ZmU4NTMyMzMwOWRjMmY2MWNlODFjYyJ9', 1796097996),
-('naM9bXDMrE3eAAQeaB2L0yNJ05f0c0Muznp3AXcv', NULL, '127.0.0.1', 'Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0', 'eyJfdG9rZW4iOiJ2UWNwSHJ6ck5mOGZZcFZWckNGOHVOdml0UDlMOWZDV1prUEVxaFVWIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9sb2dpbiIsInJvdXRlIjoibG9naW4ifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1796097409),
-('uNElMcM1sOKXS0zSaLTxtsGuhUhgmxKLZB2TEN7A', NULL, '127.0.0.1', 'Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0', 'eyJfdG9rZW4iOiJDRFdSaXRjWGtpaHl1aGhTZVl1a0Jjbjl5RFZSNHRKblV2MnNqemtOIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9vcmRlclwvbGFjYWsiLCJyb3V0ZSI6InBlbGFuZ2dhbi5sYWNhayJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX0sImtvZGVfcGVzYW5hbl90ZXJha2hpciI6Ik9NWVUtT1JELTIwMjYxMjAxLUVOVkYiLCJjaGVja291dF9sYW5nc3VuZyI6eyIxMjM4XzEyMzkiOnsicHJvZHVrX2lkIjoxMjM4LCJ2YXJpYW5faWQiOjEyMzksIm5hbWFfcHJvZHVrIjoianVzIHNlbWFuZ2thIiwibmFtYV92YXJpYW4iOiJSZWd1bGVyIiwiaGFyZ2EiOjcwMDAsInF0eSI6MTUsImNhdGF0YW4iOiItIiwiZGV0YWlsX21peCI6bnVsbH19fQ==', 1796097945);
+('BuR7G5icZ0Cl7Izy9LkJSxhvuvci8tfuw9irlbqS', 2, '127.0.0.1', 'Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0', 'eyJfdG9rZW4iOiJybm8zMWxZN3d6Mll0empoY2QwMkVGbm1keVJ5Y2tmTUI5dVlZdmJYIiwidXJsIjpbXSwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9wYW5lbFwvcGVzYW5hblwvMTkxMiIsInJvdXRlIjoicGFuZWwuc3RhZi5wZXNhbmFuLmRldGFpbCJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX0sImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjoyLCJwYXNzd29yZF9oYXNoX3dlYiI6ImE3MzBmZTExMjZlMmFjM2RjMjA1ZDY1Yzc1YjVkZjIxZWQ0MzdhY2IyN2ZlODUzMjMzMDlkYzJmNjFjZTgxY2MifQ==', 1796691079),
+('JxPLVUqMIXu5cu9vF1CYTkxsByVAFusUFNlUXKoG', NULL, '127.0.0.1', 'Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0', 'eyJfdG9rZW4iOiJsRWprWERWNTVoSmRrSUtWcjBUWWhEMm1ESHFzazVLeWFrRnN6NzUzIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9vcmRlclwvY2hlY2tvdXQ/bW9kZT1sYW5nc3VuZyIsInJvdXRlIjoicGVsYW5nZ2FuLmNoZWNrb3V0In0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfSwia2VyYW5qYW5nIjp7IjEyMzhfMTIzOSI6eyJwcm9kdWtfaWQiOjEyMzgsInZhcmlhbl9pZCI6MTIzOSwibmFtYV9wcm9kdWsiOiJqdXMgc2VtYW5na2EiLCJuYW1hX3ZhcmlhbiI6IlJlZ3VsZXIiLCJoYXJnYSI6NzAwMCwicXR5IjoxLCJjYXRhdGFuIjoiLSIsImRldGFpbF9taXgiOm51bGx9fSwia29kZV9wZXNhbmFuX3RlcmFraGlyIjoiT01ZVS1PUkQtMjAyNjEyMDgtQVo5VSIsImNoZWNrb3V0X2xhbmdzdW5nIjp7IjEyMzhfMTIzOSI6eyJwcm9kdWtfaWQiOjEyMzgsInZhcmlhbl9pZCI6MTIzOSwibmFtYV9wcm9kdWsiOiJqdXMgc2VtYW5na2EiLCJuYW1hX3ZhcmlhbiI6IlJlZ3VsZXIiLCJoYXJnYSI6NzAwMCwicXR5IjoxLCJjYXRhdGFuIjoiLSIsImRldGFpbF9taXgiOm51bGwsInBlcmx1X21peCI6ZmFsc2V9fX0=', 1796692128),
+('Mz8BvOp2tBj1j4VIxjJAd0wyW8rLMNEP8QKd1biL', 1, '127.0.0.1', 'Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0', 'eyJfdG9rZW4iOiJaN3ZWS0w2YUZSNnAwdTNTb3VmVGNLdndNZ3N5ZVd2VXZIMmYxVDR2IiwidXJsIjpbXSwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9wYW5lbFwvYWRtaW5cL21lbnVcLzM0NTBcL2VkaXQiLCJyb3V0ZSI6InBhbmVsLmFkbWluLm1lbnUuZWRpdCJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX0sImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjoxLCJwYXNzd29yZF9oYXNoX3dlYiI6IjdjODg3NmM2NDkwODljMjQwNjNiZmU5MTgwODBjZGYyNTdiYjI1ZmRlMjk4Njc5NWNkMzUxMGM4NWMzZmIxOGUifQ==', 1796690166);
 
 -- --------------------------------------------------------
 
@@ -950,6 +1193,14 @@ CREATE TABLE `ulasan` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `ulasan`
+--
+
+INSERT INTO `ulasan` (`id`, `produk_id`, `pesanan_id`, `pelanggan_id`, `device_token`, `bintang`, `komentar`, `created_at`, `updated_at`) VALUES
+(81, 1237, 729, NULL, '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', 5, NULL, '2026-12-03 00:12:31', '2026-12-03 00:12:31'),
+(82, 1238, 729, NULL, '91af36f991835c5b3bf6941156ce77aba7ec00af72af5eba6f119c1e2c41a788', 5, NULL, '2026-12-03 00:12:39', '2026-12-03 00:12:39');
+
 -- --------------------------------------------------------
 
 --
@@ -991,7 +1242,12 @@ CREATE TABLE `varian_produk` (
 
 INSERT INTO `varian_produk` (`id`, `produk_id`, `nama`, `mode_buah`, `harga`, `aktif`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1238, 1237, 'Reguler', NULL, 8000, 1, '2026-11-30 12:19:16', '2026-11-30 12:19:16', NULL),
-(1239, 1238, 'Reguler', NULL, 7000, 1, '2026-11-30 12:22:12', '2026-11-30 12:22:12', NULL);
+(1239, 1238, 'Reguler', NULL, 7000, 1, '2026-11-30 12:22:12', '2026-11-30 12:22:12', NULL),
+(1645, 1622, 'Reguler', NULL, 6000, 1, '2026-12-03 00:10:32', '2026-12-03 00:10:32', NULL),
+(1646, 1623, 'mix', NULL, 5000, 1, '2026-12-03 00:11:58', '2026-12-03 00:11:58', NULL),
+(1647, 1624, 'Reguler', NULL, 7000, 1, '2026-12-03 00:15:11', '2026-12-03 00:15:11', NULL),
+(3270, 3450, 'Reguler', NULL, 5000, 1, '2026-12-08 00:36:00', '2026-12-08 00:36:00', NULL),
+(3271, 3450, 'Hot', NULL, 6000, 1, '2026-12-08 00:36:00', '2026-12-08 00:36:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -1122,6 +1378,15 @@ ALTER TABLE `kas_transaksi`
 ALTER TABLE `kategori`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `slug` (`slug`);
+
+--
+-- Indexes for table `kerugian_produk`
+--
+ALTER TABLE `kerugian_produk`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `kerugian_produk_produk_id_foreign` (`produk_id`),
+  ADD KEY `kerugian_produk_pengguna_id_foreign` (`pengguna_id`),
+  ADD KEY `kerugian_produk_created_at_index` (`created_at`);
 
 --
 -- Indexes for table `log_aktivitas`
@@ -1329,13 +1594,13 @@ ALTER TABLE `akun`
 -- AUTO_INCREMENT for table `bahan`
 --
 ALTER TABLE `bahan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1163;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3633;
 
 --
 -- AUTO_INCREMENT for table `cadangan_bahan`
 --
 ALTER TABLE `cadangan_bahan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=369;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1020;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -1347,7 +1612,7 @@ ALTER TABLE `failed_jobs`
 -- AUTO_INCREMENT for table `gaji_karyawan`
 --
 ALTER TABLE `gaji_karyawan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=63;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=170;
 
 --
 -- AUTO_INCREMENT for table `gambar_produk`
@@ -1359,7 +1624,7 @@ ALTER TABLE `gambar_produk`
 -- AUTO_INCREMENT for table `item_pesanan`
 --
 ALTER TABLE `item_pesanan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=321;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=861;
 
 --
 -- AUTO_INCREMENT for table `jobs`
@@ -1383,7 +1648,7 @@ ALTER TABLE `jurnal_baris`
 -- AUTO_INCREMENT for table `kas_transaksi`
 --
 ALTER TABLE `kas_transaksi`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
 
 --
 -- AUTO_INCREMENT for table `kategori`
@@ -1392,16 +1657,22 @@ ALTER TABLE `kategori`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=217;
 
 --
+-- AUTO_INCREMENT for table `kerugian_produk`
+--
+ALTER TABLE `kerugian_produk`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
+
+--
 -- AUTO_INCREMENT for table `log_aktivitas`
 --
 ALTER TABLE `log_aktivitas`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=316;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1150;
 
 --
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `opname`
@@ -1419,7 +1690,7 @@ ALTER TABLE `opname_item`
 -- AUTO_INCREMENT for table `pelanggan`
 --
 ALTER TABLE `pelanggan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=323;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=875;
 
 --
 -- AUTO_INCREMENT for table `pemasok`
@@ -1431,7 +1702,7 @@ ALTER TABLE `pemasok`
 -- AUTO_INCREMENT for table `pembayaran`
 --
 ALTER TABLE `pembayaran`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=261;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=812;
 
 --
 -- AUTO_INCREMENT for table `pembelian_bahan`
@@ -1449,13 +1720,13 @@ ALTER TABLE `pengaturan`
 -- AUTO_INCREMENT for table `pengguna`
 --
 ALTER TABLE `pengguna`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2188;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4664;
 
 --
 -- AUTO_INCREMENT for table `pergerakan_stok`
 --
 ALTER TABLE `pergerakan_stok`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=317;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1108;
 
 --
 -- AUTO_INCREMENT for table `periode_akuntansi`
@@ -1467,43 +1738,43 @@ ALTER TABLE `periode_akuntansi`
 -- AUTO_INCREMENT for table `pesanan`
 --
 ALTER TABLE `pesanan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=730;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1953;
 
 --
 -- AUTO_INCREMENT for table `produk`
 --
 ALTER TABLE `produk`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1239;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3649;
 
 --
 -- AUTO_INCREMENT for table `resep`
 --
 ALTER TABLE `resep`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1270;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3504;
 
 --
 -- AUTO_INCREMENT for table `resep_bahan`
 --
 ALTER TABLE `resep_bahan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1292;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3578;
 
 --
 -- AUTO_INCREMENT for table `riwayat_stok`
 --
 ALTER TABLE `riwayat_stok`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=223;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=675;
 
 --
 -- AUTO_INCREMENT for table `shift_kas`
 --
 ALTER TABLE `shift_kas`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
 
 --
 -- AUTO_INCREMENT for table `ulasan`
 --
 ALTER TABLE `ulasan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=71;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=168;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -1515,7 +1786,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `varian_produk`
 --
 ALTER TABLE `varian_produk`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1240;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3431;
 
 -- --------------------------------------------------------
 
@@ -1572,6 +1843,13 @@ ALTER TABLE `jurnal_baris`
 ALTER TABLE `kas_transaksi`
   ADD CONSTRAINT `fk_kastrx_pengguna` FOREIGN KEY (`pengguna_id`) REFERENCES `pengguna` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `fk_kastrx_shift` FOREIGN KEY (`shift_id`) REFERENCES `shift_kas` (`id`);
+
+--
+-- Constraints for table `kerugian_produk`
+--
+ALTER TABLE `kerugian_produk`
+  ADD CONSTRAINT `kerugian_produk_pengguna_id_foreign` FOREIGN KEY (`pengguna_id`) REFERENCES `pengguna` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `kerugian_produk_produk_id_foreign` FOREIGN KEY (`produk_id`) REFERENCES `produk` (`id`);
 
 --
 -- Constraints for table `log_aktivitas`

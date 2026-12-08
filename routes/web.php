@@ -178,6 +178,7 @@ Route::prefix('order')->name('pelanggan.')->group(function () {
 
     // P-05: Checkout (guest boleh)
     Route::get('/checkout', [PelangganPesananController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout/item', [PelangganPesananController::class, 'perbaruiItemCheckout'])->middleware('throttle:40,1')->name('checkout.item');
     Route::post('/checkout', [PelangganPesananController::class, 'prosesCheckout'])->middleware('throttle:10,1')->name('checkout.proses');
 
     // P-06 & P-07: Pembayaran & Konfirmasi

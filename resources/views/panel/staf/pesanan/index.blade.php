@@ -202,6 +202,9 @@
             @if($pesanan->catatan)
                 <div class="oc-note">Catatan: {{ $pesanan->catatan }}</div>
             @endif
+            @if($statusPesanan === 'siap_diambil' && $pesanan->jadwal_ambil_selesai && $pesanan->jadwal_ambil_selesai->isPast())
+                <div class="oc-note error">Jadwal pengambilan sudah lewat &mdash; pesanan akan otomatis diselesaikan.</div>
+            @endif
             @if($pesanan->alasan_batal)
                 <div class="oc-note error">Alasan pembatalan: {{ $pesanan->alasan_batal }}</div>
             @endif

@@ -15,6 +15,7 @@ use App\Support\KapasitasMenu;
 use App\Support\MixBuah;
 use App\Support\ResepItem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
@@ -90,6 +91,21 @@ class PelangganPesananController extends Controller
 
             $hargaLama = (int) ($item['harga'] ?? 0);
             $detailMix = is_array($item['detail_mix'] ?? null) ? $item['detail_mix'] : null;
+
+            if ($produk->mix_dinamis && ($detailMix === null || $detailMix === [])) {
+                // Draft menu mix dari "Pesan Langsung": belum ada buah yang dipilih.
+                $item['varian_id'] = null;
+                $item['nama_varian'] = 'Mix';
+                $item['harga'] = (int) $produk->harga;
+                $item['detail_mix'] = null;
+                $item['perlu_mix'] = true;
+                $item['tersedia'] = false;
+                $item['masalah'] = 'Pilih 2–3 buah untuk menu mix.';
+                $item['harga_berubah'] = false;
+                $keranjang[$kunci] = $item;
+
+                continue;
+            }
 
             if ($detailMix !== [] && $detailMix !== null) {
                 try {
@@ -194,6 +210,37 @@ class PelangganPesananController extends Controller
     }
 
     /**
+     * Mengubah pilihan tanggal + rentang jam ("15.30-16.00 WIB") menjadi
+     * pasangan waktu mulai/selesai untuk kolom jadwal_ambil_*.
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    private function jadwalPengambilan(string $tanggal, string $jam): array
+    {
+        $hari = Carbon::parse($tanggal);
+
+        if (preg_match('/(\d{1,2})[.:](\d{2})\s*[-\x{2013}]\s*(\d{1,2})[.:](\d{2})/u', $jam, $cocok)) {
+            $mulai = $hari->copy()->setTime((int) $cocok[1], (int) $cocok[2]);
+            $selesai = $hari->copy()->setTime((int) $cocok[3], (int) $cocok[4]);
+
+            if ($selesai->lessThanOrEqualTo($mulai)) {
+                $selesai = $mulai->copy()->addHour();
+            }
+
+            return [$mulai, $selesai];
+        }
+
+        if (preg_match('/(\d{1,2})[.:](\d{2})/', $jam, $cocok)) {
+            $mulai = $hari->copy()->setTime((int) $cocok[1], (int) $cocok[2]);
+
+            return [$mulai, $mulai->copy()->addHour()];
+        }
+
+        // Format jam tidak dikenali: anggap berlaku sepanjang hari pengambilan.
+        return [$hari->copy()->startOfDay(), $hari->copy()->endOfDay()];
+    }
+
+    /**
      * P-02: Katalog Menu untuk Pembeli
      */
     public function katalog(Request $request)
@@ -267,32 +314,45 @@ class PelangganPesananController extends Controller
         }
 
         $detailMix = null;
+        $perluMix = false;
         $namaVarian = $varian?->nama ?? 'Reguler';
         $catatan = trim((string) $request->input('catatan', '')) ?: '-';
         $cartKey = $produk->id.'_'.($varian?->id ?? '0');
 
         if ($menuMix) {
-            $pilihanMix = $this->mixBuah->susun($produk, $request->input('buah_ids'));
+            $buahIds = $request->input('buah_ids');
 
-            foreach ($pilihanMix['detail'] as $buah) {
-                if ($buah['stok'] < $request->qty) {
-                    throw ValidationException::withMessages([
-                        'buah_ids' => "Stok {$buah['nama']} tidak mencukupi untuk mix.",
-                    ]);
+            if ($request->boolean('langsung') && empty($buahIds)) {
+                // Pesan langsung dari beranda: simpan dulu sebagai draft, pelanggan
+                // memilih buah di halaman checkout.
+                $perluMix = true;
+                $harga = (int) $produk->harga;
+                $namaVarian = 'Mix';
+                $catatan = 'Mix: belum dipilih';
+                $cartKey .= '_mixdraft';
+            } else {
+                $pilihanMix = $this->mixBuah->susun($produk, $buahIds);
+
+                foreach ($pilihanMix['detail'] as $buah) {
+                    if ($buah['stok'] < $request->qty) {
+                        throw ValidationException::withMessages([
+                            'buah_ids' => "Stok {$buah['nama']} tidak mencukupi untuk mix.",
+                        ]);
+                    }
                 }
+
+                $detailMix = $pilihanMix['detail'];
+                $harga = $pilihanMix['harga'];
+                $namaVarian = $pilihanMix['nama_varian'];
+                $catatan = $pilihanMix['catatan'];
+
+                if (trim((string) $request->input('catatan', '')) !== '') {
+                    $catatan .= ' | '.$request->catatan;
+                }
+
+                $catatan = Str::limit($catatan, 150);
+                $cartKey .= '_mix'.implode('-', $pilihanMix['ids']);
             }
-
-            $detailMix = $pilihanMix['detail'];
-            $harga = $pilihanMix['harga'];
-            $namaVarian = $pilihanMix['nama_varian'];
-            $catatan = $pilihanMix['catatan'];
-
-            if (trim((string) $request->input('catatan', '')) !== '') {
-                $catatan .= ' | '.$request->catatan;
-            }
-
-            $catatan = Str::limit($catatan, 150);
-            $cartKey .= '_mix'.implode('-', $pilihanMix['ids']);
         } else {
             $harga = $varian && $varian->harga > 0 ? $varian->harga : $produk->harga;
         }
@@ -307,6 +367,7 @@ class PelangganPesananController extends Controller
             'qty' => (int) $request->qty,
             'catatan' => $catatan,
             'detail_mix' => $detailMix,
+            'perlu_mix' => $perluMix,
         ];
 
         if ($request->boolean('langsung')) {
@@ -329,6 +390,105 @@ class PelangganPesananController extends Controller
         session()->put('keranjang', $keranjang);
 
         return back()->with('sukses', "{$produk->nama} berhasil ditambahkan ke keranjang!");
+    }
+
+    /**
+     * Ubah varian, pilihan buah mix, atau jumlah item langsung dari halaman checkout.
+     */
+    public function perbaruiItemCheckout(Request $request)
+    {
+        $request->validate([
+            'key' => 'required|string',
+            'mode' => 'nullable|in:keranjang,langsung',
+            'varian_id' => 'nullable|integer|exists:varian_produk,id',
+            'qty' => 'required|integer|min:1',
+            'buah_ids' => 'nullable|array',
+            'buah_ids.*' => 'integer',
+            'catatan' => 'nullable|string|max:150',
+        ]);
+
+        $mode = $request->input('mode') === 'langsung' ? 'langsung' : 'keranjang';
+        $sessionKey = $mode === 'langsung' ? 'checkout_langsung' : 'keranjang';
+        $daftar = session()->get($sessionKey, []);
+        $kunci = (string) $request->input('key');
+
+        $tujuanCheckout = $mode === 'langsung'
+            ? redirect()->route('pelanggan.checkout', ['mode' => 'langsung'])
+            : redirect()->route('pelanggan.checkout');
+
+        if (! isset($daftar[$kunci])) {
+            return $tujuanCheckout->with('galat', 'Item tidak ditemukan. Silakan ulangi dari menu.');
+        }
+
+        $item = $daftar[$kunci];
+        $produk = Produk::with(['varian' => fn ($query) => $query->where('aktif', 1)->orderBy('id')])
+            ->find($item['produk_id'] ?? null);
+
+        if (! $produk || ! $produk->aktif) {
+            return $tujuanCheckout->with('galat', 'Menu ini sudah tidak tersedia.');
+        }
+
+        $qty = (int) $request->input('qty');
+
+        if ($qty > (int) $produk->stok) {
+            return $tujuanCheckout->with('galat', "Stok {$produk->nama} tidak mencukupi (sisa {$produk->stok} cup).");
+        }
+
+        $catatanLama = trim((string) ($item['catatan'] ?? ''));
+        $catatanUserLama = '';
+
+        if (str_starts_with($catatanLama, 'Mix:')) {
+            $catatanUserLama = str_contains($catatanLama, ' | ') ? trim(Str::after($catatanLama, ' | ')) : '';
+        } elseif ($catatanLama !== '-' && $catatanLama !== 'Mix: belum dipilih') {
+            $catatanUserLama = $catatanLama;
+        }
+
+        $catatanTambahan = trim((string) $request->input('catatan', $catatanUserLama));
+
+        if ($produk->mix_dinamis) {
+            try {
+                $pilihanMix = $this->mixBuah->susun($produk, $request->input('buah_ids'));
+            } catch (ValidationException $exception) {
+                return $tujuanCheckout->with('galat',
+                    collect($exception->errors())->flatten()->first() ?? 'Pilihan buah mix tidak valid.');
+            }
+
+            foreach ($pilihanMix['detail'] as $buah) {
+                if ($buah['stok'] < $qty) {
+                    return $tujuanCheckout->with('galat', "Stok {$buah['nama']} tidak mencukupi untuk mix.");
+                }
+            }
+
+            $item['varian_id'] = null;
+            $item['nama_varian'] = $pilihanMix['nama_varian'];
+            $item['harga'] = (int) $pilihanMix['harga'];
+            $item['detail_mix'] = $pilihanMix['detail'];
+            $item['perlu_mix'] = false;
+            $item['catatan'] = $catatanTambahan !== ''
+                ? Str::limit($pilihanMix['catatan'].' | '.$catatanTambahan, 150)
+                : $pilihanMix['catatan'];
+        } else {
+            $varian = $request->filled('varian_id')
+                ? $produk->varian->firstWhere('id', (int) $request->input('varian_id'))
+                : $produk->varian->first();
+
+            if ($request->filled('varian_id') && ! $varian) {
+                return $tujuanCheckout->with('galat', 'Varian yang dipilih tidak tersedia untuk menu ini.');
+            }
+
+            $item['varian_id'] = $varian?->id;
+            $item['nama_varian'] = $varian?->nama ?? 'Reguler';
+            $item['harga'] = (int) ($varian && $varian->harga > 0 ? $varian->harga : $produk->harga);
+            $item['detail_mix'] = null;
+            $item['perlu_mix'] = false;
+            $item['catatan'] = $catatanTambahan !== '' ? $catatanTambahan : '-';
+        }
+
+        $item['qty'] = $qty;
+        $daftar[$kunci] = $item;
+        session()->put($sessionKey, $daftar);
+
+        return $tujuanCheckout->with('sukses', 'Pesanan berhasil diperbarui.');
     }
 
     /**
@@ -432,11 +592,19 @@ class PelangganPesananController extends Controller
 
         $pelanggan = $this->pelangganAktif();
 
+        $produkCheckout = Produk::with(['varian' => fn ($query) => $query->where('aktif', 1)->orderBy('id')])
+            ->whereIn('id', collect($keranjang)->pluck('produk_id')->filter()->unique()->values()->all())
+            ->get()
+            ->keyBy('id');
+
         return view('pelanggan.checkout', [
             'keranjang' => $keranjang,
             'totalHarga' => $totalHarga,
             'modeCheckout' => $modeLangsung ? 'langsung' : 'keranjang',
             'pelanggan' => $pelanggan,
+            'produkCheckout' => $produkCheckout,
+            'daftarBuahMix' => $this->mixBuah->daftarBuah(),
+            'biayaMix' => MixBuah::BIAYA_TAMBAHAN,
         ]);
     }
 
@@ -487,6 +655,11 @@ class PelangganPesananController extends Controller
             );
         }
 
+        $itemPerluMix = collect($keranjang)->first(fn (array $item): bool => ! empty($item['perlu_mix']));
+        if (is_array($itemPerluMix)) {
+            return back()->with('galat', 'Lengkapi pilihan 2–3 buah untuk menu mix terlebih dahulu.');
+        }
+
         $itemTidakTersedia = collect($keranjang)->first(fn (array $item): bool => ! ($item['tersedia'] ?? true));
         if (is_array($itemTidakTersedia)) {
             $pesan = $itemTidakTersedia['masalah'] ?? 'Ada menu yang sudah tidak tersedia.';
@@ -528,6 +701,11 @@ class PelangganPesananController extends Controller
                     $catatanJadwal .= ' | Catatan: '.$request->catatan;
                 }
 
+                [$jadwalMulai, $jadwalSelesai] = $this->jadwalPengambilan(
+                    (string) $request->tanggal_ambil,
+                    (string) $request->jam_ambil,
+                );
+
                 $catatanItem = collect($keranjang)
                     ->pluck('catatan')
                     ->filter(fn ($catatan): bool => is_string($catatan) && trim($catatan) !== '' && trim($catatan) !== '-')
@@ -557,6 +735,8 @@ class PelangganPesananController extends Controller
                     'status_pembayaran' => 'menunggu',
                     'status_pesanan' => 'menunggu_pembayaran',
                     'kedaluwarsa_pada' => now()->addMinutes(2), // batas bayar 2 menit
+                    'jadwal_ambil_mulai' => $jadwalMulai,
+                    'jadwal_ambil_selesai' => $jadwalSelesai,
                 ]);
 
                 // 2. Simpan Item Pesanan, Hitung HPP & Cadangkan Bahan Baku (Bab 2.9)

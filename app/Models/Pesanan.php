@@ -149,6 +149,70 @@ class Pesanan extends Model
         return $jumlah;
     }
 
+    /**
+     * Menyelesaikan pesanan "siap_diambil" yang jadwal pengambilannya sudah lewat
+     * tetapi staf lupa menekan tombol "Serahkan".
+     *
+     * Pesanan tanpa jadwal (data lama) memakai umur pesanan sebagai cadangan.
+     */
+    public static function selesaikanYangLewatJadwal(?int $tenggangMenit = null): int
+    {
+        $tenggangMenit ??= max(0, (int) config('pesanan.auto_selesai_menit', 120));
+        $batasTanpaJadwal = now()->subHours(max(1, (int) config('pesanan.auto_selesai_tanpa_jadwal_jam', 24)));
+
+        $jumlah = 0;
+
+        static::query()
+            ->where('status_pesanan', 'siap_diambil')
+            ->where(function ($query) use ($tenggangMenit, $batasTanpaJadwal): void {
+                $query->where(function ($jadwal) use ($tenggangMenit): void {
+                    $jadwal->whereNotNull('jadwal_ambil_selesai')
+                        ->where('jadwal_ambil_selesai', '<=', now()->subMinutes($tenggangMenit));
+                })->orWhere(function ($tanpaJadwal) use ($batasTanpaJadwal): void {
+                    $tanpaJadwal->whereNull('jadwal_ambil_selesai')
+                        ->where('created_at', '<=', $batasTanpaJadwal);
+                });
+            })
+            ->orderBy('id')
+            ->pluck('id')
+            ->each(function (int $id) use (&$jumlah): void {
+                $diproses = DB::transaction(function () use ($id): bool {
+                    $pesanan = static::whereKey($id)->lockForUpdate()->first();
+
+                    if (
+                        ! $pesanan
+                        || $pesanan->status_pesanan !== 'siap_diambil'
+                        || filled($pesanan->diselesaikan_pada)
+                    ) {
+                        return false;
+                    }
+
+                    $pesanan->status_pesanan = 'selesai';
+                    $pesanan->diselesaikan_pada = now();
+                    $pesanan->terbitkanTokenAkses();
+                    $pesanan->save();
+
+                    LogAktivitas::create([
+                        'pengguna_id' => null,
+                        'aksi' => 'penyelesaian_otomatis',
+                        'tipe_objek' => 'pesanan',
+                        'id_objek' => $pesanan->id,
+                        'deskripsi' => "Pesanan {$pesanan->kode_pesanan} otomatis diselesaikan karena melewati jadwal pengambilan.",
+                        'nilai_sebelum' => ['status_pesanan' => 'siap_diambil'],
+                        'nilai_sesudah' => ['status_pesanan' => 'selesai'],
+                    ]);
+
+                    return true;
+                });
+
+                if ($diproses) {
+                    $jumlah++;
+                }
+            });
+
+        return $jumlah;
+    }
+
     public function terbitkanTokenAkses(): string
     {
         do {

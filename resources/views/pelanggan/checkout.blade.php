@@ -200,6 +200,143 @@
             background-color: #1E293B !important;
             color: #4ADE80 !important;
         }
+
+        /* Editor item checkout (ubah varian / mix / jumlah) */
+        .item-block {
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .item-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .item-preview-varian {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(74, 222, 128, 0.16);
+            color: #4ADE80;
+            font-size: 10px;
+            font-weight: 800;
+        }
+        .item-ubah {
+            margin: 2px 0 0 46px;
+        }
+        .item-ubah summary {
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            color: #60A5FA;
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .item-ubah summary::-webkit-details-marker {
+            display: none;
+        }
+        .item-ubah summary:hover {
+            color: #93C5FD;
+        }
+        .item-ubah-alert {
+            background: rgba(245, 158, 11, 0.16);
+            color: #FBBF24;
+            border-radius: 999px;
+            padding: 1px 8px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+        .item-ubah-body {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            display: grid;
+            gap: 10px;
+        }
+        .ubah-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #CBD5E1;
+        }
+        .ubah-field select,
+        .ubah-field input[type="number"] {
+            background: #0B1220;
+            color: #F8FAFC;
+            border: 1.5px solid #334155;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+            max-width: 180px;
+        }
+        .ubah-field select:focus,
+        .ubah-field input[type="number"]:focus {
+            border-color: #22C55E;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+        }
+        .ubah-field select option {
+            background: #0F172A;
+            color: #F8FAFC;
+        }
+        .ubah-static {
+            font-size: 12px;
+            font-weight: 600;
+            color: #CBD5E1;
+        }
+        .ubah-buah-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .ubah-buah {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #334155;
+            font-size: 11px;
+            font-weight: 700;
+            color: #E2E8F0;
+            cursor: pointer;
+        }
+        .ubah-buah:has(input:checked) {
+            background: rgba(34, 197, 94, 0.18);
+            border-color: #22C55E;
+            color: #BBF7D0;
+        }
+        .ubah-buah.is-habis {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .ubah-buah input {
+            accent-color: #22C55E;
+        }
+        .ubah-simpan {
+            justify-self: start;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #22C55E, #15803D);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(22, 101, 52, 0.35);
+        }
+        .ubah-simpan:hover {
+            filter: brightness(1.08);
+        }
     </style>
 </head>
 <body>
@@ -273,19 +410,104 @@
                         </svg>
                         Ringkasan Menu Dipesan
                     </div>
-                    @foreach($keranjang as $item)
+                    @foreach($keranjang as $kunci => $item)
                         @php
                             $imgUrl = $item['gambar_url'] ?? asset('images/logo_omyu.png');
+                            $produkItem = $produkCheckout[$item['produk_id']] ?? null;
+                            $daftarVarianItem = $produkItem?->varian ?? collect();
+                            $idFormUbah = 'ubah-item-'.$loop->index;
+                            $mixTerpilih = collect($item['detail_mix'] ?? [])
+                                ->pluck('produk_id')
+                                ->map(fn ($id) => (int) $id)
+                                ->all();
+                            $catatanTampil = $item['catatan'] ?? '';
                         @endphp
-                        <div class="item-preview-row">
-                            <div class="item-thumb-sm">
-                                <img src="{{ $imgUrl }}" alt="{{ $item['nama_produk'] }}">
+                        <div class="item-block"
+                             data-mix="{{ $produkItem?->mix_dinamis ? '1' : '0' }}"
+                             data-biaya-mix="{{ $biayaMix ?? 0 }}"
+                             data-harga-base="{{ (int) ($produkItem?->harga ?? $item['harga']) }}">
+                            <div class="item-preview-row">
+                                <div class="item-thumb-sm">
+                                    <img src="{{ $imgUrl }}" alt="{{ $item['nama_produk'] }}">
+                                </div>
+                                <div class="item-preview-info">
+                                    <div class="item-preview-name">{{ $item['nama_produk'] }} (x{{ $item['qty'] }})</div>
+                                    <div class="item-preview-sub">
+                                        @if(!empty($item['nama_varian']))
+                                            <span class="item-preview-varian">{{ $item['nama_varian'] }}</span>
+                                        @endif
+                                        {{ $catatanTampil ?: 'Tanpa catatan khusus' }}
+                                    </div>
+                                </div>
+                                <div class="item-preview-price"
+                                     data-harga-satuan="{{ (int) $item['harga'] }}"
+                                     data-subtotal="{{ (int) $item['harga'] * (int) $item['qty'] }}">
+                                    Rp {{ number_format($item['harga'] * $item['qty'], 0, ',', '.') }}
+                                </div>
                             </div>
-                            <div class="item-preview-info">
-                                <div class="item-preview-name">{{ $item['nama_produk'] }} (x{{ $item['qty'] }})</div>
-                                <div class="item-preview-sub">{{ $item['catatan'] ?: 'Tanpa catatan khusus' }}</div>
-                            </div>
-                            <div class="item-preview-price">Rp {{ number_format($item['harga'] * $item['qty'], 0, ',', '.') }}</div>
+
+                            <details class="item-ubah"
+                                     @if(!empty($item['perlu_mix']) || $daftarVarianItem->count() > 1) open @endif>
+                                <summary>
+                                    <span>Ubah varian / mix / jumlah</span>
+                                    @if(!empty($item['perlu_mix']))
+                                        <span class="item-ubah-alert">Pilih buah dulu</span>
+                                    @endif
+                                </summary>
+                                <div class="item-ubah-body">
+                                    @if($daftarVarianItem->count() > 1 && ! $produkItem?->mix_dinamis)
+                                        <label class="ubah-field">
+                                            <span>Varian</span>
+                                            <select name="varian_id" form="{{ $idFormUbah }}">
+                                                @foreach($daftarVarianItem as $varian)
+                                                    <option value="{{ $varian->id }}"
+                                                            data-harga="{{ $varian->harga > 0 ? (int) $varian->harga : (int) $produkItem->harga }}"
+                                                            @selected((int) ($item['varian_id'] ?? 0) === (int) $varian->id)>
+                                                        {{ $varian->nama }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </label>
+                                    @elseif($daftarVarianItem->count() === 1 && ! $produkItem?->mix_dinamis)
+                                        <div class="ubah-static">Varian: {{ $daftarVarianItem->first()->nama }}</div>
+                                    @endif
+
+                                    @if($produkItem?->mix_dinamis)
+                                        <div class="ubah-field">
+                                            <span>Pilih buah (2–3)</span>
+                                            <div class="ubah-buah-list">
+                                                @foreach($daftarBuahMix ?? collect() as $buah)
+                                                    @php
+                                                        $dipilih = in_array((int) $buah['id'], $mixTerpilih, true);
+                                                        $habis = (int) $buah['stok'] <= 0 && ! $dipilih;
+                                                    @endphp
+                                                    <label class="ubah-buah {{ $habis ? 'is-habis' : '' }}">
+                                                        <input type="checkbox"
+                                                               name="buah_ids[]"
+                                                               value="{{ $buah['id'] }}"
+                                                               form="{{ $idFormUbah }}"
+                                                               data-harga="{{ (int) $buah['harga'] }}"
+                                                               @checked($dipilih)
+                                                               @disabled($habis)>
+                                                        <span>{{ $buah['nama'] }}</span>
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+
+                                    <label class="ubah-field">
+                                        <span>Jumlah</span>
+                                        <input type="number" name="qty" value="{{ (int) $item['qty'] }}" min="1"
+                                               max="{{ (int) ($produkItem?->stok ?? $item['qty']) }}"
+                                               form="{{ $idFormUbah }}" inputmode="numeric">
+                                    </label>
+
+                                    <button type="submit" form="{{ $idFormUbah }}" class="ubah-simpan">
+                                        Simpan perubahan
+                                    </button>
+                                </div>
+                            </details>
                         </div>
                     @endforeach
                 </div>
@@ -448,7 +670,7 @@
 
                         <div class="summary-total">
                             <span>TOTAL BAYAR:</span>
-                            <span>Rp {{ number_format($totalHarga, 0, ',', '.') }}</span>
+                            <span id="totalBayar">Rp {{ number_format($totalHarga, 0, ',', '.') }}</span>
                         </div>
 
                         <button type="submit" class="btn-bayar-glow">
@@ -458,6 +680,14 @@
                 </div>
             </div>
         </form>
+
+        @foreach($keranjang as $kunci => $item)
+            <form method="POST" action="{{ route('pelanggan.checkout.item') }}" id="ubah-item-{{ $loop->index }}" style="display:none;">
+                @csrf
+                <input type="hidden" name="key" value="{{ $kunci }}">
+                <input type="hidden" name="mode" value="{{ $modeCheckout ?? 'keranjang' }}">
+            </form>
+        @endforeach
     </main>
 
     <!-- Floating Bottom Navigation (Mobile Only) -->
@@ -503,5 +733,69 @@
 
     <script src="{{ asset('js/pelanggan-web3d.js') }}?v={{ filemtime(public_path('js/pelanggan-web3d.js')) }}"></script>
     <script src="{{ asset('js/pelanggan-anim.js') }}?v={{ filemtime(public_path('js/pelanggan-anim.js')) }}"></script>
+    <script>
+        (function () {
+            function formatRupiah(nilai) {
+                return 'Rp ' + Number(nilai).toLocaleString('id-ID');
+            }
+
+            function perbaruiTotal() {
+                const totalEl = document.getElementById('totalBayar');
+                if (!totalEl) return;
+
+                let total = 0;
+                document.querySelectorAll('.item-preview-price').forEach(function (el) {
+                    total += Number(el.dataset.subtotal || 0);
+                });
+                totalEl.textContent = formatRupiah(total);
+            }
+
+            document.addEventListener('change', function (event) {
+                const input = event.target;
+                if (!input.matches || !input.matches('select[name="varian_id"], input[name="qty"], input[name="buah_ids[]"]')) return;
+                if (!input.closest('.item-ubah')) return;
+
+                const block = input.closest('.item-block');
+                const hargaEl = block?.querySelector('.item-preview-price');
+                if (!block || !hargaEl) return;
+
+                // Maksimal 3 buah untuk menu mix.
+                if (input.name === 'buah_ids[]' && input.checked) {
+                    const terpilih = block.querySelectorAll('.ubah-buah input[name="buah_ids[]"]:checked');
+                    if (terpilih.length > 3) {
+                        input.checked = false;
+                        window.alert('Maksimal 3 buah yang berbeda untuk menu mix.');
+                    }
+                }
+
+                const qtyInput = block.querySelector('.item-ubah input[name="qty"]');
+                const qty = Math.max(1, parseInt(qtyInput?.value || '1', 10) || 1);
+                const isMix = block.dataset.mix === '1';
+                let satuan = Number(hargaEl.dataset.hargaSatuan || 0);
+
+                if (isMix) {
+                    let tertinggi = 0;
+                    block.querySelectorAll('.ubah-buah input[name="buah_ids[]"]:checked').forEach(function (kotak) {
+                        tertinggi = Math.max(tertinggi, Number(kotak.dataset.harga || 0));
+                    });
+
+                    satuan = tertinggi > 0
+                        ? tertinggi + Number(block.dataset.biayaMix || 0)
+                        : Number(block.dataset.hargaBase || satuan);
+                } else {
+                    const select = block.querySelector('.item-ubah select[name="varian_id"]');
+                    const opsi = select?.selectedOptions?.[0];
+                    if (opsi?.dataset.harga) {
+                        satuan = Number(opsi.dataset.harga);
+                    }
+                }
+
+                hargaEl.dataset.hargaSatuan = String(satuan);
+                hargaEl.dataset.subtotal = String(satuan * qty);
+                hargaEl.textContent = formatRupiah(satuan * qty);
+                perbaruiTotal();
+            });
+        })();
+    </script>
 </body>
 </html>

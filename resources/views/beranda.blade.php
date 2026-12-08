@@ -1744,23 +1744,18 @@
                                 <span class="favorit-stok">Stok: {{ $menu->stok }} cup</span>
                             </div>
                             @if($menu->stok > 0)
+                                <form method="POST" action="{{ route('pelanggan.keranjang.tambah') }}" class="favorit-order-form">
+                                    @csrf
+                                    <input type="hidden" name="produk_id" value="{{ $menu->id }}">
+                                    <input type="hidden" name="langsung" value="1">
+                                    <label class="qty-control">
+                                        <span>Jumlah</span>
+                                        <input type="number" name="qty" value="1" min="1" max="{{ $menu->stok }}" inputmode="numeric" aria-label="Jumlah {{ $menu->nama }}">
+                                    </label>
+                                    <button type="submit" class="favorit-pesan magnetic-btn">Pesan Langsung</button>
+                                </form>
                                 @if($menu->mix_dinamis)
-                                    <div class="favorit-order-form">
-                                        <span style="font-size:10px; font-weight:700; color:#64748b;">Pilih buah dulu</span>
-                                        <a href="{{ route('pelanggan.katalog', ['produk' => $menu->id, 'intent' => 'langsung']) }}"
-                                           class="favorit-pesan magnetic-btn" style="text-decoration:none;">Pesan Langsung</a>
-                                    </div>
-                                @else
-                                    <form method="POST" action="{{ route('pelanggan.keranjang.tambah') }}" class="favorit-order-form">
-                                        @csrf
-                                        <input type="hidden" name="produk_id" value="{{ $menu->id }}">
-                                        <input type="hidden" name="langsung" value="1">
-                                        <label class="qty-control">
-                                            <span>Jumlah</span>
-                                            <input type="number" name="qty" value="1" min="1" max="{{ $menu->stok }}" inputmode="numeric" aria-label="Jumlah {{ $menu->nama }}">
-                                        </label>
-                                        <button type="submit" class="favorit-pesan magnetic-btn">Pesan Langsung</button>
-                                    </form>
+                                    <p style="margin:6px 0 0; font-size:10px; font-weight:700; color:#64748b;">Pilih buah &amp; varian di halaman checkout.</p>
                                 @endif
                             @else
                                 <div class="favorit-habis">Stok Habis</div>

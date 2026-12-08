@@ -29,6 +29,10 @@ class PesananController extends Controller
 
     public function index(Request $request)
     {
+        if (Pesanan::selesaikanYangLewatJadwal() > 0) {
+            $this->kapasitasMenu->sinkronkan();
+        }
+
         $query = Pesanan::with(['itemPesanan.produk', 'penangan', 'pembayaran'])->latest();
 
         if ($request->filled('tab')) {
