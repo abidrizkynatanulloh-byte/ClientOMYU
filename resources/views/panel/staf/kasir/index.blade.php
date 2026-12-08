@@ -174,7 +174,7 @@
                         <select class="varian-select" aria-label="Varian {{ $produk->nama }}" {{ $stokHabis ? 'disabled' : '' }}>
                             @foreach($produk->varian as $varian)
                                 <option value="{{ $varian->id }}" data-nama="{{ $varian->nama }}" data-harga="{{ $varian->harga }}">
-                                    {{ $varian->nama }} — Rp {{ number_format($varian->harga, 0, ',', '.') }}
+                                    {{ $varian->nama }}
                                 </option>
                             @endforeach
                         </select>

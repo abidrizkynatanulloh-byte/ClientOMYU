@@ -33,8 +33,6 @@
                     <span>{{ $buah['nama'] }}</span>
                     @if($habis)
                         <span class="mix-buah-habis">Buah ini sedang habis</span>
-                    @else
-                        <span class="mix-buah-harga">{{ $buah['harga_format'] }}</span>
                     @endif
                 </label>
             @endforeach

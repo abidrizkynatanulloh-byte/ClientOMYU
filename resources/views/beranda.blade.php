@@ -1709,14 +1709,26 @@
                                 <img src="{{ $gambarUrl }}" alt="{{ $menu->nama }}" loading="lazy">
                                 @if($menu->stok > 0)
                                     <div class="product-img-overlay-btn" onclick="event.stopPropagation();">
-                                        <button type="button" class="btn-add-cart-enhanced btn-img-add-cart" onclick="window.tambahKeranjangAnimasi(this, event)">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                                <circle cx="9" cy="21" r="1"></circle>
-                                                <circle cx="20" cy="21" r="1"></circle>
-                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                                            </svg>
-                                            <span>+ Keranjang</span>
-                                        </button>
+                                        @if($menu->mix_dinamis)
+                                            <a href="{{ route('pelanggan.katalog', ['produk' => $menu->id, 'intent' => 'keranjang']) }}"
+                                               class="btn-add-cart-enhanced btn-img-add-cart" style="text-decoration:none;">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                    <circle cx="9" cy="21" r="1"></circle>
+                                                    <circle cx="20" cy="21" r="1"></circle>
+                                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                                </svg>
+                                                <span>+ Keranjang</span>
+                                            </a>
+                                        @else
+                                            <button type="button" class="btn-add-cart-enhanced btn-img-add-cart" onclick="window.tambahKeranjangAnimasi(this, event)">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                    <circle cx="9" cy="21" r="1"></circle>
+                                                    <circle cx="20" cy="21" r="1"></circle>
+                                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                                </svg>
+                                                <span>+ Keranjang</span>
+                                            </button>
+                                        @endif
                                     </div>
                                 @endif
                             </div>
@@ -1732,16 +1744,24 @@
                                 <span class="favorit-stok">Stok: {{ $menu->stok }} cup</span>
                             </div>
                             @if($menu->stok > 0)
-                                <form method="POST" action="{{ route('pelanggan.keranjang.tambah') }}" class="favorit-order-form">
-                                    @csrf
-                                    <input type="hidden" name="produk_id" value="{{ $menu->id }}">
-                                    <input type="hidden" name="langsung" value="1">
-                                    <label class="qty-control">
-                                        <span>Jumlah</span>
-                                        <input type="number" name="qty" value="1" min="1" max="{{ $menu->stok }}" inputmode="numeric" aria-label="Jumlah {{ $menu->nama }}">
-                                    </label>
-                                    <button type="submit" class="favorit-pesan magnetic-btn">Pesan Langsung</button>
-                                </form>
+                                @if($menu->mix_dinamis)
+                                    <div class="favorit-order-form">
+                                        <span style="font-size:10px; font-weight:700; color:#64748b;">Pilih buah dulu</span>
+                                        <a href="{{ route('pelanggan.katalog', ['produk' => $menu->id, 'intent' => 'langsung']) }}"
+                                           class="favorit-pesan magnetic-btn" style="text-decoration:none;">Pesan Langsung</a>
+                                    </div>
+                                @else
+                                    <form method="POST" action="{{ route('pelanggan.keranjang.tambah') }}" class="favorit-order-form">
+                                        @csrf
+                                        <input type="hidden" name="produk_id" value="{{ $menu->id }}">
+                                        <input type="hidden" name="langsung" value="1">
+                                        <label class="qty-control">
+                                            <span>Jumlah</span>
+                                            <input type="number" name="qty" value="1" min="1" max="{{ $menu->stok }}" inputmode="numeric" aria-label="Jumlah {{ $menu->nama }}">
+                                        </label>
+                                        <button type="submit" class="favorit-pesan magnetic-btn">Pesan Langsung</button>
+                                    </form>
+                                @endif
                             @else
                                 <div class="favorit-habis">Stok Habis</div>
                             @endif

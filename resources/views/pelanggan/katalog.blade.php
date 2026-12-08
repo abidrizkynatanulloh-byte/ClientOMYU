@@ -487,7 +487,7 @@
                                 </div>
 
                                 <button type="button" class="btn-order-direct" onclick="window.bukaPopupMenuDariKartu(this, 'langsung', event)">
-                                    <span>Pilih &amp; Pesan</span>
+                                    <span>Pesan</span>
                                     <span>&rarr;</span>
                                 </button>
                             </div>
@@ -710,7 +710,7 @@
                 daftarVarian.forEach(function (varian) {
                     const opsi = document.createElement('option');
                     opsi.value = varian.id;
-                    opsi.textContent = varian.nama + ' — ' + (varian.harga_format || '');
+                    opsi.textContent = varian.nama;
                     opsi.dataset.hargaFormat = varian.harga_format || '';
                     varianSelect.appendChild(opsi);
                 });
@@ -772,8 +772,19 @@
                 terapkanVarianModal();
 
                 if (btnKeranjang && btnPesanLangsung) {
-                    btnKeranjang.classList.toggle('is-intent-primary', opts.intent === 'keranjang');
-                    btnPesanLangsung.classList.toggle('is-intent-primary', opts.intent === 'langsung');
+                    const intent = opts.intent || '';
+                    const hanyaKeranjang = intent === 'keranjang';
+                    const hanyaPesan = intent === 'langsung';
+
+                    // sembunyikan tombol yang tidak dipakai
+                    btnKeranjang.style.display = hanyaPesan ? 'none' : '';
+                    btnPesanLangsung.style.display = hanyaKeranjang ? 'none' : '';
+
+                    // biar tombol yang tampil melebar penuh (tidak setengah kolom)
+                    const actions = modal.querySelector('.product-modal-actions');
+                    if (actions) {
+                        actions.style.gridTemplateColumns = (hanyaKeranjang || hanyaPesan) ? '1fr' : '';
+                    }
                 }
 
                 modal.classList.add('show');
@@ -860,6 +871,23 @@
                     }
                 });
             });
+
+            // Buka otomatis menu dari tautan beranda (?produk=ID&intent=langsung|keranjang)
+            const parameterUrl = new URLSearchParams(window.location.search);
+            const produkDariUrl = parameterUrl.get('produk');
+            const intentDariUrl = parameterUrl.get('intent') || 'langsung';
+
+            if (produkDariUrl) {
+                document.querySelectorAll('.product-open-detail').forEach((card) => {
+                    try {
+                        const data = JSON.parse(card.getAttribute('data-produk'));
+                        if (String(data.id) !== String(produkDariUrl) || Number(data.stok ?? 0) <= 0) return;
+                        const opsi = bacaOpsiKartu(card);
+                        opsi.intent = intentDariUrl;
+                        openModal(data, opsi);
+                    } catch (_) {}
+                });
+            }
 
             document.addEventListener('click', function (e) {
                 if (e.target.closest('.product-open-detail')) return;
