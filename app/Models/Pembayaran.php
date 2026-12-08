@@ -42,4 +42,15 @@ class Pembayaran extends Model
             || filled(data_get($this->data_mentah, 'nama_file'))
             || filled(data_get($this->data_mentah, 'referensi'));
     }
+
+    public function buktiUrl(): ?string
+    {
+        if (blank($this->bukti_path)) {
+            return null;
+        }
+
+        return str_starts_with($this->bukti_path, 'http')
+            ? $this->bukti_path
+            : asset('storage/'.$this->bukti_path);
+    }
 }

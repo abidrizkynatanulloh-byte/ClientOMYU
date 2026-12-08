@@ -45,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
                 $perluVerifikasi = $pesanan->status_pesanan === 'menunggu_verifikasi';
 
                 $items->push([
+                    'id' => 'pesanan-'.$pesanan->id.'-'.$pesanan->status_pesanan,
                     'tone' => $perluVerifikasi ? 'danger' : 'warning',
                     'tag' => 'Pesanan',
                     'title' => ($perluVerifikasi ? 'Pembayaran ' : 'Pesanan ').$pesanan->kode_pesanan
@@ -65,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
 
             foreach ($siapDiambil as $pesanan) {
                 $items->push([
+                    'id' => 'pesanan-siap-'.$pesanan->id,
                     'tone' => 'success',
                     'tag' => 'Pesanan',
                     'title' => 'Pesanan '.$pesanan->kode_pesanan.' siap diambil',
@@ -91,6 +93,7 @@ class AppServiceProvider extends ServiceProvider
                 $satuan = $bahan->satuan_dasar;
 
                 $items->push([
+                    'id' => 'bahan-'.$bahan->id.'-'.($stok <= 0 ? 'habis' : 'kritis'),
                     'tone' => $stok <= 0 ? 'danger' : 'warning',
                     'tag' => 'Stok',
                     'title' => 'Stok '.$bahan->nama.($stok <= 0 ? ' habis' : ' menipis'),
@@ -106,6 +109,7 @@ class AppServiceProvider extends ServiceProvider
 
             if ($shift['selesaiShift']) {
                 $items->push([
+                    'id' => 'shift-'.now()->toDateString().'-'.$shift['selesaiPukul'],
                     'tone' => 'warning',
                     'tag' => 'Shift',
                     'title' => 'Shift kamu sudah selesai',

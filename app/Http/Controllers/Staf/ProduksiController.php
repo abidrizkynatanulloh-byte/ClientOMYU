@@ -14,6 +14,7 @@ use App\Support\KapasitasMenu;
 use App\Support\ResepItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use RuntimeException;
 
 class ProduksiController extends Controller
@@ -138,6 +139,8 @@ class ProduksiController extends Controller
             return back()->with('error', $exception->getMessage());
         }
 
+        $this->kapasitasMenu->sinkronkan();
+
         return back()->with('sukses', 'Pesanan #'.$pesanan->kode_pesanan.' selesai diracik dan dipindahkan ke meja Pick-Up!');
     }
 
@@ -158,12 +161,13 @@ class ProduksiController extends Controller
         try {
             DB::transaction(function () use ($request, $alasan) {
                 if ($request->tipe_item === 'produk') {
-                    $jumlah = (int) $request->jumlah;
+                    $jumlahInput = (float) $request->jumlah;
 
-                    if ($jumlah < 1) {
-                        throw new RuntimeException('Jumlah waste produk minimal 1.');
+                    if (abs($jumlahInput - round($jumlahInput)) > 0.000001 || $jumlahInput < 1) {
+                        throw new RuntimeException('Jumlah waste produk harus bilangan bulat minimal 1 cup.');
                     }
 
+                    $jumlah = (int) $jumlahInput;
                     $produk = Produk::whereKey($request->item_id)->lockForUpdate()->firstOrFail();
 
                     if ($produk->stok < $jumlah) {
@@ -171,7 +175,8 @@ class ProduksiController extends Controller
                     }
 
                     $stokSesudah = $produk->stok - $jumlah;
-                    $produk->update(['stok' => $stokSesudah]);
+                    $stokManualBaru = (int) $produk->stok_manual - $jumlah;
+                    $produk->update(['stok' => $stokSesudah, 'stok_manual' => $stokManualBaru]);
 
                     RiwayatStok::create([
                         'produk_id' => $produk->id,
@@ -199,7 +204,12 @@ class ProduksiController extends Controller
                     $namaItem = $produk->nama;
                 } else {
                     $bahan = Bahan::whereKey($request->item_id)->lockForUpdate()->firstOrFail();
-                    $jumlah = $bahan->konversiKeDasar($request->satuan ?? $bahan->satuan_dasar, (float) $request->jumlah);
+                    $jumlahFisikDasar = $bahan->konversiKeDasar($request->satuan ?: $bahan->satuan_dasar, (float) $request->jumlah);
+                    $jumlah = Bahan::konversiRendemen($jumlahFisikDasar, (float) $bahan->rendemen_standar);
+
+                    if ($jumlah <= 0) {
+                        throw new RuntimeException('Jumlah waste bahan setelah rendemen harus lebih dari nol.');
+                    }
 
                     if ($bahan->stok_tersedia < $jumlah) {
                         throw new RuntimeException('Stok bahan '.$bahan->nama.' tidak mencukupi untuk dicatat sebagai waste.');
@@ -222,13 +232,11 @@ class ProduksiController extends Controller
                     'ip_address' => $request->ip(),
                 ]);
             });
-        } catch (RuntimeException $exception) {
+        } catch (RuntimeException|InvalidArgumentException $exception) {
             return back()->with('error', $exception->getMessage());
         }
 
-        if ($request->tipe_item === 'bahan') {
-            $this->kapasitasMenu->sinkronkan();
-        }
+        $this->kapasitasMenu->sinkronkan();
 
         return back()->with('sukses', 'Laporan bahan tumpah/gagal racik berhasil disimpan dan stok otomatis disesuaikan.');
     }

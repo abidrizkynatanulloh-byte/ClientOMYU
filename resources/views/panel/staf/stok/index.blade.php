@@ -181,7 +181,7 @@
                         <span class="toggle-label">{{ $bahan->aktif ? 'Tersedia' : 'Ditutup' }}</span>
                         <button type="button" class="btn-mini" data-pasokan="{{ $bahan->id }}" data-nama="{{ $bahan->nama }}" data-satuan="{{ $bahan->satuan_beli ?: $satuan }}">Pasokan</button>
                         <button type="button" class="btn-mini" data-buang="{{ $bahan->id }}" data-nama="{{ $bahan->nama }}" data-satuan="{{ $satuan }}">Buang</button>
-                        <button type="button" class="btn-mini" data-audit="{{ $bahan->id }}" data-nama="{{ $bahan->nama }}" data-stok="{{ (float) $bahan->stok_fisik_setara }}" data-satuan="{{ $satuan }}" data-satuan-beli="{{ $bahan->satuan_beli }}" data-satuan-dasar="{{ $bahan->satuan_dasar }}" data-konversi="{{ (float) $bahan->konversi }}" data-rendemen="{{ (float) $bahan->rendemen_standar }}">Audit</button>
+                        <button type="button" class="btn-mini" data-audit="{{ $bahan->id }}" data-nama="{{ $bahan->nama }}" data-stok="{{ (float) $bahan->stok_fisik_setara }}" data-satuan="{{ $satuan }}" data-satuan-valid="{{ implode('|', $bahan->daftarSatuanInput()) }}" data-satuan-beli="{{ $bahan->satuan_beli }}" data-satuan-dasar="{{ $bahan->satuan_dasar }}" data-konversi="{{ (float) $bahan->konversi }}" data-rendemen="{{ (float) $bahan->rendemen_standar }}">Audit</button>
                     </div>
                 </article>
             @empty
@@ -222,7 +222,7 @@
                             </div>
                             <div>
                                 <label for="jumlah-{{ $produk->id }}">Jumlah (cup)</label>
-                                <input type="number" id="jumlah-{{ $produk->id }}" name="jumlah" min="1" step="1" value="{{ max(1, (int) $produk->stok) }}" required>
+                                <input type="number" id="jumlah-{{ $produk->id }}" name="jumlah" min="0" step="1" value="{{ max(1, (int) $produk->stok) }}" required>
                             </div>
                         </div>
                         <label for="alasan-{{ $produk->id }}">Alasan</label>
@@ -328,6 +328,7 @@
                 @foreach($semuaBahanList as $bahan)
                     <option value="{{ $bahan->id }}"
                             data-satuan="{{ $bahan->satuan_beli ?: $bahan->satuan_dasar }}"
+                            data-satuan-valid="{{ implode('|', $bahan->daftarSatuanInput()) }}"
                             data-satuan-beli="{{ $bahan->satuan_beli }}"
                             data-satuan-dasar="{{ $bahan->satuan_dasar }}"
                             data-konversi="{{ (float) $bahan->konversi }}"
@@ -380,6 +381,7 @@
                 @foreach($semuaBahanList as $bahan)
                     <option value="{{ $bahan->id }}"
                             data-satuan="{{ $bahan->satuan_dasar }}"
+                            data-satuan-valid="{{ implode('|', $bahan->daftarSatuanInput()) }}"
                             data-satuan-beli="{{ $bahan->satuan_beli }}"
                             data-satuan-dasar="{{ $bahan->satuan_dasar }}"
                             data-konversi="{{ (float) $bahan->konversi }}"
@@ -468,21 +470,24 @@
         document.getElementById(id).classList.remove('active');
     }
 
-    function pilihSatuan(select, satuan) {
-        if (!satuan) {
+    function aturPilihanSatuan(select, daftarSatuan, satuanTerpilih) {
+        const daftar = (daftarSatuan || '').split('|').filter(function (satuan) { return satuan !== ''; });
+        if (!select || daftar.length === 0) {
             return;
         }
-        for (let i = 0; i < select.options.length; i++) {
-            if (select.options[i].value === satuan) {
-                select.selectedIndex = i;
-                return;
-            }
-        }
-        const opsi = document.createElement('option');
-        opsi.value = satuan;
-        opsi.textContent = satuan;
-        opsi.selected = true;
-        select.appendChild(opsi);
+
+        const target = daftar.indexOf((satuanTerpilih || '').toLowerCase()) !== -1
+            ? satuanTerpilih.toLowerCase()
+            : daftar[0];
+
+        select.innerHTML = '';
+        daftar.forEach(function (satuan) {
+            const opsi = document.createElement('option');
+            opsi.value = satuan;
+            opsi.textContent = satuan;
+            opsi.selected = satuan === target;
+            select.appendChild(opsi);
+        });
     }
 
     function angka(nilai) {
@@ -590,7 +595,8 @@
     document.querySelectorAll('[data-pasokan]').forEach(function (tombol) {
         tombol.addEventListener('click', function () {
             document.getElementById('pasokanBahan').value = tombol.dataset.pasokan;
-            pilihSatuan(document.getElementById('satuanPasokan'), tombol.dataset.satuan);
+            const pilihan = document.getElementById('pasokanBahan').selectedOptions[0];
+            aturPilihanSatuan(document.getElementById('satuanPasokan'), pilihan?.dataset.satuanValid, tombol.dataset.satuan);
             perbaruiPreviewPasokan();
             buka('modalPasokan');
         });
@@ -599,7 +605,8 @@
     document.querySelectorAll('[data-buang]').forEach(function (tombol) {
         tombol.addEventListener('click', function () {
             document.getElementById('buangBahan').value = tombol.dataset.buang;
-            pilihSatuan(document.getElementById('satuanBuang'), tombol.dataset.satuan);
+            const pilihan = document.getElementById('buangBahan').selectedOptions[0];
+            aturPilihanSatuan(document.getElementById('satuanBuang'), pilihan?.dataset.satuanValid, tombol.dataset.satuan);
             perbaruiPreviewPembuangan();
             buka('modalPembuangan');
         });
@@ -615,7 +622,7 @@
             form.dataset.rendemen = tombol.dataset.rendemen || '';
             document.getElementById('auditNama').value = tombol.dataset.nama;
             document.getElementById('auditStok').value = tombol.dataset.stok;
-            pilihSatuan(document.getElementById('auditSatuan'), tombol.dataset.satuan);
+            aturPilihanSatuan(document.getElementById('auditSatuan'), tombol.dataset.satuanValid, tombol.dataset.satuan);
             perbaruiPreviewAudit();
             buka('modalAudit');
         });
@@ -624,7 +631,7 @@
     document.getElementById('pasokanBahan').addEventListener('change', function () {
         const pilihan = this.selectedOptions[0];
         if (pilihan) {
-            pilihSatuan(document.getElementById('satuanPasokan'), pilihan.dataset.satuan);
+            aturPilihanSatuan(document.getElementById('satuanPasokan'), pilihan.dataset.satuanValid, pilihan.dataset.satuan);
         }
         perbaruiPreviewPasokan();
     });
@@ -632,7 +639,7 @@
     document.getElementById('buangBahan').addEventListener('change', function () {
         const pilihan = this.selectedOptions[0];
         if (pilihan) {
-            pilihSatuan(document.getElementById('satuanBuang'), pilihan.dataset.satuan);
+            aturPilihanSatuan(document.getElementById('satuanBuang'), pilihan.dataset.satuanValid, pilihan.dataset.satuan);
         }
         perbaruiPreviewPembuangan();
     });

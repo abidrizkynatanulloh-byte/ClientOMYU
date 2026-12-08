@@ -16,7 +16,7 @@ class DashboardController extends Controller
 
         $ringkasan = Pesanan::selectRaw("
             SUM(CASE WHEN status_pesanan IN ('menunggu_pembayaran', 'menunggu_verifikasi') THEN 1 ELSE 0 END) AS baru,
-            SUM(CASE WHEN status_pembayaran <> 'lunas' AND metode_bayar IN ('qris', 'transfer') THEN 1 ELSE 0 END) AS menunggu_verifikasi,
+            SUM(CASE WHEN status_pesanan = 'menunggu_verifikasi' THEN 1 ELSE 0 END) AS menunggu_verifikasi,
             SUM(CASE WHEN status_pesanan = 'diproses' THEN 1 ELSE 0 END) AS diproses,
             SUM(CASE WHEN status_pesanan = 'siap_diambil' THEN 1 ELSE 0 END) AS siap_diambil,
             SUM(CASE WHEN status_pesanan = 'selesai' AND COALESCE(DATE(diselesaikan_pada), DATE(updated_at)) = ? THEN 1 ELSE 0 END) AS selesai_hari_ini

@@ -156,7 +156,7 @@
                 <select class="form-select" id="wasteProduk">
                     <option value="">Pilih produk</option>
                     @foreach($daftarProduk as $produk)
-                        <option value="{{ $produk->id }}" data-satuan="cup">{{ $produk->nama }} (stok {{ $produk->stok }})</option>
+                        <option value="{{ $produk->id }}" data-satuan="cup" data-satuan-valid="cup">{{ $produk->nama }} (stok {{ $produk->stok }})</option>
                     @endforeach
                 </select>
             </div>
@@ -166,7 +166,7 @@
                 <select class="form-select" id="wasteBahan">
                     <option value="">Pilih bahan</option>
                     @foreach($daftarBahan as $bahan)
-                        <option value="{{ $bahan->id }}" data-satuan="{{ $bahan->satuan_dasar }}">{{ $bahan->nama }} (tersedia {{ number_format($bahan->stok_tersedia, 2, ',', '.') }} {{ $bahan->satuan_dasar }})</option>
+                        <option value="{{ $bahan->id }}" data-satuan="{{ $bahan->satuan_dasar }}" data-satuan-valid="{{ implode('|', $bahan->daftarSatuanInput()) }}">{{ $bahan->nama }} (tersedia {{ number_format($bahan->stok_tersedia, 2, ',', '.') }} {{ $bahan->satuan_dasar }})</option>
                     @endforeach
                 </select>
             </div>
@@ -180,7 +180,9 @@
                 </div>
                 <div>
                     <label class="form-label" for="wasteSatuan">Satuan</label>
-                    <input class="form-input" type="text" id="wasteSatuan" name="satuan" maxlength="10" value="cup" required>
+                    <select class="form-select" id="wasteSatuan" name="satuan" required>
+                        <option value="cup">cup</option>
+                    </select>
                 </div>
             </div>
 
@@ -207,6 +209,23 @@
     const bahanWrap = document.getElementById('wasteBahanWrap');
     const itemId = document.getElementById('wasteItemId');
     const satuan = document.getElementById('wasteSatuan');
+    const jumlah = document.getElementById('wasteJumlah');
+
+    function aturSatuan(pilihan) {
+        const daftar = (pilihan?.dataset.satuanValid || pilihan?.dataset.satuan || '')
+            .split('|')
+            .filter(Boolean);
+        const target = pilihan?.dataset.satuan || daftar[0] || '';
+
+        satuan.innerHTML = '';
+        (daftar.length ? daftar : ['']).forEach(function (nilai) {
+            const opsi = document.createElement('option');
+            opsi.value = nilai;
+            opsi.textContent = nilai;
+            satuan.appendChild(opsi);
+        });
+        satuan.value = daftar.includes(target) ? target : (daftar[0] || '');
+    }
 
     function sinkron() {
         const pakaiBahan = tipe.value === 'bahan';
@@ -218,7 +237,20 @@
         const aktif = pakaiBahan ? bahan : produk;
         const pilihan = aktif.selectedOptions[0];
         itemId.value = aktif.value;
-        satuan.value = pilihan ? (pilihan.dataset.satuan || '') : '';
+        aturSatuan(pilihan);
+
+        if (pakaiBahan) {
+            jumlah.min = '0.001';
+            jumlah.step = '0.001';
+        } else {
+            jumlah.min = '1';
+            jumlah.step = '1';
+            const nilai = Number(jumlah.value);
+
+            if (!Number.isInteger(nilai) || nilai < 1) {
+                jumlah.value = Math.max(1, Math.round(nilai) || 1);
+            }
+        }
     }
 
     document.getElementById('bukaWaste').addEventListener('click', function () {

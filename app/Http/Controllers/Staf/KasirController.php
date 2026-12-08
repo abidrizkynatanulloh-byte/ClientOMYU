@@ -10,19 +10,25 @@ use App\Models\LogAktivitas;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use App\Models\Produk;
-use App\Models\Resep;
 use App\Models\RiwayatStok;
 use App\Models\VarianProduk;
 use App\Support\KapasitasMenu;
+use App\Support\MixBuah;
+use App\Support\ResepItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 class KasirController extends Controller
 {
-    public function __construct(private KapasitasMenu $kapasitasMenu) {}
+    public function __construct(
+        private KapasitasMenu $kapasitasMenu,
+        private MixBuah $mixBuah,
+        private ResepItem $resepItem,
+    ) {}
 
     public function index(Request $request)
     {
@@ -39,8 +45,15 @@ class KasirController extends Controller
         }
 
         $daftarProduk = $query->orderBy('nama', 'asc')->get();
+        $daftarBuahMix = $this->mixBuah->daftarBuah();
+        $biayaMix = MixBuah::BIAYA_TAMBAHAN;
 
-        return view('panel.staf.kasir.index', compact('daftarProduk', 'kategoriList'));
+        return view('panel.staf.kasir.index', compact(
+            'daftarProduk',
+            'kategoriList',
+            'daftarBuahMix',
+            'biayaMix'
+        ));
     }
 
     public function simpanTransaksi(Request $request)
@@ -54,24 +67,45 @@ class KasirController extends Controller
             'referensi_bayar' => 'required_if:metode_bayar,qris,transfer|nullable|string|max:100',
             'bukti_bayar' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048',
             'items' => 'required|array|min:1',
+            'items.*' => 'array',
             'items.*.id' => 'required|exists:produk,id',
             'items.*.varian_id' => 'nullable|integer|exists:varian_produk,id',
             'items.*.qty' => 'required|integer|min:1',
+            'items.*.buah_ids' => 'nullable|array',
+            'items.*.buah_ids.*' => 'integer',
         ], [
             'items.required' => 'Pilih minimal satu menu untuk transaksi kasir.',
             'items.min' => 'Pilih minimal satu menu untuk transaksi kasir.',
             'referensi_bayar.required_if' => 'Referensi pembayaran wajib diisi untuk QRIS/transfer.',
         ]);
 
-        $itemsDiminta = collect($request->items)
-            ->groupBy(fn (array $item): string => $item['id'].'_'.($item['varian_id'] ?? '0'))
+        $itemsDiminta = collect($request->input('items', []))
+            ->map(function (array $item): array {
+                $buahIds = collect($item['buah_ids'] ?? [])
+                    ->filter(fn ($id): bool => is_numeric($id))
+                    ->map(fn ($id): int => (int) $id)
+                    ->unique()
+                    ->sort()
+                    ->values()
+                    ->all();
+
+                return [
+                    'id' => (int) $item['id'],
+                    'varian_id' => ! empty($item['varian_id']) ? (int) $item['varian_id'] : null,
+                    'qty' => (int) $item['qty'],
+                    'buah_ids' => $buahIds,
+                ];
+            })
+            ->groupBy(fn (array $item): string => $item['id'].'_'.($item['varian_id'] ?? '0')
+                .($item['buah_ids'] !== [] ? '_mix'.implode('-', $item['buah_ids']) : ''))
             ->map(function ($group): array {
                 $pertama = $group->first();
 
                 return [
-                    'id' => (int) $pertama['id'],
-                    'varian_id' => ! empty($pertama['varian_id']) ? (int) $pertama['varian_id'] : null,
+                    'id' => $pertama['id'],
+                    'varian_id' => $pertama['varian_id'],
                     'qty' => (int) $group->sum('qty'),
+                    'buah_ids' => $pertama['buah_ids'],
                 ];
             })
             ->values()
@@ -86,6 +120,7 @@ class KasirController extends Controller
         $pesananId = null;
         $totalAkhir = 0;
         $kembalianAkhir = 0;
+        $transaksiSukses = false;
 
         try {
             DB::transaction(function () use (
@@ -130,19 +165,42 @@ class KasirController extends Controller
                         $varian = $produk->varian()->where('aktif', 1)->first();
                     }
 
+                    $detailMix = null;
+                    $namaVarian = $varian?->nama ?? 'Reguler';
+                    $hargaSatuan = $varian && $varian->harga > 0 ? (int) $varian->harga : (int) $produk->harga;
+
+                    if ($item['buah_ids'] !== []) {
+                        if (! $produk->mix_dinamis) {
+                            throw new RuntimeException("Menu {$produk->nama} tidak bisa dipesan versi mix.");
+                        }
+
+                        $pilihanMix = $this->susunPilihanMix($produk, $item['buah_ids']);
+
+                        $detailMix = $pilihanMix['detail'];
+                        $namaVarian = $pilihanMix['nama_varian'];
+                        $hargaSatuan = (int) $pilihanMix['harga'];
+                    } elseif ($produk->mix_dinamis) {
+                        throw new RuntimeException("Pilih 2 sampai 3 buah untuk menu mix {$produk->nama}.");
+                    }
+
                     if ($sisaStokProduk->get($produk->id) < $qty) {
                         throw new RuntimeException("Stok untuk {$produk->nama} tidak mencukupi (Tersedia: {$sisaStokProduk->get($produk->id)}, Diminta: {$qty}).");
                     }
 
-                    $hargaSatuan = $varian && $varian->harga > 0 ? (int) $varian->harga : (int) $produk->harga;
+                    $stokSesudah = $sisaStokProduk->get($produk->id) - $qty;
+                    $sisaStokProduk->put($produk->id, $stokSesudah);
+
                     $lineTotal = $hargaSatuan * $qty;
                     $subtotal += $lineTotal;
                     $itemsData[] = [
                         'produk' => $produk,
                         'varian' => $varian,
+                        'nama_varian' => $namaVarian,
+                        'detail_mix' => $detailMix,
                         'jumlah' => $qty,
                         'harga' => $hargaSatuan,
                         'subtotal' => $lineTotal,
+                        'stok_sesudah' => $stokSesudah,
                     ];
                 }
 
@@ -193,53 +251,50 @@ class KasirController extends Controller
                     $qty = $data['jumlah'];
 
                     $varian = $data['varian'];
-                    $resep = $varian
-                        ? Resep::with('bahanList')->where('varian_id', $varian->id)->where('aktif', 1)->first()
-                        : null;
+                    $detailMix = $data['detail_mix'];
+                    $hitunganResep = $this->resepItem->hitung(null, $varian?->id, $detailMix);
 
-                    $hppBahanPerCup = 0;
-                    $hppKemasanPerCup = 0;
+                    $kebutuhanBahan = [];
+                    foreach ($hitunganResep['kebutuhan'] as $bahanId => $takaranPerCup) {
+                        $kebutuhan = (float) $takaranPerCup * $qty;
 
-                    if ($resep && $resep->bahanList->isNotEmpty()) {
-                        foreach ($resep->bahanList as $bahanResep) {
-                            $bahan = Bahan::whereKey($bahanResep->id)->lockForUpdate()->first();
-
-                            if (! $bahan) {
-                                continue;
-                            }
-
-                            $takaran = (float) $bahanResep->pivot->takaran;
-                            $kebutuhan = $takaran * $qty;
-                            $biayaSatuan = (float) $bahan->biaya_rata_rata;
-                            $biaya = $kebutuhan * $biayaSatuan;
-
-                            if ($bahan->jenis === 'kemasan') {
-                                $hppKemasanPerCup += $takaran * $biayaSatuan;
-                            } else {
-                                $hppBahanPerCup += $takaran * $biayaSatuan;
-                            }
-
-                            if ($kebutuhan <= 0) {
-                                continue;
-                            }
-
-                            if ($bahan->stok_tersedia < $kebutuhan) {
-                                throw new RuntimeException("Stok bahan {$bahan->nama} tidak mencukupi untuk transaksi ini.");
-                            }
-
-                            $stokSesudah = (float) $bahan->stok - $kebutuhan;
-                            $bahan->update(['stok' => $stokSesudah]);
-                            $bahan->catatPergerakan(
-                                'pemakaian_resep',
-                                -$kebutuhan,
-                                $stokSesudah,
-                                'pesanan',
-                                $pesanan->id,
-                                auth()->id(),
-                                'Penjualan POS '.$kodePesanan,
-                                $biaya
-                            );
+                        if ($kebutuhan <= 0) {
+                            continue;
                         }
+
+                        $kebutuhanBahan[(int) $bahanId] = ($kebutuhanBahan[(int) $bahanId] ?? 0) + $kebutuhan;
+                    }
+
+                    $bahanIds = array_keys($kebutuhanBahan);
+                    sort($bahanIds);
+
+                    foreach ($bahanIds as $bahanId) {
+                        $bahan = Bahan::whereKey($bahanId)->lockForUpdate()->first();
+
+                        if (! $bahan) {
+                            continue;
+                        }
+
+                        $kebutuhan = $kebutuhanBahan[$bahanId];
+
+                        if ($bahan->stok_tersedia < $kebutuhan) {
+                            throw new RuntimeException("Stok bahan {$bahan->nama} tidak mencukupi untuk transaksi ini.");
+                        }
+
+                        $biayaSatuan = (float) $bahan->biaya_rata_rata;
+                        $biaya = $kebutuhan * $biayaSatuan;
+                        $stokSesudah = (float) $bahan->stok - $kebutuhan;
+                        $bahan->update(['stok' => $stokSesudah]);
+                        $bahan->catatPergerakan(
+                            'pemakaian_resep',
+                            -$kebutuhan,
+                            $stokSesudah,
+                            'pesanan',
+                            $pesanan->id,
+                            auth()->id(),
+                            'Penjualan POS '.$kodePesanan,
+                            $biaya
+                        );
                     }
 
                     ItemPesanan::create([
@@ -247,18 +302,17 @@ class KasirController extends Controller
                         'produk_id' => $produk->id,
                         'varian_id' => $varian?->id,
                         'nama_produk' => $produk->nama,
-                        'nama_varian' => $varian?->nama ?? 'Reguler',
+                        'nama_varian' => $data['nama_varian'],
                         'harga' => $data['harga'],
                         'jumlah' => $qty,
                         'subtotal' => $data['subtotal'],
-                        'resep_id' => $resep?->id,
-                        'hpp_bahan' => round($hppBahanPerCup, 2),
-                        'hpp_kemasan' => round($hppKemasanPerCup, 2),
+                        'resep_id' => $hitunganResep['resep_id'],
+                        'hpp_bahan' => round($hitunganResep['hpp_bahan'], 2),
+                        'hpp_kemasan' => round($hitunganResep['hpp_kemasan'], 2),
+                        'detail_mix' => $detailMix,
                     ]);
 
-                    $stokSebelum = $sisaStokProduk->get($produk->id);
-                    $stokSesudah = $stokSebelum - $qty;
-                    $sisaStokProduk->put($produk->id, $stokSesudah);
+                    $stokSesudah = (int) $data['stok_sesudah'];
                     $produk->update(['stok' => $stokSesudah]);
 
                     RiwayatStok::create([
@@ -302,12 +356,14 @@ class KasirController extends Controller
                     'nilai_sesudah' => ['total' => $total, 'metode_bayar' => $metodeBayar],
                 ]);
             });
+
+            $transaksiSukses = true;
         } catch (RuntimeException $exception) {
-            if ($buktiPath) {
+            return back()->with('error', $exception->getMessage())->withInput();
+        } finally {
+            if (! $transaksiSukses && $buktiPath) {
                 Storage::disk('public')->delete($buktiPath);
             }
-
-            return back()->with('error', $exception->getMessage())->withInput();
         }
 
         $this->kapasitasMenu->sinkronkan();
@@ -322,5 +378,20 @@ class KasirController extends Controller
         $pesanan = Pesanan::with(['itemPesanan.produk', 'pembayaran', 'penangan'])->findOrFail($id);
 
         return view('panel.staf.kasir.struk', compact('pesanan'));
+    }
+
+    /**
+     * @param  array<int, int>  $buahIds
+     * @return array{ids: array<int, int>, detail: array<int, array{produk_id: int, nama: string, harga: int, resep_id: int, stok: int}>, harga: int, nama_varian: string, catatan: string}
+     */
+    private function susunPilihanMix(Produk $menuMix, array $buahIds): array
+    {
+        try {
+            return $this->mixBuah->susun($menuMix, $buahIds);
+        } catch (ValidationException $exception) {
+            throw new RuntimeException(
+                collect($exception->errors())->flatten()->first() ?? 'Pilihan mix tidak valid.'
+            );
+        }
     }
 }

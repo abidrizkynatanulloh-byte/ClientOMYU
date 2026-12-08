@@ -81,49 +81,98 @@
     const inputToken = document.getElementById('tokenManual');
     let tokenAktif = '';
 
+    function teks(nilai) {
+        return nilai === null || nilai === undefined || nilai === '' ? '-' : String(nilai);
+    }
+
+    function tampilkanPesan(judul, baris) {
+        hasil.replaceChildren();
+        const heading = document.createElement('h3');
+        heading.textContent = judul;
+        hasil.appendChild(heading);
+
+        (Array.isArray(baris) ? baris : [baris]).forEach(function (isi) {
+            const div = document.createElement('div');
+            div.textContent = teks(isi);
+            hasil.appendChild(div);
+        });
+    }
+
+    function buatBaris(label, nilai) {
+        const baris = document.createElement('div');
+        baris.className = 'scan-row';
+        const kiri = document.createElement('span');
+        kiri.textContent = label;
+        const kanan = document.createElement('strong');
+        kanan.textContent = teks(nilai);
+        baris.append(kiri, kanan);
+
+        return baris;
+    }
+
     function tampilkanHasil(data) {
         hasil.className = 'scan-result show ' + (data.valid ? 'valid' : 'invalid');
 
         if (!data.valid) {
             tokenAktif = '';
             tombolKonfirmasi.style.display = 'none';
-            hasil.innerHTML = '<h3>QR tidak valid</h3><div>' + data.alasan + '</div>';
+            tampilkanPesan('QR tidak valid', data.alasan || 'QR tidak dapat diverifikasi.');
             return;
         }
 
         const p = data.pesanan;
         tokenAktif = inputToken.value.trim();
-        const items = p.items.map(function (item) {
-            return item.nama + ' × ' + item.jumlah;
+        const items = (p.items || []).map(function (item) {
+            return teks(item.nama) + ' × ' + teks(item.jumlah);
         }).join(', ');
 
-        hasil.innerHTML = '<h3># ' + p.kode_pesanan + '</h3>' +
-            '<div class="scan-row"><span>Pelanggan</span><strong>' + p.nama_pembeli + '</strong></div>' +
-            '<div class="scan-row"><span>Produk</span><strong>' + items + '</strong></div>' +
-            '<div class="scan-row"><span>Total</span><strong>Rp ' + Number(p.total).toLocaleString('id-ID') + '</strong></div>' +
-            '<div class="scan-row"><span>Pembayaran</span><strong>' + p.status_pembayaran + '</strong></div>' +
-            '<div class="scan-row"><span>Status pesanan</span><strong>' + p.status_pesanan + '</strong></div>' +
-            '<div class="scan-row"><span>Produksi</span><strong>' + p.status_produksi + '</strong></div>' +
-            '<div class="scan-row"><span>Pengambilan</span><strong>' + p.status_pengambilan + '</strong></div>';
+        hasil.replaceChildren();
+        const heading = document.createElement('h3');
+        heading.textContent = '# ' + teks(p.kode_pesanan);
+        hasil.appendChild(heading);
+        hasil.append(
+            buatBaris('Pelanggan', p.nama_pembeli),
+            buatBaris('Produk', items),
+            buatBaris('Total', 'Rp ' + Number(p.total).toLocaleString('id-ID')),
+            buatBaris('Pembayaran', p.status_pembayaran),
+            buatBaris('Status pesanan', p.status_pesanan),
+            buatBaris('Produksi', p.status_produksi),
+            buatBaris('Pengambilan', p.status_pengambilan)
+        );
         tombolKonfirmasi.style.display = 'block';
     }
 
     async function validasi(token) {
         inputToken.value = token;
         hasil.className = 'scan-result show';
-        hasil.innerHTML = '<h3>Memvalidasi QR...</h3>';
+        tampilkanPesan('Memvalidasi QR...', 'Mohon tunggu sebentar.');
 
-        const response = await fetch('{{ route('panel.staf.pesanan.scan.validasi') }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json',
-            },
-            body: JSON.stringify({ token: token }),
-        });
+        let data = { valid: false, alasan: 'Gagal memvalidasi QR. Silakan coba lagi.' };
 
-        const data = await response.json();
+        try {
+            const response = await fetch('{{ route('panel.staf.pesanan.scan.validasi') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ token: token }),
+            });
+
+            try {
+                const hasilServer = await response.json();
+
+                if (response.ok || hasilServer.valid === false) {
+                    data = hasilServer;
+                }
+            } catch (error) {
+                data = { valid: false, alasan: 'Respons server tidak valid. Silakan coba lagi.' };
+            }
+        } catch (error) {
+            data = { valid: false, alasan: 'Gagal menghubungi server. Periksa koneksi lalu coba lagi.' };
+        }
+
         window.scanPesananId = data.valid ? data.pesanan.id : null;
         window.scanKodePesanan = data.valid ? data.pesanan.kode_pesanan : '';
         tampilkanHasil(data);
@@ -177,7 +226,10 @@
 
                     if (data.valid) {
                         hasil.className = 'scan-result show valid';
-                        hasil.innerHTML = '<h3>Pengambilan berhasil</h3><div>Pesanan ' + data.pesanan.kode_pesanan + ' selesai pada ' + data.pesanan.diselesaikan_pada + '.</div><div>Membuka struk penyerahan...</div>';
+                        tampilkanPesan('Pengambilan berhasil', [
+                            'Pesanan ' + teks(data.pesanan.kode_pesanan) + ' selesai pada ' + teks(data.pesanan.diselesaikan_pada) + '.',
+                            'Membuka struk penyerahan...',
+                        ]);
                         tombolKonfirmasi.style.display = 'none';
                         setTimeout(function () { window.location.href = data.struk_url; }, 1200);
                         return;

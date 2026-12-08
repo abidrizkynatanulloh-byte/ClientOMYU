@@ -952,7 +952,7 @@
             </div>
             <div class="notif-scroll">
                 @forelse($notifikasiStaf as $notif)
-                    <a href="{{ $notif['url'] }}" class="notif-row {{ $notif['tone'] }}">
+                    <a href="{{ $notif['url'] }}" class="notif-row {{ $notif['tone'] }}" data-notif-id="{{ $notif['id'] ?? '' }}">
                         <span class="notif-unread"></span>
                         <span class="notif-icon">
                             @switch($notif['tone'])
@@ -1005,7 +1005,17 @@
                 <div class="alert alert-error">⚠ {{ session('error') }}</div>
             @endif
             @if(session('info'))
-                <div class="alert alert-info">ℹ {{ session('info') }}</div>
+                <div class="alert alert-info">? {{ session('info') }}</div>
+            @endif
+            @if($errors->any())
+                <div class="alert alert-error" style="display:block;">
+                    <strong>Periksa input berikut:</strong>
+                    <ul style="margin:6px 0 0 18px;padding:0;list-style:disc;">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
 
             @yield('content')
@@ -1176,24 +1186,65 @@
                 }
             });
         }
-        function markAllRead() {
-            document.querySelectorAll('#notifDd .notif-row').forEach(r => {
-                r.classList.add('read');
-                const unread = r.querySelector('.notif-unread');
-                if (unread) unread.remove();
-            });
-            localStorage.setItem('omyu_notif_read', '{{ $notifStafCount }}');
-            const badge = document.getElementById('notifBadge');
-            if (badge) badge.style.display = 'none';
-            const sub = document.getElementById('notifDdSub');
-            if (sub) sub.textContent = 'Semua notifikasi sudah dibaca';
-            const btn = document.querySelector('#notifDd .notif-clear-btn');
-            if (btn) btn.remove();
+        const notifReadKey = 'omyu_notif_read_ids';
+        function bacaNotifRead() {
+            try {
+                const data = JSON.parse(localStorage.getItem(notifReadKey) || '[]');
+                return Array.isArray(data) ? data : [];
+            } catch (error) {
+                return [];
+            }
         }
-        // Auto-mark if already read in this session
+        function simpanNotifRead(ids) {
+            localStorage.setItem(notifReadKey, JSON.stringify([...new Set(ids.filter(Boolean))]));
+        }
+        function perbaruiRingkasanNotif() {
+            const dibaca = new Set(bacaNotifRead());
+            let belumDibaca = 0;
+
+            document.querySelectorAll('#notifDd .notif-row').forEach(function (row) {
+                const id = row.dataset.notifId || '';
+                const sudahDibaca = id !== '' && dibaca.has(id);
+                row.classList.toggle('read', sudahDibaca);
+
+                if (!sudahDibaca) {
+                    belumDibaca++;
+                }
+            });
+
+            const badge = document.getElementById('notifBadge');
+            if (badge) {
+                if (belumDibaca > 0) {
+                    badge.textContent = belumDibaca > 9 ? '9+' : String(belumDibaca);
+                    badge.style.display = '';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+
+            const sub = document.getElementById('notifDdSub');
+            if (sub) {
+                sub.textContent = belumDibaca > 0
+                    ? belumDibaca + ' pembaruan perlu perhatian'
+                    : 'Semua notifikasi sudah dibaca';
+            }
+
+            const btn = document.querySelector('#notifDd .notif-clear-btn');
+            if (btn && belumDibaca === 0) {
+                btn.remove();
+            }
+        }
+        function markAllRead() {
+            const rows = Array.from(document.querySelectorAll('#notifDd .notif-row'));
+            simpanNotifRead([
+                ...bacaNotifRead(),
+                ...rows.map(function (row) { return row.dataset.notifId || ''; }),
+            ]);
+            perbaruiRingkasanNotif();
+        }
         (function () {
-            const r = parseInt(localStorage.getItem('omyu_notif_read') || '0');
-            if ({{ $notifStafCount }} <= r && {{ $notifStafCount }} > 0) markAllRead();
+            localStorage.removeItem('omyu_notif_read');
+            perbaruiRingkasanNotif();
         })();
         // Close dropdowns on outside click
         document.addEventListener('click', function (e) {
@@ -1226,7 +1277,12 @@
             const toast = document.createElement('div');
             toast.className = 'omyu-toast ' + tipe;
             const icon = tipe === 'sukses' ? '✓' : (tipe === 'error' ? '⚠' : 'ℹ');
-            toast.innerHTML = `<span style="font-size:16px;">${icon}</span> <span>${pesan}</span>`;
+            const ikonSpan = document.createElement('span');
+            ikonSpan.style.fontSize = '16px';
+            ikonSpan.textContent = icon;
+            const pesanSpan = document.createElement('span');
+            pesanSpan.textContent = pesan;
+            toast.append(ikonSpan, pesanSpan);
             container.appendChild(toast);
             setTimeout(() => {
                 toast.classList.add('fade-out');
@@ -1271,6 +1327,7 @@
 
         /* Button tactile submit feedback */
         document.addEventListener('submit', function(e) {
+            if (e.defaultPrevented) return;
             const form = e.target;
             if (form.dataset.submitting === 'true') return;
             const btn = form.querySelector('button[type="submit"]:not([data-no-loading])');

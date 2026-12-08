@@ -176,11 +176,21 @@ class PesananController extends Controller
         ]);
 
         $pesanan = Pesanan::findOrFail($id);
-        $hasil = $pesanan->konfirmasiPengambilan(auth()->id(), $request->token);
+
+        try {
+            $hasil = $pesanan->konfirmasiPengambilan(auth()->id(), $request->token);
+        } catch (RuntimeException $exception) {
+            return response()->json([
+                'valid' => false,
+                'alasan' => $exception->getMessage(),
+            ], 422);
+        }
 
         if (! $hasil['valid']) {
             return response()->json($hasil, 422);
         }
+
+        $this->kapasitasMenu->sinkronkan();
 
         LogAktivitas::create([
             'pengguna_id' => auth()->id(),
@@ -208,11 +218,7 @@ class PesananController extends Controller
 
     private function pembayaranAktif(Pesanan $pesanan): ?Pembayaran
     {
-        return $pesanan->pembayaran()
-            ->whereIn('status', ['menunggu', 'menunggu_verifikasi'])
-            ->latest()
-            ->first()
-            ?? $pesanan->pembayaran()->latest()->first();
+        return $pesanan->pembayaranUntukDitampilkan();
     }
 
     public function verifikasiPembayaran(Request $request, $id)
@@ -333,8 +339,11 @@ class PesananController extends Controller
 
         try {
             DB::transaction(function () use ($pesanan, $statusLama, $statusBaru, $request) {
-                if ($statusBaru === 'selesai') {
+                if (in_array($statusBaru, ['siap_diambil', 'selesai'], true)) {
                     $pesanan->catatPenguranganStokProduksi(auth()->id());
+                }
+
+                if ($statusBaru === 'selesai') {
                     $pesanan->diselesaikan_pada = now();
                     $pesanan->terbitkanTokenAkses();
                 }
@@ -358,7 +367,7 @@ class PesananController extends Controller
             return back()->with('error', $exception->getMessage());
         }
 
-        if ($statusBaru === 'selesai') {
+        if (in_array($statusBaru, ['siap_diambil', 'selesai'], true)) {
             $this->kapasitasMenu->sinkronkan();
         }
 

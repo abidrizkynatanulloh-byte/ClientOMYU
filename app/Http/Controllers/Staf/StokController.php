@@ -10,10 +10,13 @@ use App\Models\RiwayatStok;
 use App\Support\KapasitasMenu;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use InvalidArgumentException;
+use RuntimeException;
 
 class StokController extends Controller
 {
-    private const SATUAN_INPUT = ['kg', 'g', 'pcs', 'pack', 'ml', 'liter', 'gr'];
+    private const SATUAN_INPUT = ['kg', 'g', 'gram', 'gr', 'pcs', 'pack', 'ml', 'liter', 'l'];
 
     public function __construct(private KapasitasMenu $kapasitasMenu) {}
 
@@ -104,49 +107,68 @@ class StokController extends Controller
 
         $bahan = Bahan::findOrFail($request->bahan_id);
         $jumlahInput = (float) $request->jumlah_masuk;
-        $jumlahFisikDasar = $bahan->konversiKeDasar($request->satuan_input, $jumlahInput);
+
+        try {
+            $jumlahFisikDasar = $bahan->konversiKeDasar($request->satuan_input, $jumlahInput);
+        } catch (InvalidArgumentException $exception) {
+            return back()->with('error', $exception->getMessage())->withInput();
+        }
+
         $jumlahDasar = Bahan::konversiRendemen($jumlahFisikDasar, (float) $bahan->rendemen_standar);
+
+        if ($jumlahDasar <= 0) {
+            return back()->with('error', 'Jumlah pasokan setelah rendemen harus lebih dari nol.')->withInput();
+        }
+
         $nilai = $request->filled('total_harga')
             ? (float) $request->total_harga
             : $jumlahDasar * (float) $bahan->biaya_rata_rata;
 
-        DB::transaction(function () use ($bahan, $jumlahDasar, $jumlahInput, $request, $nilai) {
-            $bahanLock = Bahan::whereKey($bahan->id)->lockForUpdate()->firstOrFail();
-            $stokSebelum = (float) $bahanLock->stok;
-            $stokSesudah = $stokSebelum + $jumlahDasar;
+        try {
+            DB::transaction(function () use ($bahan, $jumlahDasar, $jumlahInput, $request, $nilai) {
+                $bahanLock = Bahan::whereKey($bahan->id)->lockForUpdate()->firstOrFail();
+                $stokSebelum = (float) $bahanLock->stok;
+                $stokSesudah = $stokSebelum + $jumlahDasar;
 
-            // Biaya rata-rata bergerak: nilai stok lama + nilai pasokan baru dibagi total stok.
-            $biayaRataRataBaru = round(
-                ((($stokSebelum * (float) $bahanLock->biaya_rata_rata) + $nilai) / $stokSesudah),
-                4
-            );
+                if ($stokSesudah <= 0) {
+                    throw new RuntimeException('Stok setelah pasokan harus lebih dari nol.');
+                }
 
-            $bahanLock->update([
-                'stok' => $stokSesudah,
-                'biaya_rata_rata' => $biayaRataRataBaru,
-                'aktif' => 1,
-            ]);
-            $bahanLock->catatPergerakan(
-                'pembelian',
-                $jumlahDasar,
-                $stokSesudah,
-                'pasokan',
-                null,
-                auth()->id(),
-                $request->catatan ?: 'Pasokan bahan masuk',
-                $nilai
-            );
+                // Biaya rata-rata bergerak: nilai stok lama + nilai pasokan baru dibagi total stok.
+                $biayaRataRataBaru = round(
+                    ((($stokSebelum * (float) $bahanLock->biaya_rata_rata) + $nilai) / $stokSesudah),
+                    4
+                );
 
-            LogAktivitas::create([
-                'pengguna_id' => auth()->id(),
-                'aksi' => 'pasokan_bahan_masuk',
-                'tipe_objek' => 'bahan',
-                'id_objek' => $bahan->id,
-                'deskripsi' => 'Staf '.auth()->user()->nama.' menginput pasokan masuk '.$bahan->nama.' sebanyak '.$jumlahInput.' '.$request->satuan_input.' ('.($request->catatan ?: 'Restock Supplier').')',
-                'alasan' => $request->catatan,
-                'ip_address' => $request->ip(),
-            ]);
-        });
+                $bahanLock->update([
+                    'stok' => $stokSesudah,
+                    'biaya_rata_rata' => $biayaRataRataBaru,
+                    'aktif' => 1,
+                ]);
+                $bahanLock->catatPergerakan(
+                    'pembelian',
+                    $jumlahDasar,
+                    $stokSesudah,
+                    'pasokan',
+                    null,
+                    auth()->id(),
+                    $request->catatan ?: 'Pasokan bahan masuk',
+                    $nilai
+                );
+
+                LogAktivitas::create([
+                    'pengguna_id' => auth()->id(),
+                    'aksi' => 'pasokan_bahan_masuk',
+                    'tipe_objek' => 'bahan',
+                    'id_objek' => $bahan->id,
+                    'deskripsi' => 'Staf '.auth()->user()->nama.' menginput pasokan masuk '.$bahan->nama.' sebanyak '.$jumlahInput.' '.$request->satuan_input.' ('.($request->catatan ?: 'Restock Supplier').')',
+                    'alasan' => $request->catatan,
+                    'ip_address' => $request->ip(),
+                ]);
+            });
+        } catch (RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage())->withInput();
+        }
 
         $this->kapasitasMenu->sinkronkan();
 
@@ -168,32 +190,42 @@ class StokController extends Controller
 
         $bahan = Bahan::findOrFail($request->bahan_id);
         $jumlahInput = (float) $request->jumlah_buang;
-        $jumlahFisikDasar = $bahan->konversiKeDasar($request->satuan_input, $jumlahInput);
-        $jumlahDasar = Bahan::konversiRendemen($jumlahFisikDasar, (float) $bahan->rendemen_standar);
 
-        if ($bahan->stok_tersedia < $jumlahDasar) {
-            return back()->with('error', 'Jumlah yang dibuang melebihi stok siap pakai yang tersedia.');
+        try {
+            $jumlahFisikDasar = $bahan->konversiKeDasar($request->satuan_input, $jumlahInput);
+        } catch (InvalidArgumentException $exception) {
+            return back()->with('error', $exception->getMessage())->withInput();
         }
 
+        $jumlahDasar = Bahan::konversiRendemen($jumlahFisikDasar, (float) $bahan->rendemen_standar);
         $nilaiRugi = 0.0;
 
-        DB::transaction(function () use ($bahan, $jumlahDasar, $jumlahInput, $request, &$nilaiRugi) {
-            $bahanLock = Bahan::whereKey($bahan->id)->lockForUpdate()->firstOrFail();
-            $stokSesudah = (float) $bahanLock->stok - $jumlahDasar;
-            $nilaiRugi = $jumlahDasar * (float) $bahanLock->biaya_rata_rata;
-            $bahanLock->update(['stok' => $stokSesudah]);
-            $bahanLock->catatPergerakan('rusak', -$jumlahDasar, $stokSesudah, 'pembuangan', null, auth()->id(), $request->alasan, $nilaiRugi);
+        try {
+            DB::transaction(function () use ($bahan, $jumlahDasar, $jumlahInput, $request, &$nilaiRugi) {
+                $bahanLock = Bahan::whereKey($bahan->id)->lockForUpdate()->firstOrFail();
 
-            LogAktivitas::create([
-                'pengguna_id' => auth()->id(),
-                'aksi' => 'pembuangan_bahan_rusak',
-                'tipe_objek' => 'bahan',
-                'id_objek' => $bahan->id,
-                'deskripsi' => 'Pembuangan '.$bahan->nama.' sebanyak '.$jumlahInput.' '.$request->satuan_input.'. Alasan: '.$request->alasan,
-                'alasan' => $request->alasan,
-                'ip_address' => $request->ip(),
-            ]);
-        });
+                if ((float) $bahanLock->stok < $jumlahDasar) {
+                    throw new RuntimeException('Jumlah yang dibuang melebihi stok siap pakai yang tersedia.');
+                }
+
+                $stokSesudah = (float) $bahanLock->stok - $jumlahDasar;
+                $nilaiRugi = $jumlahDasar * (float) $bahanLock->biaya_rata_rata;
+                $bahanLock->update(['stok' => $stokSesudah]);
+                $bahanLock->catatPergerakan('rusak', -$jumlahDasar, $stokSesudah, 'pembuangan', null, auth()->id(), $request->alasan, $nilaiRugi);
+
+                LogAktivitas::create([
+                    'pengguna_id' => auth()->id(),
+                    'aksi' => 'pembuangan_bahan_rusak',
+                    'tipe_objek' => 'bahan',
+                    'id_objek' => $bahan->id,
+                    'deskripsi' => 'Pembuangan '.$bahan->nama.' sebanyak '.$jumlahInput.' '.$request->satuan_input.'. Alasan: '.$request->alasan,
+                    'alasan' => $request->alasan,
+                    'ip_address' => $request->ip(),
+                ]);
+            });
+        } catch (RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage())->withInput();
+        }
 
         $this->kapasitasMenu->sinkronkan();
 
@@ -221,6 +253,8 @@ class StokController extends Controller
             ]);
         });
 
+        $this->kapasitasMenu->sinkronkan();
+
         if ($request->wantsJson()) {
             return response()->json([
                 'sukses' => true,
@@ -241,14 +275,22 @@ class StokController extends Controller
         ]);
 
         $bahan = Bahan::findOrFail($id);
-        $stokFisikDasar = $bahan->konversiKeDasar($request->satuan_input, (float) $request->stok_fisik);
+
+        try {
+            $stokFisikDasar = $bahan->konversiKeDasar($request->satuan_input, (float) $request->stok_fisik);
+        } catch (InvalidArgumentException $exception) {
+            return back()->with('error', $exception->getMessage())->withInput();
+        }
+
         $stokSiapPakai = Bahan::konversiRendemen($stokFisikDasar, (float) $bahan->rendemen_standar);
-        $stokSistem = (float) $bahan->stok;
-        $selisih = $stokSiapPakai - $stokSistem;
+        $stokSistem = 0.0;
+        $selisih = 0.0;
         $nilaiSelisih = 0.0;
 
-        DB::transaction(function () use ($bahan, $stokSistem, $stokSiapPakai, $selisih, $request, &$nilaiSelisih) {
+        DB::transaction(function () use ($bahan, $stokSiapPakai, $request, &$stokSistem, &$selisih, &$nilaiSelisih) {
             $bahanLock = Bahan::whereKey($bahan->id)->lockForUpdate()->firstOrFail();
+            $stokSistem = (float) $bahanLock->stok;
+            $selisih = $stokSiapPakai - $stokSistem;
             $nilaiSelisih = $selisih < 0 ? abs($selisih) * (float) $bahanLock->biaya_rata_rata : 0.0;
             $bahanLock->update([
                 'stok' => $stokSiapPakai,
@@ -283,62 +325,78 @@ class StokController extends Controller
     {
         $request->validate([
             'tipe_aksi' => 'required|in:tambah,kurang,atur',
-            'jumlah' => 'required|integer|min:1',
+            'jumlah' => [
+                'required',
+                Rule::when(
+                    $request->input('tipe_aksi') === 'atur',
+                    ['integer', 'min:0'],
+                    ['integer', 'min:1']
+                ),
+            ],
             'alasan' => 'required|string|min:3|max:255',
         ]);
 
         $produk = Produk::findOrFail($id);
-        $stokLama = $produk->stok;
         $jumlahInput = (int) $request->jumlah;
         $alasan = $request->alasan;
-
+        $stokLama = 0;
+        $stokBaru = 0;
         $selisih = 0;
-        $stokBaru = $stokLama;
         $jenisRiwayat = 'penyesuaian';
 
-        if ($request->tipe_aksi === 'tambah') {
-            $selisih = $jumlahInput;
-            $stokBaru = $stokLama + $jumlahInput;
-            $jenisRiwayat = 'masuk';
-        } elseif ($request->tipe_aksi === 'kurang') {
-            if ($stokLama < $jumlahInput) {
-                return back()->with('error', 'Jumlah pengurangan melebihi stok yang tersedia.');
-            }
-            $selisih = -$jumlahInput;
-            $stokBaru = $stokLama - $jumlahInput;
-        } else {
-            $stokBaru = $jumlahInput;
-            $selisih = $stokBaru - $stokLama;
+        try {
+            DB::transaction(function () use ($id, $request, $jumlahInput, $alasan, &$produk, &$stokLama, &$stokBaru, &$selisih, &$jenisRiwayat) {
+                $produk = Produk::whereKey($id)->lockForUpdate()->firstOrFail();
+                $stokLama = (int) $produk->stok;
+                $stokManualLama = (int) $produk->stok_manual;
+
+                if ($request->tipe_aksi === 'tambah') {
+                    $selisih = $jumlahInput;
+                    $stokBaru = $stokLama + $jumlahInput;
+                    $jenisRiwayat = 'masuk';
+                } elseif ($request->tipe_aksi === 'kurang') {
+                    if ($stokLama < $jumlahInput) {
+                        throw new RuntimeException('Jumlah pengurangan melebihi stok yang tersedia.');
+                    }
+
+                    $selisih = -$jumlahInput;
+                    $stokBaru = $stokLama - $jumlahInput;
+                } else {
+                    $stokBaru = $jumlahInput;
+                    $selisih = $stokBaru - $stokLama;
+                }
+
+                if ($stokBaru < 0) {
+                    throw new RuntimeException('Stok akhir tidak boleh kurang dari nol.');
+                }
+
+                $stokManualBaru = $stokManualLama + $selisih;
+                $produk->update(['stok' => $stokBaru, 'stok_manual' => $stokManualBaru]);
+
+                RiwayatStok::create([
+                    'produk_id' => $produk->id,
+                    'pengguna_id' => auth()->id(),
+                    'jenis' => $jenisRiwayat,
+                    'jumlah' => $selisih,
+                    'stok_setelah' => $stokBaru,
+                    'catatan' => $alasan,
+                ]);
+
+                LogAktivitas::create([
+                    'pengguna_id' => auth()->id(),
+                    'aksi' => 'penyesuaian_stok',
+                    'tipe_objek' => 'produk',
+                    'id_objek' => $produk->id,
+                    'deskripsi' => 'Penyesuaian stok '.$produk->nama.' dari '.$stokLama.' ke '.$stokBaru.' ('.$alasan.')',
+                    'alasan' => $alasan,
+                    'ip_address' => $request->ip(),
+                    'nilai_sebelum' => ['stok' => $stokLama],
+                    'nilai_sesudah' => ['stok' => $stokBaru],
+                ]);
+            });
+        } catch (RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage())->withInput();
         }
-
-        if ($stokBaru < 0) {
-            return back()->with('error', 'Stok akhir tidak boleh kurang dari nol.');
-        }
-
-        DB::transaction(function () use ($produk, $stokLama, $stokBaru, $selisih, $jenisRiwayat, $alasan, $request) {
-            $produk->update(['stok' => $stokBaru]);
-
-            RiwayatStok::create([
-                'produk_id' => $produk->id,
-                'pengguna_id' => auth()->id(),
-                'jenis' => $jenisRiwayat,
-                'jumlah' => $selisih,
-                'stok_setelah' => $stokBaru,
-                'catatan' => $alasan,
-            ]);
-
-            LogAktivitas::create([
-                'pengguna_id' => auth()->id(),
-                'aksi' => 'penyesuaian_stok',
-                'tipe_objek' => 'produk',
-                'id_objek' => $produk->id,
-                'deskripsi' => 'Penyesuaian stok '.$produk->nama.' dari '.$stokLama.' ke '.$stokBaru.' ('.$alasan.')',
-                'alasan' => $alasan,
-                'ip_address' => $request->ip(),
-                'nilai_sebelum' => ['stok' => $stokLama],
-                'nilai_sesudah' => ['stok' => $stokBaru],
-            ]);
-        });
 
         return back()->with('sukses', "Stok {$produk->nama} berhasil disesuaikan menjadi {$stokBaru}.");
     }

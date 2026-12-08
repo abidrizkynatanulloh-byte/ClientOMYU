@@ -162,7 +162,7 @@
     @forelse($daftarPesanan as $pesanan)
         @php
             $statusPesanan = $pesanan->status_pesanan;
-            $pembayaran = $pesanan->pembayaran->first();
+            $pembayaran = $pesanan->pembayaranUntukDitampilkan();
             $referensiPembayaran = data_get($pembayaran, 'data_mentah.referensi');
             $borderClass = in_array($statusPesanan, ['menunggu_pembayaran', 'menunggu_verifikasi'], true)
                 ? 'border-orange'
@@ -224,7 +224,7 @@
             </div>
 
             @if($pembayaran && $pembayaran->bukti_path)
-                <a class="oc-proof" href="{{ Storage::url($pembayaran->bukti_path) }}" onclick="event.preventDefault(); bukaLightbox('{{ Storage::url($pembayaran->bukti_path) }}', 'Bukti Pembayaran #{{ $pesanan->kode_pesanan }}')" target="_blank" rel="noopener">🔍 Lihat bukti pembayaran</a>
+                <a class="oc-proof" href="{{ $pembayaran->buktiUrl() }}" onclick="event.preventDefault(); bukaLightbox('{{ $pembayaran->buktiUrl() }}', 'Bukti Pembayaran #{{ $pesanan->kode_pesanan }}')" target="_blank" rel="noopener">🔍 Lihat bukti pembayaran</a>
             @elseif($referensiPembayaran)
                 <div class="oc-proof-static">Referensi pembayaran: {{ $referensiPembayaran }}</div>
             @endif

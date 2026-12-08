@@ -135,7 +135,7 @@
                             @endif
                         </div>
                         @if($bayar->bukti_path)
-                            <div style="margin-top:12px;"><img class="bukti-img" src="{{ Storage::url($bayar->bukti_path) }}" alt="Bukti pembayaran"></div>
+                            <div style="margin-top:12px;"><img class="bukti-img" src="{{ $bayar->buktiUrl() }}" alt="Bukti pembayaran"></div>
                         @elseif(data_get($bayar->data_mentah, 'nama_file'))
                             <div class="detail-note" style="margin-top:12px;">Bukti referensi lama: {{ data_get($bayar->data_mentah, 'nama_file') }}</div>
                         @endif
@@ -173,7 +173,7 @@
                             @if($buktiPembayaranTersedia)
                                 <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;font-size:12px;color:#166534;font-weight:700;">Bukti/referensi pembayaran sudah tersedia (diunggah pembeli).</div>
                                 @if($pembayaranAktif?->bukti_path)
-                                    <a href="{{ Storage::url($pembayaranAktif->bukti_path) }}" onclick="event.preventDefault(); bukaLightbox('{{ Storage::url($pembayaranAktif->bukti_path) }}', 'Bukti Pembayaran #{{ $pesanan->kode_pesanan }}')" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:#15803d;">Lihat bukti pembayaran</a>
+                                    <a href="{{ $pembayaranAktif->buktiUrl() }}" onclick="event.preventDefault(); bukaLightbox('{{ $pembayaranAktif->buktiUrl() }}', 'Bukti Pembayaran #{{ $pesanan->kode_pesanan }}')" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:#15803d;">Lihat bukti pembayaran</a>
                                 @endif
                             @endif
                             <label>Catatan verifikasi (opsional)</label>

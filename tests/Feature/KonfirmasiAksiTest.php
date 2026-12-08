@@ -118,6 +118,126 @@ class KonfirmasiAksiTest extends TestCase
             ->assertSee('window.bukaKonfirmasiModal', false);
     }
 
+    #[Test]
+    public function daftar_pesanan_menampilkan_bukti_pembayaran_terbaru(): void
+    {
+        $staf = $this->pengguna('karyawan');
+        $pesanan = $this->pesanan('menunggu_verifikasi');
+        $buktiLama = 'bukti/lama-'.Str::lower(Str::random(8)).'.png';
+        $buktiBaru = 'bukti/baru-'.Str::lower(Str::random(8)).'.png';
+
+        $lama = Pembayaran::create([
+            'pesanan_id' => $pesanan->id,
+            'gerbang' => 'qris',
+            'metode' => 'qris',
+            'jumlah' => $pesanan->total,
+            'status' => 'menunggu',
+            'bukti_path' => $buktiLama,
+        ]);
+        $lama->forceFill(['created_at' => now()->subHour()])->save();
+
+        Pembayaran::create([
+            'pesanan_id' => $pesanan->id,
+            'gerbang' => 'qris',
+            'metode' => 'qris',
+            'jumlah' => $pesanan->total,
+            'status' => 'menunggu',
+            'bukti_path' => $buktiBaru,
+        ]);
+
+        $this->actingAs($staf)
+            ->get(route('panel.staf.pesanan.index'))
+            ->assertOk()
+            ->assertSee($buktiBaru)
+            ->assertDontSee($buktiLama);
+    }
+
+    #[Test]
+    public function verifikasi_pembayaran_tidak_memakai_bukti_pembayaran_yang_ditolak(): void
+    {
+        $staf = $this->pengguna('karyawan');
+        $pesanan = $this->pesanan('menunggu_verifikasi');
+
+        Pembayaran::create([
+            'pesanan_id' => $pesanan->id,
+            'gerbang' => 'qris',
+            'metode' => 'qris',
+            'jumlah' => $pesanan->total,
+            'status' => 'ditolak',
+            'bukti_path' => 'bukti/ditolak-'.Str::lower(Str::random(8)).'.png',
+        ]);
+
+        $this->actingAs($staf)
+            ->post(route('panel.staf.pesanan.verifikasi-bayar', $pesanan->id))
+            ->assertSessionHas('error');
+
+        $this->assertSame('menunggu', $pesanan->fresh()->status_pembayaran);
+    }
+
+    #[Test]
+    public function dashboard_tidak_menghitung_pesanan_dibatalkan_atau_kedaluwarsa(): void
+    {
+        $staf = $this->pengguna('karyawan');
+        $this->pesanan('dibatalkan');
+        $this->pesanan('kedaluwarsa');
+
+        $expected = Pesanan::where('status_pesanan', 'menunggu_verifikasi')->count();
+
+        $this->actingAs($staf)
+            ->get(route('panel.beranda'))
+            ->assertOk()
+            ->assertViewHas('pesananVerif', $expected);
+    }
+
+    #[Test]
+    public function dashboard_hanya_menghitung_status_menunggu_verifikasi(): void
+    {
+        $staf = $this->pengguna('karyawan');
+        $this->pesanan('menunggu_verifikasi');
+        $this->pesanan('diproses');
+        $this->pesanan('menunggu_pembayaran');
+
+        $this->actingAs($staf)
+            ->get(route('panel.beranda'))
+            ->assertOk()
+            ->assertViewHas('pesananVerif', 1);
+    }
+
+    #[Test]
+    public function notifikasi_staf_memakai_identitas_pesanan_yang_stabil(): void
+    {
+        $staf = $this->pengguna('karyawan');
+        $pesanan = $this->pesanan('menunggu_verifikasi');
+
+        $this->actingAs($staf)
+            ->get(route('panel.beranda'))
+            ->assertOk()
+            ->assertSee('data-notif-id="pesanan-'.$pesanan->id.'-menunggu_verifikasi"', false);
+    }
+
+    #[Test]
+    public function bukti_pembayaran_eksternal_dirender_tanpa_url_storage(): void
+    {
+        $staf = $this->pengguna('karyawan');
+        $pesanan = $this->pesanan('menunggu_verifikasi');
+        $urlEksternal = 'https://cdn.example.test/bukti/'.Str::lower(Str::random(10)).'.png';
+
+        Pembayaran::create([
+            'pesanan_id' => $pesanan->id,
+            'gerbang' => 'qris',
+            'metode' => 'qris',
+            'jumlah' => $pesanan->total,
+            'status' => 'menunggu',
+            'bukti_path' => $urlEksternal,
+        ]);
+
+        $this->actingAs($staf)
+            ->get(route('panel.staf.pesanan.index'))
+            ->assertOk()
+            ->assertSee($urlEksternal, false)
+            ->assertDontSee('storage/'.$urlEksternal, false);
+    }
+
     private function pengguna(string $peran): Pengguna
     {
         return Pengguna::create([

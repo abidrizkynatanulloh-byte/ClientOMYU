@@ -76,6 +76,9 @@
                     {{ $item->jumlah }} × Rp {{ number_format($item->harga, 0, ',', '.') }}
                     @if($item->nama_varian) · {{ $item->nama_varian }} @endif
                 </div>
+                @if(is_array($item->detail_mix) && count($item->detail_mix))
+                    <div class="struk-item-detail">Mix: {{ collect($item->detail_mix)->pluck('nama')->implode(' + ') }}</div>
+                @endif
             </div>
         @endforeach
 

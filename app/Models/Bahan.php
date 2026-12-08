@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class Bahan extends Model
 {
@@ -98,25 +99,53 @@ class Bahan extends Model
     {
         $satuan = strtolower(trim($satuan));
         $dasar = strtolower((string) $this->satuan_dasar);
+        $satuanBeli = strtolower(trim((string) $this->satuan_beli));
 
         if ($satuan === $dasar) {
             return $jumlah;
         }
 
-        if ($this->satuan_beli && $satuan === strtolower((string) $this->satuan_beli)) {
+        if ($satuanBeli !== '' && $satuan === $satuanBeli) {
             return $jumlah * (float) $this->konversi;
         }
 
-        $faktor = match ($satuan) {
-            'kg' => $dasar === 'g' ? 1000 : 1,
-            'gram', 'gr', 'g' => $dasar === 'g' ? 1 : 1,
-            'liter', 'l' => $dasar === 'ml' ? 1000 : 1,
-            'ml' => 1,
-            'pack' => $dasar === 'pcs' ? (float) ($this->konversi ?: 50) : 1,
-            default => 1,
+        $faktor = match (true) {
+            $satuan === 'kg' && $dasar === 'g' => 1000,
+            in_array($satuan, ['gram', 'gr', 'g'], true) && $dasar === 'g' => 1,
+            in_array($satuan, ['liter', 'l'], true) && $dasar === 'ml' => 1000,
+            $satuan === 'ml' && $dasar === 'ml' => 1,
+            $satuan === 'pack' && $dasar === 'pcs' => (float) ($this->konversi ?: 50),
+            default => null,
         };
 
+        if ($faktor === null) {
+            throw new InvalidArgumentException("Satuan {$satuan} tidak kompatibel dengan satuan dasar {$dasar} untuk bahan {$this->nama}.");
+        }
+
         return $jumlah * $faktor;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function daftarSatuanInput(): array
+    {
+        $dasar = strtolower(trim((string) $this->satuan_dasar));
+        $satuanBeli = strtolower(trim((string) $this->satuan_beli));
+        $daftar = [$dasar];
+
+        if ($satuanBeli !== '' && $satuanBeli !== $dasar) {
+            $daftar[] = $satuanBeli;
+        }
+
+        $daftar = array_merge($daftar, match ($dasar) {
+            'g' => ['kg', 'gram', 'gr'],
+            'ml' => ['liter', 'l'],
+            'pcs' => ['pack'],
+            default => [],
+        });
+
+        return array_values(array_unique(array_filter($daftar)));
     }
 
     public function catatPergerakan(

@@ -12,13 +12,14 @@ class Produk extends Model
     protected $table = 'produk';
 
     protected $fillable = [
-        'kategori_id', 'nama', 'slug', 'barcode', 'deskripsi', 'harga', 'stok',
+        'kategori_id', 'nama', 'slug', 'barcode', 'deskripsi', 'harga', 'stok', 'stok_manual',
         'berat_gram', 'gambar', 'aktif', 'bisa_dicampur', 'mix_dinamis', 'dibuat_oleh', 'diubah_oleh',
     ];
 
     protected $casts = [
         'harga' => 'integer',
         'stok' => 'integer',
+        'stok_manual' => 'integer',
         'aktif' => 'boolean',
         'bisa_dicampur' => 'boolean',
         'mix_dinamis' => 'boolean',

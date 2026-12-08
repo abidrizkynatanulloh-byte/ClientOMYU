@@ -49,6 +49,29 @@ class Pesanan extends Model
         return $this->hasMany(Pembayaran::class, 'pesanan_id');
     }
 
+    public function pembayaranUntukDitampilkan(): ?Pembayaran
+    {
+        $daftar = $this->relationLoaded('pembayaran')
+            ? $this->pembayaran
+            : $this->pembayaran()->get();
+
+        $prioritas = [
+            'menunggu_verifikasi' => 4,
+            'menunggu' => 3,
+            'lunas' => 2,
+            'ditolak' => 0,
+        ];
+
+        return $daftar
+            ->reject(fn (Pembayaran $pembayaran): bool => $pembayaran->status === 'ditolak')
+            ->sortByDesc(fn (Pembayaran $pembayaran): string => sprintf(
+                '%d-%020d',
+                $prioritas[$pembayaran->status] ?? 1,
+                $pembayaran->created_at?->getTimestamp() ?? 0
+            ))
+            ->first();
+    }
+
     public function ulasan()
     {
         return $this->hasMany(Ulasan::class, 'pesanan_id');
@@ -139,21 +162,22 @@ class Pesanan extends Model
 
     public function catatPenguranganStokProduksi(int $stafId): bool
     {
-        $stokProdukDicatat = $this->riwayatStok()->where('jenis', 'keluar_pesanan')->exists();
-        $stokBahanDicatat = DB::table('pergerakan_stok')
-            ->where('rujukan_tipe', 'pesanan')
-            ->where('rujukan_id', $this->id)
-            ->where('jenis', 'pemakaian_resep')
-            ->exists();
+        return DB::transaction(function () use ($stafId): bool {
+            $pesanan = static::whereKey($this->id)->lockForUpdate()->firstOrFail();
+            $stokProdukDicatat = $pesanan->riwayatStok()->where('jenis', 'keluar_pesanan')->exists();
+            $stokBahanDicatat = DB::table('pergerakan_stok')
+                ->where('rujukan_tipe', 'pesanan')
+                ->where('rujukan_id', $pesanan->id)
+                ->where('jenis', 'pemakaian_resep')
+                ->exists();
 
-        if ($stokProdukDicatat && $stokBahanDicatat) {
-            return false;
-        }
+            if ($stokProdukDicatat && $stokBahanDicatat) {
+                return false;
+            }
 
-        DB::transaction(function () use ($stafId, $stokProdukDicatat, $stokBahanDicatat) {
-            $this->loadMissing('itemPesanan');
+            $pesanan->loadMissing('itemPesanan');
 
-            foreach ($this->itemPesanan as $item) {
+            foreach ($pesanan->itemPesanan as $item) {
                 if (! $stokProdukDicatat && $item->produk_id) {
                     $produk = Produk::whereKey($item->produk_id)->lockForUpdate()->first();
 
@@ -162,7 +186,7 @@ class Pesanan extends Model
                     }
 
                     if ($produk->stok < $item->jumlah) {
-                        throw new RuntimeException("Stok {$produk->nama} tidak mencukupi untuk pesanan {$this->kode_pesanan}.");
+                        throw new RuntimeException("Stok {$produk->nama} tidak mencukupi untuk pesanan {$pesanan->kode_pesanan}.");
                     }
 
                     $stokSesudah = $produk->stok - $item->jumlah;
@@ -171,11 +195,11 @@ class Pesanan extends Model
                     RiwayatStok::create([
                         'produk_id' => $produk->id,
                         'pengguna_id' => $stafId,
-                        'pesanan_id' => $this->id,
+                        'pesanan_id' => $pesanan->id,
                         'jenis' => 'keluar_pesanan',
                         'jumlah' => -$item->jumlah,
                         'stok_setelah' => $stokSesudah,
-                        'catatan' => 'Produksi pesanan '.$this->kode_pesanan,
+                        'catatan' => 'Produksi pesanan '.$pesanan->kode_pesanan,
                     ]);
                 }
 
@@ -212,7 +236,7 @@ class Pesanan extends Model
                     $biaya = $kebutuhan * $biayaSatuan;
 
                     if ((float) $bahan->stok < $kebutuhan) {
-                        throw new RuntimeException("Stok bahan {$bahan->nama} tidak mencukupi untuk pesanan {$this->kode_pesanan}.");
+                        throw new RuntimeException("Stok bahan {$bahan->nama} tidak mencukupi untuk pesanan {$pesanan->kode_pesanan}.");
                     }
 
                     $stokSesudah = (float) $bahan->stok - $kebutuhan;
@@ -226,9 +250,9 @@ class Pesanan extends Model
                         'stok_setelah' => $stokSesudah,
                         'biaya_rata_rata_setelah' => $biayaSatuan,
                         'rujukan_tipe' => 'pesanan',
-                        'rujukan_id' => $this->id,
+                        'rujukan_id' => $pesanan->id,
                         'pengguna_id' => $stafId,
-                        'alasan' => 'Resep pesanan '.$this->kode_pesanan,
+                        'alasan' => 'Resep pesanan '.$pesanan->kode_pesanan,
                         'created_at' => now(),
                     ];
                 }
@@ -244,24 +268,24 @@ class Pesanan extends Model
                 ]);
             }
 
+            return true;
         });
-
-        return true;
     }
 
     public function kembalikanStokPesanan(int $stafId, string $rujukanTipe = 'pembatalan_pesanan'): bool
     {
-        $sudahDikembalikan = DB::table('pergerakan_stok')
-            ->whereIn('rujukan_tipe', ['pembatalan_pesanan', 'pesanan_kedaluwarsa'])
-            ->where('rujukan_id', $this->id)
-            ->exists();
+        return DB::transaction(function () use ($stafId, $rujukanTipe): bool {
+            $pesanan = static::whereKey($this->id)->lockForUpdate()->firstOrFail();
+            $sudahDikembalikan = DB::table('pergerakan_stok')
+                ->whereIn('rujukan_tipe', ['pembatalan_pesanan', 'pesanan_kedaluwarsa'])
+                ->where('rujukan_id', $pesanan->id)
+                ->exists();
 
-        if ($sudahDikembalikan) {
-            return false;
-        }
+            if ($sudahDikembalikan) {
+                return false;
+            }
 
-        DB::transaction(function () use ($stafId) {
-            foreach ($this->riwayatStok()->where('jenis', 'keluar_pesanan')->get() as $riwayat) {
+            foreach ($pesanan->riwayatStok()->where('jenis', 'keluar_pesanan')->get() as $riwayat) {
                 $produk = Produk::whereKey($riwayat->produk_id)->lockForUpdate()->first();
 
                 if (! $produk) {
@@ -273,20 +297,20 @@ class Pesanan extends Model
 
                 RiwayatStok::create([
                     'produk_id' => $produk->id,
-                    'pengguna_id' => $stafId,
-                    'pesanan_id' => $this->id,
+                    'pengguna_id' => $stafId ?: null,
+                    'pesanan_id' => $pesanan->id,
                     'jenis' => 'masuk',
                     'jumlah' => abs($riwayat->jumlah),
                     'stok_setelah' => $stokSesudah,
                     'catatan' => $rujukanTipe === 'pesanan_kedaluwarsa'
-                        ? 'Pesanan kedaluwarsa '.$this->kode_pesanan
-                        : 'Pembatalan pesanan '.$this->kode_pesanan,
+                        ? 'Pesanan kedaluwarsa '.$pesanan->kode_pesanan
+                        : 'Pembatalan pesanan '.$pesanan->kode_pesanan,
                 ]);
             }
 
             $bahanDipakai = DB::table('pergerakan_stok')
                 ->where('rujukan_tipe', 'pesanan')
-                ->where('rujukan_id', $this->id)
+                ->where('rujukan_id', $pesanan->id)
                 ->where('jenis', 'pemakaian_resep')
                 ->get();
 
@@ -309,17 +333,17 @@ class Pesanan extends Model
                     'stok_setelah' => $stokSesudah,
                     'biaya_rata_rata_setelah' => $catatan->biaya_rata_rata_setelah,
                     'rujukan_tipe' => $rujukanTipe,
-                    'rujukan_id' => $this->id,
+                    'rujukan_id' => $pesanan->id,
                     'pengguna_id' => $stafId ?: null,
                     'alasan' => $rujukanTipe === 'pesanan_kedaluwarsa'
-                        ? 'Pesanan kedaluwarsa '.$this->kode_pesanan
-                        : 'Pembatalan pesanan '.$this->kode_pesanan,
+                        ? 'Pesanan kedaluwarsa '.$pesanan->kode_pesanan
+                        : 'Pembatalan pesanan '.$pesanan->kode_pesanan,
                     'created_at' => now(),
                 ]);
             }
-        });
 
-        return true;
+            return true;
+        });
     }
 
     /**
@@ -381,6 +405,8 @@ class Pesanan extends Model
             if ($validasi['pesanan']->getKey() !== $pesanan->getKey()) {
                 return ['valid' => false, 'alasan' => 'Token QR bukan milik pesanan ini.'];
             }
+
+            $pesanan->catatPenguranganStokProduksi($stafId);
 
             $pesanan->status_pesanan = 'selesai';
             $pesanan->diselesaikan_pada = now();

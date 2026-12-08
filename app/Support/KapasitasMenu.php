@@ -145,9 +145,12 @@ class KapasitasMenu
     {
         return DB::transaction(function (): array {
             $hasil = $this->hitung();
+            $stokManual = Produk::whereIn('id', array_keys($hasil['kapasitas']))
+                ->pluck('stok_manual', 'id');
 
             foreach ($hasil['kapasitas'] as $produkId => $jumlahCup) {
-                Produk::whereKey($produkId)->update(['stok' => $jumlahCup]);
+                $offset = (int) ($stokManual[$produkId] ?? 0);
+                Produk::whereKey($produkId)->update(['stok' => max(0, $jumlahCup + $offset)]);
             }
 
             return $hasil;
